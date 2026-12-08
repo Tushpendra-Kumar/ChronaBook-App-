@@ -6,6 +6,8 @@
   <title>ChronaBook — Your Time. Your Ledger. Your Life.</title>
   <meta name="description" content="ChronaBook by CodeByTushu: Khata Book, Daily Planner, Expense Tracker, Monthly Budget, EMI & Bills, Family Hub, and Encrypted Private Vault for Android." />
   <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="icon" type="image/x-icon" href="/assets/favicon.ico" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="/styles.css" />
   <script src="/app-config.js"></script>
   <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
@@ -26,7 +28,7 @@
           <a href="/refunds">Refunds</a>
           <a href="/contact">Contact Us</a>
         </nav>
-        <a href="#pro-plan" class="pill-btn" id="navCtaBtn">Get Pro — ₹499</a>
+        <a href="#pro-plan" class="pill-btn" id="navCtaBtn">Get Pro — ₹5</a>
       </div>
     </div>
   </header>
@@ -43,7 +45,7 @@
         All-in-one offline-first Android app uniting Khata Book, Daily Planner, Expense &amp; Budget Tracker, EMI Reminders, Family Hub, and an Encrypted Private Vault.
       </p>
       <div class="hero-actions">
-        <a href="#pro-plan" class="btn-primary" id="heroProBtn">Upgrade / Get Pro — ₹499</a>
+        <a href="#pro-plan" class="btn-primary" id="heroProBtn">Upgrade / Get Pro — ₹5</a>
         <a
           id="apkBtn"
           href="https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest/download/ChronaBook.apk"
@@ -94,7 +96,10 @@
       <div class="grid-2">
         <div class="card pricing-card">
           <div>
-            <span class="tag-pill">Core Android App</span>
+            <div class="tier-head">
+              <img src="/assets/icon.png" alt="ChronaBook Standard Icon" class="tier-icon" />
+              <span class="tag-pill" style="margin-bottom:0;">Core Android App</span>
+            </div>
             <h3 class="card-title">ChronaBook Core Edition</h3>
             <div class="price-row">
               <span class="price-value">₹0 INR</span>
@@ -122,14 +127,17 @@
 
         <div class="card pricing-card featured">
           <div>
-            <span class="tag-pill">One-Time Upgrade</span>
+            <div class="tier-head">
+              <img src="/assets/pro-icon.png" alt="ChronaBook Pro Icon" class="tier-icon" />
+              <span class="tag-pill" style="margin-bottom:0;">One-Time Upgrade</span>
+            </div>
             <h3 class="card-title" id="tierPlanTitle">ChronaBook Lifetime Premium</h3>
             <div class="price-row">
-              <span class="price-value">₹<span id="tierPriceText">499</span> INR</span>
+              <span class="price-value">₹<span id="tierPriceText">5</span> INR</span>
               <span class="price-meta">One-Time • Lifetime Access</span>
             </div>
             <p class="card-desc" style="margin-bottom:16px;">
-              Unlock all security vaults, cloud backup, smart analytics, and export tools permanently.
+              Unlock all security vaults, cloud backup, smart analytics, and export tools permanently — plus exclusive Gold Pro branding.
             </p>
             <ul class="check-list">
               <li><span class="check-mark">✓</span><span>Premium Private Wallet + Biometric App Lock</span></li>
@@ -139,7 +147,7 @@
             </ul>
           </div>
           <a href="#pro-plan" class="btn-primary" style="width:100%;">
-            Upgrade to Lifetime Pro — ₹499
+            Upgrade to Lifetime Pro — ₹5
           </a>
         </div>
       </div>
@@ -154,10 +162,13 @@
       <div class="grid-2">
         <!-- Left Card -->
         <div class="card">
-          <span class="tag-pill">Lifetime VIP License</span>
+          <div class="tier-head">
+            <img src="/assets/pro-icon.png" alt="ChronaBook Pro Icon" class="tier-icon" />
+            <span class="tag-pill" style="margin-bottom:0;">Lifetime VIP License</span>
+          </div>
           <h3 class="card-title" id="planNameHeading">ChronaBook Lifetime Premium</h3>
           <div class="price-row">
-            <span class="price-value">₹<span id="planPriceText">499</span> INR</span>
+            <span class="price-value">₹<span id="planPriceText">5</span> INR</span>
             <span class="price-meta">One-Time Payment</span>
           </div>
           <p class="card-desc" style="margin-bottom:18px;">
@@ -206,7 +217,7 @@
             </div>
             <input type="hidden" id="custUid" value="" />
             <button type="submit" id="paySubmitBtn" class="submit-btn">
-              Pay ₹499 with Cashfree
+              Pay ₹5 with Cashfree
             </button>
           </form>
 
@@ -234,7 +245,7 @@
           <div>
             <span class="tag-pill">Terms</span>
             <h3 class="card-title">Terms &amp; Conditions</h3>
-            <p class="card-desc">₹499 INR one-time digital license terms, usage rules, and account ownership.</p>
+            <p class="card-desc">₹5 INR one-time digital license terms, usage rules, and account ownership.</p>
           </div>
           <span class="read-more">Read Terms →</span>
         </a>

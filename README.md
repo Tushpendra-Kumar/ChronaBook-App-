@@ -89,11 +89,11 @@ In today's fast-paced digital world, personal life management is chaotic. People
 
 ---
 
-## 💎 Free Tier vs. Lifetime VIP (₹499 One-Time)
+## 💎 Free Tier vs. Lifetime VIP (₹5 One-Time)
 
 ChronaBook strictly rejects the predatory monthly subscription model. We believe software should be purchased once and owned forever.
 
-| Feature Matrix | Free Version | 👑 Lifetime VIP Tier (₹499) |
+| Feature Matrix | Free Version | 👑 Lifetime VIP Tier (₹5) |
 | :--- | :---: | :---: |
 | **Core 21 Modules (Tasks, Notes, Khata)** | ✅ Included | ✅ Included |
 | **Offline-First Data Storage** | ✅ Included | ✅ Included |
@@ -102,7 +102,7 @@ ChronaBook strictly rejects the predatory monthly subscription model. We believe
 | **Biometric & PIN App Lock** | ❌ Locked | 👑 **Unlocked Forever** |
 | **Cloud Backup & Restore** | ❌ Locked | 👑 **Unlocked Forever** |
 | **Advanced Financial Analytics** | ❌ Locked | 👑 **Unlocked Forever** |
-| **Monthly / Annual Subscriptions** | ₹0 | **₹0 (One-Time Only ₹499)** |
+| **Monthly / Annual Subscriptions** | ₹0 | **₹0 (One-Time Only ₹5)** |
 | **Validity** | Lifetime | 👑 **Lifetime (All Future Updates Included)** |
 
 ### 💳 UPI Payment & Verification Architecture

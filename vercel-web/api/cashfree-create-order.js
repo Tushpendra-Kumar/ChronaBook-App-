@@ -27,7 +27,7 @@ module.exports = async function handler(req, res) {
     const orderId = `CB_${Date.now()}_${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
 
     const proto = req.headers['x-forwarded-proto'] || 'https';
-    const host = req.headers['x-forwarded-host'] || req.headers.host || 'tushu-diary.vercel.app';
+    const host = req.headers['x-forwarded-host'] || req.headers.host || 'chronabook-app-vercel-web.vercel.app';
     const baseUrl = (process.env.VERCEL_BASE_URL || `${proto}://${host}`).replace(/\/$/, '');
 
     const cfPayload = {

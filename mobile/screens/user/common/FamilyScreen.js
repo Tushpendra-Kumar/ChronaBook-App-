@@ -14,6 +14,7 @@ import {
 import { AuthContext } from '../../../context/AuthContext';
 import { AppLockContext } from '../../../context/AppLockContext';
 import ParticleBackground from '../../../components/ParticleBackground';
+import BrandLogo from '../../../components/BrandLogo';
 
 const StatCard = ({ icon: Icon, title, value, color, onPress }) => (
   <TouchableOpacity style={[s.statCard, { borderColor: color ? color + '40' : 'rgba(255,255,255,0.08)' }]} onPress={onPress} activeOpacity={0.7}>
@@ -89,7 +90,7 @@ const PremiumCategory = ({ title, features, navigation, requireAuthForModule, is
               <Text style={[s.featureLabel, isWallet && s.featuredWalletLabel]}>{item.label}</Text>
               {!isPremiumUser && (
                 <View style={s.lockBadgePill}>
-                  <Text style={s.lockBadgeText}>₹499</Text>
+                  <Text style={s.lockBadgeText}>₹5</Text>
                 </View>
               )}
             </View>
@@ -183,11 +184,9 @@ export default function FamilyScreen({ navigation }) {
                 activeOpacity={0.85}
               >
                 <View style={s.upgradeTopRow}>
-                  <View style={s.upgradeIconBox}>
-                    <Crown size={24} color={C.gold} />
-                  </View>
+                  <BrandLogo size={48} isPro />
                   <View style={s.upgradePricePill}>
-                    <Text style={s.upgradePriceText}>₹499 ONE-TIME</Text>
+                    <Text style={s.upgradePriceText}>₹5 ONE-TIME</Text>
                   </View>
                 </View>
                 <Text style={s.upgradeHeroTitle}>Upgrade to Lifetime Premium</Text>
@@ -201,9 +200,7 @@ export default function FamilyScreen({ navigation }) {
               </TouchableOpacity>
             ) : (
               <View style={s.lifetimeActiveCard}>
-                <View style={s.lifetimeActiveIconWrap}>
-                  <Crown size={24} color={C.gold} />
-                </View>
+                <BrandLogo size={48} isPro />
                 <View style={{ flex: 1, marginLeft: 12 }}>
                   <Text style={s.lifetimeActiveTitle}>👑 Lifetime VIP Active</Text>
                   <Text style={s.lifetimeActiveSub}>

@@ -14,6 +14,7 @@ import { checkForAppUpdates, CURRENT_VERSION } from '../../../services/updateSer
 import AppUpdatesCard from '../../../components/AppUpdatesCard';
 import SecurityFooter from '../../../components/SecurityFooter';
 import ParticleBackground from '../../../components/ParticleBackground';
+import BrandLogo from '../../../components/BrandLogo';
 
 const SectionTitle = ({ title }) => (
   <Text style={s.sectionTitle}>{title}</Text>
@@ -138,7 +139,7 @@ export default function SettingsScreen({ navigation }) {
         <View style={s.card}>
           <SettingRow 
             icon={Gem} 
-            title={user?.is_premium ? "👑 Lifetime VIP Active" : "Upgrade to Lifetime VIP (₹499)"} 
+            title={user?.is_premium ? "👑 Lifetime VIP Active" : "Upgrade to Lifetime VIP (₹5)"} 
             desc={user?.is_premium ? "Lifetime access unlocked across all updates" : "One-time payment for lifetime access to all 21+ tools"} 
             onPress={() => navTo('PremiumUpgrade')} 
           />
@@ -187,7 +188,7 @@ export default function SettingsScreen({ navigation }) {
           <SettingRow icon={ShieldCheck} title="Privacy Policy" onPress={() => navTo('PrivacyPolicy')} />
           <Divider />
           <View style={s.aboutRow}>
-            <Shield size={32} color={C.gold} />
+            <BrandLogo size={44} />
             <View style={{ marginLeft: 16 }}>
               <Text style={s.aboutTitle}>ChronaBook</Text>
               <Text style={s.aboutDesc}>Your Time. Your Ledger. Your Life.</Text>

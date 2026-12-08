@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Portal — ChronaBook | CodeByTushu</title>
-  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="icon" type="image/png" href="/assets/pro-favicon.png" />
   <meta name="robots" content="noindex, nofollow" />
   <script src="/app-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
@@ -173,10 +173,7 @@
   <!-- 1. Signed-Out Google Gate -->
   <section id="authGate" class="center-gate">
     <div class="glass gate-card">
-      <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-        <circle cx="32" cy="32" r="29" stroke="#F0A500" stroke-width="2.5" fill="rgba(240,165,0,0.10)"/>
-        <path d="M29 24C26.5 21.5 22 21.5 19.5 24C16.5 27 16.5 37 19.5 40C22 42.5 26.5 42.5 29 40M34 21V43M34 21H41C44.5 21 47 23.2 47 26.5C47 29.4 45 31.2 42.2 31.7C45.5 32.2 47.8 34.4 47.8 37.5C47.8 40.8 45 43 41.2 43H34M34 31.7H41.5" stroke="#F0A500" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
+      <img src="/assets/pro-icon.png" alt="ChronaBook Pro" style="width:56px;height:56px;border-radius:16px;object-fit:cover;margin-bottom:10px;border:1px solid rgba(240,165,0,0.35);" />
       <h1 class="gate-title">ChronaBook Admin Console</h1>
       <p class="gate-sub">Protected Revenue, Cashfree PG Settlement & Refund Workspace. Sign in with your authorized Google account to continue.</p>
       <button id="googleSignInBtn" class="btn btn-gold" style="width:100%;justify-content:center;min-height:46px;font-size:14.5px;">
@@ -193,7 +190,7 @@
       <p class="gate-sub" id="nonAdminUserMsg">Your Time. Your Ledger. Your Life. Access Khata Book, Daily Planner, Expense Tracker, Monthly Budget, EMI Reminders & Encrypted Vault in one Android app.</p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:18px;">
         <a id="nonAdminApkLink" href="https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest/download/ChronaBook.apk" class="btn btn-gold">⬇ Download Android APK</a>
-        <a href="/" class="btn">Explore Features & ₹499 VIP</a>
+        <a href="/" class="btn">Explore Features & ₹5 VIP</a>
         <button id="nonAdminLogoutBtn" class="btn btn-red">Sign Out</button>
       </div>
     </div>
@@ -203,10 +200,7 @@
   <div id="adminDashboard" class="container hidden">
     <header class="glass topbar">
       <div class="topbar-left">
-        <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
-          <circle cx="32" cy="32" r="29" stroke="#F0A500" stroke-width="2.5" fill="rgba(240,165,0,0.10)"/>
-          <path d="M29 24C26.5 21.5 22 21.5 19.5 24C16.5 27 16.5 37 19.5 40C22 42.5 26.5 42.5 29 40M34 21V43M34 21H41C44.5 21 47 23.2 47 26.5C47 29.4 45 31.2 42.2 31.7C45.5 32.2 47.8 34.4 47.8 37.5C47.8 40.8 45 43 41.2 43H34M34 31.7H41.5" stroke="#F0A500" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <img src="/assets/pro-icon.png" alt="ChronaBook Pro" style="width:36px;height:36px;border-radius:10px;object-fit:cover;border:1px solid rgba(240,165,0,0.35);" />
         <div>
           <div style="display:flex;align-items:center;gap:8px;">
             <strong style="font-size:17px;">ChronaBook Admin</strong>
@@ -646,7 +640,7 @@
         body.innerHTML = rows.length ? rows.map((o) => `<tr>
           <td><strong>${esc(o.orderId || o.id)}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(o.bankReference || o.cfPaymentId || o.source || '')}</span></td>
           <td>${esc(o.customerName || 'User')}<br><span style="font-size:11px;color:var(--muted)">${esc(o.customerEmail)}</span></td>
-          <td><strong>₹${Number(o.amount || 499)}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(o.planName || CFG.planName)}</span></td>
+          <td><strong>₹${Number(o.amount || 5)}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(o.planName || CFG.planName)}</span></td>
           <td><span class="status-pill st-${esc(o.status || 'PENDING')}">${esc(o.status || 'PENDING')}</span></td>
           <td style="font-size:12px;color:var(--muted)">${fmtDate(o.createdAt)}</td>
           <td><button class="btn open-ws-btn" data-id="${esc(o.orderId || o.id)}">Details</button></td>
@@ -671,7 +665,7 @@
       document.getElementById('wsDetails').innerHTML = `
         <div class="detail-box"><div class="detail-k">Customer</div><div class="detail-v">${esc(o.customerName || r.customerName || '—')} (${esc(o.customerEmail || r.customerEmail || '—')})</div></div>
         <div class="detail-box"><div class="detail-k">Status</div><div class="detail-v">${esc(o.status || r.status || 'PENDING')} ${r.status ? `(Ticket: ${esc(r.status)})` : ''}</div></div>
-        <div class="detail-box"><div class="detail-k">Amount & Plan</div><div class="detail-v">₹${Number(o.amount || r.amount || 499)} — ${esc(o.planName || CFG.planName)}</div></div>
+        <div class="detail-box"><div class="detail-k">Amount & Plan</div><div class="detail-v">₹${Number(o.amount || r.amount || 5)} — ${esc(o.planName || CFG.planName)}</div></div>
         <div class="detail-box"><div class="detail-k">Cashfree Payment / Bank Ref</div><div class="detail-v">${esc(o.cfPaymentId || '—')} / ${esc(o.bankReference || '—')}</div></div>
         <div class="detail-box"><div class="detail-k">Phone / Source</div><div class="detail-v">${esc(o.customerPhone || '—')} • ${esc(o.source || 'web')}</div></div>
         <div class="detail-box"><div class="detail-k">Refund Reason</div><div class="detail-v">${esc(r.reason || o.refundReason || 'None submitted')}</div></div>

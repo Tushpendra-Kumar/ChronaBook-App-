@@ -122,7 +122,7 @@ module.exports = async function handler(req, res) {
           orderId,
           customerEmail: ownerEmail,
           customerName: txData.customerName || decoded.name || '',
-          amount: Number(txData.amount || 499),
+          amount: Number(txData.amount || 5),
           planName: txData.planName || 'ChronaBook Lifetime Premium',
           reason: prevReq?.reason || reason || textToAdd,
           status: prevReq?.status && prevReq.status !== 'DECLINED' ? prevReq.status : 'REQUESTED',

@@ -6,13 +6,13 @@
 export const PAYMENT_CONFIG = {
   appName: 'ChronaBook',
   planName: 'ChronaBook Lifetime Premium',
-  amount: 499,
+  amount: 5,
   currency: 'INR',
   currencySymbol: '₹',
   billingType: 'One-Time Payment (Lifetime Access)',
   refundWindowDays: 7,
   merchantName: 'CodeByTushu',
-  vercelBaseUrl: 'https://tushu-diary.vercel.app',
+  vercelBaseUrl: 'https://chronabook-app-vercel-web.vercel.app',
   apkDownloadUrl: 'https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest/download/ChronaBook.apk',
   firebaseProjectId: 'tushuledger',
   features: [

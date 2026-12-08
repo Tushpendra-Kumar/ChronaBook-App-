@@ -25,6 +25,7 @@ import {
 } from 'lucide-react-native';
 import ParticleBackground from '../../../components/ParticleBackground';
 import SecurityFooter from '../../../components/SecurityFooter';
+import BrandLogo from '../../../components/BrandLogo';
 import { C } from '../../../constants/theme';
 import { AuthContext } from '../../../context/AuthContext';
 import { PAYMENT_CONFIG } from '../../../config/paymentConfig';
@@ -54,7 +55,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
   const [checkoutUrl, setCheckoutUrl] = useState(null);
 
   const isAlreadyPremium = Boolean(user?.is_premium);
-  const amount = PAYMENT_CONFIG.amount || 499;
+  const amount = PAYMENT_CONFIG.amount || 5;
 
   const buildCheckoutUrl = () => {
     const cleanPhone = String(phone || '').replace(/\D/g, '').slice(-10);
@@ -65,7 +66,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
       source: 'app',
       ...(cleanPhone.length === 10 ? { phone: cleanPhone } : {}),
     });
-    return `${PAYMENT_CONFIG.vercelBaseUrl}/?${qs.toString()}#checkout`;
+    return `${PAYMENT_CONFIG.vercelBaseUrl}/?${qs.toString()}#pro-plan`;
   };
 
   const handleOpenCashfreeCheckout = () => {
@@ -174,9 +175,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         {isAlreadyPremium ? (
           <View style={s.activePremCard}>
-            <View style={s.activePremIconWrap}>
-              <Crown size={34} color={C.gold} />
-            </View>
+            <BrandLogo size={64} isPro style={{ marginBottom: 12 }} />
             <Text style={s.activePremTitle}>👑 Lifetime VIP Active</Text>
             <Text style={s.activePremSub}>
               All 22+ modules, AES-256 Private Wallet, Biometric App Lock, Cloud Sync & Export Reports are permanently unlocked.
@@ -189,9 +188,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
         ) : (
           <>
             <View style={s.heroCard}>
-              <View style={s.heroCrownBadge}>
-                <Crown size={28} color={C.gold} />
-              </View>
+              <BrandLogo size={60} isPro style={{ marginBottom: 12 }} />
               <Text style={s.heroPlanName}>{PAYMENT_CONFIG.planName}</Text>
               <View style={s.priceRow}>
                 <Text style={s.priceSymbol}>₹</Text>

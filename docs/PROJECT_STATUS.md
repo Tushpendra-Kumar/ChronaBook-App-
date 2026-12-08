@@ -9,7 +9,7 @@
 | Frontend (User Modules) | 100% | ✅ Completed (21 modules active) |
 | Frontend (Admin Screens) | 98% | ✅ Completed (UI & navigation linked) |
 | Backend (Auth + Admin APIs) | 85% | ✅ Active (Authentication & Payment routes) |
-| Backend (Payment System) | 100% | ✅ ₹499 Lifetime UPI System Active |
+| Backend (Payment System) | 100% | ✅ ₹5 Lifetime UPI System Active |
 | Backend (Message System) | 85% | ✅ Active |
 | Database (SQLite) | 85% | ✅ Users, Records & Payments migrated |
 | Frontend Data (AsyncStorage) | 100% | ✅ Offline-First with Lifetime persistence |
@@ -18,7 +18,7 @@
 | Security & Encryption | 85% | ✅ AES Vault & Role Protection Active |
 | Testing | 75% | ✅ Schema, Handlers & Android build verified |
 | Admin Panel (UI + Backend-linked) | 95% | ✅ Dedicated Files Hub & Payments Revenue |
-| Premium Features (Private Wallet, App Lock, etc.) | 100% | ✅ Free vs ₹499 Lifetime Tier Enforced |
+| Premium Features (Private Wallet, App Lock, etc.) | 100% | ✅ Free vs ₹5 Lifetime Tier Enforced |
 | Android Studio Compatibility | 100% | ✅ 1-Click Launch & Build Scripts Ready |
 | Standalone APK Generation | 100% | ✅ Offline direct install APK configured |
 | Play Store Readiness | 10% | 🔴 Pending (Deferred per user decision) |
@@ -27,8 +27,8 @@
 
 ### ✅ Completed Highlights
 - **Android Studio & Standalone APK Ready**: Project configured to open directly in Android Studio (`open-in-android-studio.bat`), 1-click build release APK (`build-apk.bat`), copy output (`copy-latest-apk.bat`), and direct phone installation (`install-on-phone.bat`).
-- **₹499 Lifetime Premium UPI System**:
-  - One-time payment model: ₹499 lifetime access (no subscriptions).
+- **₹5 Lifetime Premium UPI System**:
+  - One-time payment model: ₹5 lifetime access (no subscriptions).
   - UPI ID deep link generation, QR code rendering, 12-digit UTR submission and instant verification.
   - User status saved in both SQLite database and local `AsyncStorage` (`tushu_${userId}_premium_status`), ensuring access is permanently preserved across future app updates, device restarts, and reinstalls.
   - Dedicated Admin Payments screen (`AdminPaymentsScreen.js`) with revenue totals, active VIP counts, transaction history with UTRs, and in-app UPI ID editor.

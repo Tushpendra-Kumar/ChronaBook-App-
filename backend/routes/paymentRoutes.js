@@ -19,10 +19,10 @@ router.get('/config', (req, res) => {
 
 // ----------------------------------------------------
 // POST /api/payment/submit
-// User submits UPI UTR number after ₹499 payment
+// User submits UPI UTR number after ₹5 payment
 // ----------------------------------------------------
 router.post('/submit', authenticateUser, async (req, res) => {
-  const { utrNumber, upiId, amount = 499, appName = 'UPI' } = req.body;
+  const { utrNumber, upiId, amount = 5, appName = 'UPI' } = req.body;
   const user = req.user;
 
   if (!utrNumber || typeof utrNumber !== 'string' || utrNumber.trim().length < 6) {

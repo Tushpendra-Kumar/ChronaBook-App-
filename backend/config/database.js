@@ -49,7 +49,7 @@ const db = new sqlite3.Database(dbPath, (err) => {
     db.run(`CREATE TABLE IF NOT EXISTS payments (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id TEXT NOT NULL,
-      amount REAL NOT NULL DEFAULT 499,
+      amount REAL NOT NULL DEFAULT 5,
       currency TEXT DEFAULT 'INR',
       payment_method TEXT DEFAULT 'UPI',
       upi_id TEXT NOT NULL,

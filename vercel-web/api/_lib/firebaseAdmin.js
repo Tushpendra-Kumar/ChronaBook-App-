@@ -5,7 +5,7 @@ const { getAuth } = require('firebase-admin/auth');
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'tushpendrakumar@gmail.com').toLowerCase().trim();
 const APP_NAME = process.env.APP_NAME || 'ChronaBook';
 const PLAN_NAME = process.env.PLAN_NAME || 'ChronaBook Lifetime Premium';
-const PRICE_INR = Number(process.env.PRICE_INR || 499);
+const PRICE_INR = Number(process.env.PRICE_INR || 5);
 const REFUND_WINDOW_DAYS = Number(process.env.REFUND_WINDOW_DAYS || 7);
 
 let _app = null;

@@ -1,11 +1,11 @@
 /**
  * Payment Configuration
- * One-time ₹499 Lifetime Premium Setup
+ * One-time ₹5 Lifetime Premium Setup
  */
 
 module.exports = {
   planName: 'ChronaBook Lifetime Premium',
-  amount: 499,
+  amount: 5,
   currency: 'INR',
   currencySymbol: '₹',
   billingType: 'One-Time Lifetime Access',
