@@ -51,10 +51,6 @@ const Divider = () => <View style={s.divider} />;
 
 export default function SettingsScreen({ navigation }) {
   const { user, logout } = useContext(AuthContext);
-  const isAdmin = user?.role === 'ADMIN' && (
-    (user?.email && user.email.toLowerCase().trim() === 'tushpendrakumar@gmail.com') ||
-    (user?.user_id && user.user_id.toLowerCase().trim() === 'tushpendrakumar')
-  );
   const hasKhata = user?.has_khata;
 
   const [toggles, setToggles] = useState({
@@ -146,6 +142,13 @@ export default function SettingsScreen({ navigation }) {
             desc={user?.is_premium ? "Lifetime access unlocked across all updates" : "One-time payment for lifetime access to all 21+ tools"} 
             onPress={() => navTo('PremiumUpgrade')} 
           />
+          <Divider />
+          <SettingRow 
+            icon={CreditCard} 
+            title="Invoices & 7-Day Refund Request" 
+            desc="View payment receipts, live refund status & support replies" 
+            onPress={() => navTo('InvoiceRefund')} 
+          />
         </View>
 
         <SectionTitle title="FAMILY SETTINGS" />
@@ -186,80 +189,12 @@ export default function SettingsScreen({ navigation }) {
           <View style={s.aboutRow}>
             <Shield size={32} color={C.gold} />
             <View style={{ marginLeft: 16 }}>
-              <Text style={s.aboutTitle}>TushuDiary</Text>
-              <Text style={s.aboutDesc}>Your Life, Your Diary.</Text>
+              <Text style={s.aboutTitle}>ChronaBook</Text>
+              <Text style={s.aboutDesc}>Your Time. Your Ledger. Your Life.</Text>
               <Text style={s.aboutPowered}>CodeByTushu • v{CURRENT_VERSION}</Text>
             </View>
           </View>
         </View>
-
-        {isAdmin && (
-          <>
-            <View style={s.adminBanner}>
-              <Text style={s.adminBannerText}>ADMINISTRATOR SETTINGS</Text>
-            </View>
-
-            <SectionTitle title="ADMIN - LIFETIME PAYMENTS & REVENUE" />
-            <View style={s.card}>
-              <SettingRow icon={CreditCard} title="Payments & Subscriptions" desc="Verify ₹499 UPI payments, UTRs & configure UPI ID" onPress={() => navTo('AdminPayments')} />
-            </View>
-
-            <SectionTitle title="ADMIN - FILES & DOCUMENTATION" />
-            <View style={s.card}>
-              <SettingRow icon={FolderGit2} title="Files & Documentation Hub" desc="Read, review & live-edit 19 reports and specs" onPress={() => navTo('AdminDocsManager')} />
-            </View>
-
-            <SectionTitle title="ADMIN - MESSAGES & SUPPORT" />
-              <View style={s.card}>
-                <SettingRow icon={MessageSquare} title="Support Messages" desc="Reply to user queries" onPress={() => navTo('AdminMessages')} />
-              </View>
-
-              <SectionTitle title="ADMIN - USER MANAGEMENT" />
-            <View style={s.card}>
-              <SettingRow icon={Users} title="User Management" desc="11 Family Members" onPress={() => navTo('AdminUserManagement')} />
-            </View>
-
-            <SectionTitle title="ADMIN - FAMILY MANAGEMENT" />
-            <View style={s.card}>
-              <SettingRow icon={UserCog} title="Family Management" desc="Manage structure & connections" onPress={() => navTo('AdminFamilyManagement')} />
-            </View>
-
-            <SectionTitle title="ADMIN - ROLES & PERMISSIONS" />
-            <View style={s.card}>
-              <SettingRow icon={UserRoundCog} title="Roles & Permissions" desc="Control access and features" onPress={() => navTo('AdminRolesPermissions')} />
-            </View>
-
-            <SectionTitle title="ADMIN - NOTIFICATION MANAGEMENT" />
-            <View style={s.card}>
-              <SettingRow icon={Bell} title="Global Notifications" desc="Manage app-wide alerts" onPress={() => navTo('AdminGlobalNotifications')} />
-            </View>
-
-            <SectionTitle title="ADMIN - KHATA MANAGEMENT" />
-            <View style={s.card}>
-              <SettingRow icon={Wallet} title="Khata Configuration" desc="Ledger settings and access" onPress={() => navTo('AdminKhataConfig')} />
-            </View>
-
-            <SectionTitle title="ADMIN - APP SETTINGS" />
-            <View style={s.card}>
-              <SettingRow icon={Settings} title="Application Settings" desc="Global app preferences" onPress={() => navTo('AdminAppSettings')} />
-            </View>
-
-            <SectionTitle title="ADMIN - SECURITY SETTINGS" />
-            <View style={s.card}>
-              <SettingRow icon={Shield} title="Security Controls" desc="Authentication and policies" onPress={() => navTo('AdminSecurityControls')} />
-            </View>
-
-            <SectionTitle title="ADMIN - BACKUP & DATA" />
-            <View style={s.card}>
-              <SettingRow icon={Database} title="Backup & Restore" desc="Manage database exports" onPress={() => navTo('AdminBackupRestore')} />
-            </View>
-
-            <SectionTitle title="ADMIN - ACTIVITY LOGS" />
-            <View style={s.card}>
-              <SettingRow icon={ClipboardList} title="Audit & Activity Logs" desc="View system events" onPress={() => navTo('AdminActivityLogs')} />
-            </View>
-          </>
-        )}
 
         <TouchableOpacity style={s.logoutBtn} onPress={handleLogout} activeOpacity={0.8}>
           <LogOut size={20} color={C.error} />

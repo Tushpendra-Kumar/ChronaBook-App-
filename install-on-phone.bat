@@ -1,7 +1,7 @@
 @echo off
-title TushuDiary - Install on Phone via ADB
+title ChronaBook - Install on Phone via ADB
 echo ========================================================
-echo   TushuDiary - Install APK to Connected Phone (ADB)
+echo   ChronaBook - Install APK to Connected Phone (ADB)
 echo ========================================================
 echo.
 
@@ -23,25 +23,25 @@ echo Checking connected devices...
 "%ADB_PATH%" devices
 echo.
 
-if not exist "%~dp0TushuDiary.apk" (
-    echo [INFO] TushuDiary.apk not found in root. Trying to copy from build outputs...
+if not exist "%~dp0ChronaBook.apk" (
+    echo [INFO] ChronaBook.apk not found in root. Trying to copy from build outputs...
     call "%~dp0copy-latest-apk.bat"
 )
 
-if not exist "%~dp0TushuDiary.apk" (
-    echo [ERROR] TushuDiary.apk is not available to install.
+if not exist "%~dp0ChronaBook.apk" (
+    echo [ERROR] ChronaBook.apk is not available to install.
     echo Please run build-apk.bat first.
     pause
     exit /b 1
 )
 
-echo Installing TushuDiary.apk to device...
-"%ADB_PATH%" install -r -d "%~dp0TushuDiary.apk"
+echo Installing ChronaBook.apk to device...
+"%ADB_PATH%" install -r -d "%~dp0ChronaBook.apk"
 
 if %ERRORLEVEL% EQU 0 (
     echo.
     echo ========================================================
-    echo [SUCCESS] TushuDiary successfully installed on your phone!
+    echo [SUCCESS] ChronaBook successfully installed on your phone!
     echo ========================================================
 ) else (
     echo.

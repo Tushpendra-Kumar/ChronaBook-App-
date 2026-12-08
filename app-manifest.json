@@ -1,13 +1,13 @@
 {
-  "app": "TushuDiary",
-  "repo": "Tushpendra-Kumar/tushu-diary-app",
+  "app": "ChronaBook",
+  "repo": "Tushpendra-Kumar/chronabook",
   "branch": "main",
   "version": "0.0.5",
   "buildNumber": 5,
   "versionCode": 5,
   "releasedAt": "2026-11-25",
   "notes": "Release v0.0.5: Standard JWT Authentication architecture, Unbiased Google Account Chooser (No pre-filled emails on fresh install), Multi-Account management",
-  "releaseUrl": "https://github.com/Tushpendra-Kumar/tushu-diary-app/releases/latest",
-  "downloadUrl": "https://github.com/Tushpendra-Kumar/tushu-diary-app/releases/latest/download/TushuDiary.apk",
-  "manifestUrl": "https://raw.githubusercontent.com/Tushpendra-Kumar/tushu-diary-app/main/app-manifest.json"
+  "releaseUrl": "https://github.com/Tushpendra-Kumar/chronabook/releases/latest",
+  "downloadUrl": "https://github.com/Tushpendra-Kumar/chronabook/releases/latest/download/ChronaBook.apk",
+  "manifestUrl": "https://raw.githubusercontent.com/Tushpendra-Kumar/chronabook/main/app-manifest.json"
 }

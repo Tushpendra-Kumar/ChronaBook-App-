@@ -52,8 +52,8 @@ export default function WelcomeScreen({ navigation }) {
           <BrandLogo size={96} style={{ marginBottom: 16 }} />
 
           {/* Titles */}
-          <Text style={styles.title}>TushuDiary</Text>
-          <Text style={styles.subtitle}>Your Life, Your Diary.</Text>
+          <Text style={styles.title}>ChronaBook</Text>
+          <Text style={styles.subtitle}>Your Time. Your Ledger. Your Life.</Text>
         </View>
 
         {/* Actions */}

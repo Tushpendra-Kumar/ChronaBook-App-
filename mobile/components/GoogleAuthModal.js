@@ -80,8 +80,7 @@ export default function GoogleAuthModal({ visible, onClose, onSelectAccount }) {
 
   const processGoogleLogin = async (email, name) => {
     const cleanEmail = email.trim().toLowerCase();
-    const isSuper = cleanEmail === 'tushpendrakumar@gmail.com';
-    const resolvedName = name ? name.trim() : (isSuper ? 'Tushpendra Kumar' : cleanEmail.split('@')[0]);
+    const resolvedName = name ? name.trim() : cleanEmail.split('@')[0];
 
     setLoading(true);
     const profile = {
@@ -151,8 +150,8 @@ export default function GoogleAuthModal({ visible, onClose, onSelectAccount }) {
 
                 <Text style={styles.subtitle}>
                   {deviceAccounts.length > 0 && !showInputForm
-                    ? 'Choose an account to continue to TushuDiary'
-                    : 'Enter your Google Account to continue to TushuDiary'}
+                    ? 'Choose an account to continue to ChronaBook'
+                    : 'Enter your Google Account to continue to ChronaBook'}
                 </Text>
 
                 <View style={styles.divider} />

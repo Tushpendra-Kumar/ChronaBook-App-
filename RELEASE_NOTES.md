@@ -1,8 +1,8 @@
-# TushuDiary Release Notes
+# ChronaBook Release Notes
 
-**App Name**: TushuDiary  
+**App Name**: ChronaBook  
 **Brand**: CodeByTushu  
-**Tagline**: Your Life, Your Diary.  
+**Tagline**: Your Time. Your Ledger. Your Life.  
 **Version**: 1.0.0 (Version Code: 1)  
 **Release Date**: August 2026  
 **Build Status**: PRODUCTION  
@@ -11,7 +11,7 @@
 
 ## 🚀 Implemented Features
 
-This initial release focuses on the core administrative and data management foundation of TushuDiary. The following features are fully operational:
+This initial release focuses on the core administrative and data management foundation of ChronaBook. The following features are fully operational:
 
 - **Admin Dashboard**: A comprehensive overview of all total amounts, total users, and quick navigation.
 - **User Management**: Admins can seamlessly add, edit, activate, deactivate, and permanently delete users.
@@ -31,4 +31,4 @@ This initial release focuses on the core administrative and data management foun
 
 ---
 
-*Thank you for testing TushuDiary!*
+*Thank you for testing ChronaBook!*

@@ -4,7 +4,7 @@
  */
 
 module.exports = {
-  planName: 'TushuDiary Lifetime Premium',
+  planName: 'ChronaBook Lifetime Premium',
   amount: 499,
   currency: 'INR',
   currencySymbol: '₹',

@@ -41,9 +41,9 @@ export default function AppUpdatesCard({ style }) {
 
   const handleDownloadUpdate = () => {
     const downloadUrl = latestInfo?.downloadUrl || 
-      'https://github.com/Tushpendra-Kumar/tushu-diary-app/releases/latest/download/TushuDiary.apk';
+      'https://github.com/Tushpendra-Kumar/chronabook/releases/latest/download/ChronaBook.apk';
     Linking.openURL(downloadUrl).catch(() => {
-      Linking.openURL('https://github.com/Tushpendra-Kumar/tushu-diary-app/releases/latest');
+      Linking.openURL('https://github.com/Tushpendra-Kumar/chronabook/releases/latest');
     });
   };
 

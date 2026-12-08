@@ -2,6 +2,8 @@
 node_modules/
 mobile/node_modules/
 backend/node_modules/
+vercel-web/node_modules/
+.vercel
 
 # Environment and sensitive files
 .env
@@ -51,6 +53,7 @@ mobile/android/.cxx/
 *.apk
 *.aab
 TushuDiary.apk
+ChronaBook.apk
 
 # OS Files
 .DS_Store

@@ -1,5 +1,5 @@
 /**
- * TushuDiary Version Bump & Sync Automation Tool
+ * ChronaBook Version Bump & Sync Automation Tool
  * 
  * Synchronizes versions across:
  * - app-manifest.json
@@ -51,7 +51,7 @@ if (!targetNotes) {
 }
 
 console.log('==============================================');
-console.log(`📦 Bumping TushuDiary: v${currentVersion} (code ${currentCode}) ➔ v${targetVersion} (code ${targetCode})`);
+console.log(`📦 Bumping ChronaBook: v${currentVersion} (code ${currentCode}) ➔ v${targetVersion} (code ${targetCode})`);
 console.log(`📅 Date: ${today}`);
 console.log(`📝 Notes: ${targetNotes}`);
 console.log('==============================================');

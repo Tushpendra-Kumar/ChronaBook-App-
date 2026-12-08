@@ -2,7 +2,7 @@
 setlocal enabledelayedexpansion
 
 echo ===================================================
-echo     TUSHUDIARY AUTOMATED RELEASE PUBLISHER
+echo     CHRONABOOK AUTOMATED RELEASE PUBLISHER
 echo ===================================================
 echo.
 
@@ -34,5 +34,5 @@ echo ===================================================
 echo [SUCCESS] Pushed to GitHub main!
 echo GitHub Actions will now automatically build APK and
 echo publish the release on GitHub Releases.
-echo Track build: https://github.com/Tushpendra-Kumar/tushu-diary-app/actions
+echo Track build: https://github.com/Tushpendra-Kumar/chronabook/actions
 echo ===================================================

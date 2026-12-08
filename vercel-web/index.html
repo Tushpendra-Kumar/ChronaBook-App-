@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ChronaBook — Your Time. Your Ledger. Your Life. | All-in-One Life & Khata Super-App</title>
+  <meta name="description" content="ChronaBook by CodeByTushu: Khata Book, Daily Planner, Expense Tracker, Monthly Budget, EMI & Bills, Family Hub & Encrypted Vault in one Apple-grade Android app." />
+  <script src="/app-config.js"></script>
+  <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+  <style>
+    :root {
+      --ios-bg: #06080D;
+      --surface-primary: rgba(17, 21, 30, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      --brand-gold: #F0A500;
+      --brand-gold-dim: rgba(240, 165, 0, 0.14);
+      --brand-gold-border: rgba(240, 165, 0, 0.35);
+      --apple-green: #34C759;
+      --apple-red: #FF3B30;
+      --apple-blue: #007AFF;
+      --text-primary: #FFFFFF;
+      --text-secondary: #D0D0D0;
+      --text-muted: #8E8E93;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      --radius-lg: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: radial-gradient(circle at top right, rgba(240,165,0,0.09), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(0,122,255,0.06), transparent 40%),
+                  var(--ios-bg);
+      color: var(--text-primary);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+
+    /* Navbar */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(6, 8, 13, 0.82);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -0.3px; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; color: var(--text-secondary); }
+    .nav-links a:hover { color: var(--brand-gold); }
+    .nav-cta {
+      background: var(--brand-gold); color: #000; font-weight: 700; font-size: 13.5px;
+      padding: 10px 16px; border-radius: 12px; min-height: 40px; display: inline-flex; align-items: center;
+      border: none; cursor: pointer;
+    }
+
+    /* Hero */
+    .hero { padding: 56px 0 40px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--brand-gold-dim); border: 1px solid var(--brand-gold-border);
+      color: var(--brand-gold); font-size: 11.5px; font-weight: 600;
+      letter-spacing: 0.05em; text-transform: uppercase; padding: 6px 14px; border-radius: 999px; margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 52px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.12; margin-bottom: 14px;
+    }
+    .hero h1 span { color: var(--brand-gold); }
+    .hero p { max-width: 640px; margin: 0 auto 28px; color: var(--text-secondary); font-size: 16px; }
+    .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-bottom: 26px; }
+    .btn-primary {
+      background: var(--brand-gold); color: #000; font-weight: 700; font-size: 15px;
+      padding: 14px 24px; border-radius: 16px; min-height: 48px; border: none; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 8px 24px rgba(240,165,0,0.22);
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,0.06); color: #fff; font-weight: 600; font-size: 15px;
+      padding: 14px 24px; border-radius: 16px; min-height: 48px; border: 1px solid var(--glass-border); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-secondary:hover { border-color: var(--brand-gold-border); color: var(--brand-gold); }
+    .trust-strip { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-muted); }
+
+    /* Sections */
+    .section { padding: 36px 0; }
+    .section-head { text-align: center; margin-bottom: 26px; }
+    .section-tag { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand-gold); margin-bottom: 6px; }
+    .section-title { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+
+    /* Feature Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .glass-card {
+      background: var(--surface-primary);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--glass-shadow);
+    }
+    .f-icon {
+      width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      background: var(--brand-gold-dim); border: 1px solid var(--brand-gold-border); margin-bottom: 12px; font-size: 19px;
+    }
+    .f-title { font-size: 15.5px; font-weight: 700; margin-bottom: 4px; }
+    .f-desc { font-size: 13px; color: var(--text-muted); }
+
+    /* Pricing & Cashfree Checkout */
+    .checkout-wrap { max-width: 820px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+    @media (max-width: 740px) { .checkout-wrap { grid-template-columns: 1fr; } .nav-links { display: none; } }
+    .price-big { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 8px; }
+    .price-amt { font-size: 42px; font-weight: 700; letter-spacing: -1px; }
+    .price-pill { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(52,199,89,0.16); color: var(--apple-green); border: 1px solid rgba(52,199,89,0.3); }
+    .perk-list { list-style: none; margin-top: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; color: var(--text-secondary); }
+    .perk-list li::before { content: "✓ "; color: var(--brand-gold); font-weight: 700; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 6px; }
+    .form-input {
+      width: 100%; height: 46px; padding: 0 14px; border-radius: 12px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+      color: #fff; font-size: 14.5px; font-family: inherit; outline: none;
+    }
+    .form-input:focus { border-color: var(--brand-gold); }
+    .pay-btn {
+      width: 100%; height: 48px; border-radius: 14px; border: none; cursor: pointer;
+      background: var(--brand-gold); color: #000; font-weight: 700; font-size: 15px;
+      display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px;
+    }
+    .pay-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .google-fill-btn {
+      width: 100%; height: 42px; border-radius: 12px; border: 1px solid var(--glass-border);
+      background: rgba(255,255,255,0.05); color: #fff; font-weight: 600; font-size: 13.5px;
+      cursor: pointer; margin-bottom: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+
+    /* Footer */
+    .footer { border-top: 1px solid var(--glass-border); margin-top: 56px; padding: 28px 0 40px; text-align: center; color: var(--text-muted); font-size: 13px; }
+    .footer-links { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 12px; }
+    .footer-links a:hover { color: var(--brand-gold); }
+
+    /* Custom Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 200;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 440px; background: #11151E; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .modal-msg { font-size: 14px; color: var(--text-secondary); margin-bottom: 18px; line-height: 1.55; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="29" stroke="#F0A500" stroke-width="2.5" fill="rgba(240,165,0,0.10)"/>
+          <path d="M29 24C26.5 21.5 22 21.5 19.5 24C16.5 27 16.5 37 19.5 40C22 42.5 26.5 42.5 29 40M34 21V43M34 21H41C44.5 21 47 23.2 47 26.5C47 29.4 45 31.2 42.2 31.7C45.5 32.2 47.8 34.4 47.8 37.5C47.8 40.8 45 43 41.2 43H34M34 31.7H41.5" stroke="#F0A500" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span id="navAppName">ChronaBook</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Modules</a>
+        <a href="#checkout">Lifetime VIP</a>
+        <a href="/contact">Support</a>
+      </div>
+      <a href="#checkout" class="nav-cta">Upgrade ₹499</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill">CodeByTushu • Apple-Grade Android Super-App</div>
+      <h1>Your Time. Your Ledger.<br /><span>All in One Place.</span></h1>
+      <p id="heroTagline">Khata Book, Daily Planner, Expense Tracker, Monthly Budget, EMI Reminders, Family Hub, and Encrypted Password & Media Vault — crafted inside a sleek iOS Glass interface.</p>
+      <div class="hero-actions">
+        <a id="apkBtn" href="https://github.com/Tushpendra-Kumar/chronabook/releases/latest/download/ChronaBook.apk" class="btn-primary">
+          ⬇ Download Android APK
+        </a>
+        <a href="#checkout" class="btn-secondary">
+          👑 Unlock Lifetime VIP (₹499)
+        </a>
+      </div>
+      <div class="trust-strip">
+        <span>✓ Standard JWT & Firebase Auth</span>
+        <span>✓ Cashfree PG Secure UPI / Cards</span>
+        <span>✓ 7-Day Satisfaction Refund</span>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="section-head">
+        <div class="section-tag">22+ Built-In Modules</div>
+        <h2 class="section-title">Everything You Need Daily</h2>
+      </div>
+      <div class="grid" id="modulesGrid"></div>
+    </section>
+
+    <section id="checkout" class="section">
+      <div class="section-head">
+        <div class="section-tag">One-Time Upgrade</div>
+        <h2 class="section-title">ChronaBook Lifetime Premium</h2>
+      </div>
+      <div class="checkout-wrap">
+        <div class="glass-card">
+          <div class="section-tag">Lifetime VIP Pass</div>
+          <h3 id="planNameHeading" style="font-size:20px;font-weight:700;">ChronaBook Lifetime Premium</h3>
+          <div class="price-big">
+            <span class="price-amt">₹<span id="planPriceText">499</span></span>
+            <span class="price-pill">ONE-TIME ONLY</span>
+          </div>
+          <p style="font-size:13.5px;color:var(--text-muted);">No monthly subscriptions. Instant activation across your account synced with Cloud Firestore.</p>
+          <ul class="perk-list">
+            <li>AES-256 Private Wallet & Password Vault</li>
+            <li>Biometric App Lock & Privacy Controls</li>
+            <li>Cloud Backup, PDF & Excel Export Reports</li>
+            <li>Smart Financial Analytics & EMI Alerts</li>
+            <li>7-Day Hassle-Free Cashfree Refund Window</li>
+          </ul>
+        </div>
+
+        <div class="glass-card">
+          <h3 style="font-size:18px;font-weight:700;margin-bottom:4px;">Instant Online Checkout</h3>
+          <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px;">Pay safely via UPI (GPay, PhonePe, Paytm), Cards, or NetBanking via Cashfree.</p>
+
+          <button type="button" id="googleAutofillBtn" class="google-fill-btn">
+            <span>G</span> Auto-fill with Google Account
+          </button>
+
+          <form id="checkoutForm">
+            <div class="form-group">
+              <label class="form-label" for="custName">Full Name</label>
+              <input class="form-input" id="custName" type="text" placeholder="Enter your full name" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="custEmail">App Account Email (for VIP Activation)</label>
+              <input class="form-input" id="custEmail" type="email" placeholder="yourname@gmail.com" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="custPhone">Mobile Number (10 digits for UPI/SMS receipt)</label>
+              <input class="form-input" id="custPhone" type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="9876543210" required />
+            </div>
+            <input type="hidden" id="custUid" value="" />
+            <button type="submit" id="paySubmitBtn" class="pay-btn">
+              Pay ₹499 Securely with Cashfree →
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <div class="footer-links">
+      <a href="/contact">Contact Us</a>
+      <a href="/terms">Terms of Service</a>
+      <a href="/refunds">Refund Policy (7-Day)</a>
+      <a href="/privacy">Privacy Policy</a>
+    </div>
+    <p>© <span id="yr"></span> CodeByTushu • <span id="footerApp">ChronaBook</span>. Secured by Firebase & Cashfree PG.</p>
+  </footer>
+
+  <!-- Custom Themed Modal (No native alert/confirm/prompt) -->
+  <div id="uiModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="modal-title" id="uiModalTitle">Notice</h3>
+      <p class="modal-msg" id="uiModalMsg"></p>
+      <div id="uiModalExtra" style="margin-bottom:14px;"></div>
+      <div class="modal-actions">
+        <button type="button" id="uiModalCloseBtn" class="nav-cta">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+    const CFG = window.APP_PORTAL_CONFIG;
+    document.getElementById('yr').textContent = new Date().getFullYear();
+    document.getElementById('navAppName').textContent = CFG.appName;
+    document.getElementById('footerApp').textContent = CFG.appName;
+    document.getElementById('planNameHeading').textContent = CFG.planName;
+    document.getElementById('planPriceText').textContent = CFG.priceInr;
+    document.getElementById('apkBtn').href = CFG.apkDownloadUrl;
+
+    const MODULES = [
+      { icon: "📒", title: "Khata Book", desc: "Personal & party ledger with instant balance tracking" },
+      { icon: "🗓️", title: "Daily Planner", desc: "Tasks, schedules & smart daily checklists" },
+      { icon: "💳", title: "Expense Tracker", desc: "Daily spend logs & category analytics" },
+      { icon: "📊", title: "Monthly Budget", desc: "Control monthly limits & cashflow health" },
+      { icon: "🏦", title: "EMI & Bills", desc: "Never miss loan EMIs or utility due dates" },
+      { icon: "🚗", title: "Vehicle Manager", desc: "Service logs, insurance & RC papers" },
+      { icon: "🔐", title: "Password Vault", desc: "Encrypted credentials & private notes" },
+      { icon: "👨‍👩‍👧‍👦", title: "Family Hub", desc: "Events, birthdays, notice board & medicines" }
+    ];
+    document.getElementById('modulesGrid').innerHTML = MODULES.map(m => `
+      <div class="glass-card">
+        <div class="f-icon">${m.icon}</div>
+        <div class="f-title">${m.title}</div>
+        <div class="f-desc">${m.desc}</div>
+      </div>
+    `).join('');
+
+    // Modal Helpers
+    const modal = document.getElementById('uiModal');
+    const modalTitle = document.getElementById('uiModalTitle');
+    const modalMsg = document.getElementById('uiModalMsg');
+    const modalExtra = document.getElementById('uiModalExtra');
+    const closeModal = () => modal.classList.remove('open');
+    document.getElementById('uiModalCloseBtn').onclick = closeModal;
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+    function showModal(title, msg, extraHtml = '') {
+      modalTitle.textContent = title;
+      modalMsg.textContent = msg;
+      modalExtra.innerHTML = extraHtml;
+      modal.classList.add('open');
+    }
+
+    // Initialize Firebase Web for optional Google Auto-fill
+    let fbAuth = null;
+    try {
+      const fbApp = initializeApp(CFG.firebaseConfig);
+      fbAuth = getAuth(fbApp);
+    } catch (e) { console.warn('Firebase init:', e); }
+
+    document.getElementById('googleAutofillBtn').addEventListener('click', async () => {
+      if (!fbAuth) return showModal('Unavailable', 'Google Sign-In could not initialize. Please enter your email manually.');
+      try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const result = await signInWithPopup(fbAuth, provider);
+        if (result.user) {
+          document.getElementById('custName').value = result.user.displayName || '';
+          document.getElementById('custEmail').value = result.user.email || '';
+          document.getElementById('custUid').value = result.user.uid || '';
+        }
+      } catch (err) {
+        if (err?.code !== 'auth/popup-closed-by-user') {
+          showModal('Google Sign-In', err?.message || 'Unable to sign in with Google.');
+        }
+      }
+    });
+
+    // Pre-fill query params (for Android WebView checkout or return_url verification)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('email')) document.getElementById('custEmail').value = params.get('email');
+    if (params.get('name')) document.getElementById('custName').value = params.get('name');
+    if (params.get('phone')) document.getElementById('custPhone').value = params.get('phone');
+    if (params.get('uid')) document.getElementById('custUid').value = params.get('uid');
+
+    async function verifyOrder(orderId) {
+      showModal('Verifying Payment...', `Checking Cashfree payment status for order ${orderId}...`);
+      try {
+        const res = await fetch(`/api/cashfree-verify?order_id=${encodeURIComponent(orderId)}`);
+        const data = await res.json();
+        if (data.success && data.status === 'PAID') {
+          const email = data.transaction?.customerEmail || '';
+          if (window.ReactNativeWebView) {
+            window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'CASHFREE_PAID', orderId, email, transaction: data.transaction }));
+          }
+          showModal(
+            '🎉 Lifetime VIP Activated!',
+            `Payment of ₹${data.transaction?.amount || CFG.priceInr} verified for ${email}. Your ChronaBook Lifetime Premium access is now active!`,
+            `<div style="background:rgba(52,199,89,0.12);border:1px solid rgba(52,199,89,0.3);border-radius:12px;padding:12px;font-size:12.5px;color:#34C759;">Order ID: <strong>${orderId}</strong><br/>Status: <strong>PAID</strong></div>`
+          );
+        } else if (data.status === 'REFUNDED') {
+          showModal('Order Refunded', `Order ${orderId} has been refunded. Premium entitlement is inactive.`);
+        } else {
+          showModal('Payment Status: ' + (data.status || 'PENDING'), data.message || 'Your payment is still pending or incomplete. If deducted, click Retry or check In-App Invoice.');
+        }
+      } catch (err) {
+        showModal('Verification Error', err.message || 'Unable to verify payment right now.');
+      }
+    }
+
+    if (params.get('order_id')) {
+      verifyOrder(params.get('order_id'));
+    }
+
+    document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('paySubmitBtn');
+      const name = document.getElementById('custName').value.trim();
+      const email = document.getElementById('custEmail').value.trim().toLowerCase();
+      const phone = document.getElementById('custPhone').value.trim();
+      const uid = document.getElementById('custUid').value.trim() || email;
+
+      if (!name || !email || !/^[0-9]{10}$/.test(phone)) {
+        return showModal('Invalid Details', 'Please enter a valid Name, Email address, and 10-digit Indian mobile number.');
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Creating Cashfree Order...';
+      try {
+        const res = await fetch('/api/cashfree-create-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customerName: name,
+            customerEmail: email,
+            customerPhone: phone,
+            uid,
+            source: params.get('source') || 'web'
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success || !data.paymentSessionId) {
+          throw new Error(data.message || 'Failed to initialize Cashfree payment session.');
+        }
+
+        if (typeof window.Cashfree !== 'function') {
+          throw new Error('Cashfree SDK failed to load. Please check your internet connection.');
+        }
+        const cfMode = data.env === 'sandbox' ? 'sandbox' : 'production';
+        const cashfree = window.Cashfree({ mode: cfMode });
+        const result = await cashfree.checkout({
+          paymentSessionId: data.paymentSessionId,
+          redirectTarget: '_modal'
+        });
+        if (result?.error) {
+          showModal('Payment Cancelled or Failed', result.error.message || 'Checkout was closed before completion.');
+        } else {
+          await verifyOrder(data.orderId);
+        }
+      } catch (err) {
+        showModal('Checkout Error', err.message || 'Could not start payment.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = `Pay ₹${CFG.priceInr} Securely with Cashfree →`;
+      }
+    });
+  </script>
+</body>
+</html>

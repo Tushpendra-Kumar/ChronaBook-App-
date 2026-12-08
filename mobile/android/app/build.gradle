@@ -87,9 +87,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.codebytushu.tushudiary'
+    namespace 'com.codebytushu.chronabook'
     defaultConfig {
-        applicationId 'com.codebytushu.tushudiary'
+        applicationId 'com.codebytushu.chronabook'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 5
@@ -111,7 +111,7 @@ android {
             if (file('codebytushu-release.keystore').exists()) {
                 storeFile file('codebytushu-release.keystore')
                 storePassword 'codebytushu2026'
-                keyAlias 'tushudiary'
+                keyAlias 'chronabook'
                 keyPassword 'codebytushu2026'
             } else if (file('debug.keystore').exists()) {
                 storeFile file('debug.keystore')

@@ -1,7 +1,7 @@
 @echo off
-title TushuDiary - 1-Click Fast APK Generator
+title ChronaBook - 1-Click Fast APK Generator
 echo ========================================================
-echo   TushuDiary - Standalone Android APK Generator
+echo   ChronaBook - Standalone Android APK Generator
 echo ========================================================
 echo.
 

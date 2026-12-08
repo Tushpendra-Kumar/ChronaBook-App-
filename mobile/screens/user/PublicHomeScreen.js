@@ -35,7 +35,7 @@ const SolidGoldBookIcon = ({ size = 32 }) => (
 import { 
   CheckSquare, Briefcase, Wallet, PieChart, ShoppingCart, Car, 
   ReceiptText, PiggyBank, Target, Heart, BookOpen, Pill, 
-  PartyPopper, Gift, Bell, Edit3, FileText, BookMarked, ChevronRight, Search, X, Sparkles 
+  PartyPopper, Gift, Bell, Edit3, FileText, BookMarked, ChevronRight, Search, X 
 } from 'lucide-react-native';
 import ParticleBackground from '../../components/ParticleBackground';
 
@@ -49,8 +49,7 @@ const getGreeting = () => {
 import { APP_MODULES as modules } from '../../config/modulesConfig';
 
 export default function PublicHomeScreen({ navigation }) {
-  const { user, switchMode } = useContext(AuthContext);
-  const isSuper = (user?.email || '').toLowerCase().trim() === 'tushpendrakumar@gmail.com';
+  const { user } = useContext(AuthContext);
   const userId = user?.user_id;
   const [displayName, setDisplayName] = useState(user?.full_name || '');
   const [dpUri, setDpUri] = useState(null);
@@ -122,38 +121,6 @@ export default function PublicHomeScreen({ navigation }) {
             <Text style={s.sub}>@{((user?.user_id || 'user').includes('privaterelay') || (user?.user_id || '').includes('@')) ? ((user?.full_name || user?.user_id || 'user').toLowerCase().replace(/[^a-z0-9]/g, '')) : (user?.user_id || 'user').replace(/^@+/, '')}</Text>
           </View>
         </View>
-
-        {/* ── Super Admin Access Pill (Visible ONLY to tushpendrakumar@gmail.com) ── */}
-        {isSuper && (
-          <TouchableOpacity 
-            style={s.superAdminCard}
-            activeOpacity={0.82}
-            onPress={() => {
-              Alert.alert(
-                'Super Admin Verification',
-                'Authorized: tushpendrakumar@gmail.com\n\nDo you want to switch to Admin Portal?',
-                [
-                  { text: 'Stay in User Mode', style: 'cancel' },
-                  { text: 'Enter Admin Portal', onPress: () => switchMode('ADMIN') }
-                ]
-              );
-            }}
-          >
-            <View style={s.superAdminLeft}>
-              <View style={s.superAdminIconWrap}>
-                <Sparkles size={16} color="#FBBF24" />
-              </View>
-              <View>
-                <Text style={s.superAdminTitle}>Super Admin Access</Text>
-                <Text style={s.superAdminSub}>Tap to open Admin Portal & Reports Hub</Text>
-              </View>
-            </View>
-            <View style={s.superAdminActionBadge}>
-              <Text style={s.superAdminActionText}>Admin Mode</Text>
-              <ChevronRight size={14} color="#000000" strokeWidth={2.4} />
-            </View>
-          </TouchableOpacity>
-        )}
 
         {/* Khata is always accessible to public users */}
         <TouchableOpacity style={s.khataCard} onPress={() => navigation.navigate('KhataBook')} activeOpacity={0.85}>
@@ -416,7 +383,7 @@ const s = StyleSheet.create({
       boxShadow: '0 0 10px rgba(0, 0, 0, 0.5)',
     } : {}),
   },
-  // ── Section Header Matching AdminHomeScreen ──
+  // ── Section Header ──
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',

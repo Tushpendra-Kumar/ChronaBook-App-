@@ -3,9 +3,9 @@ import { Alert, Linking, Platform } from 'react-native';
 export const CURRENT_VERSION = '0.0.5';
 export const BUILD_NUMBER = 5;
 
-const MANIFEST_URL = 'https://raw.githubusercontent.com/Tushpendra-Kumar/tushu-diary-app/main/app-manifest.json';
-const RELEASES_API_URL = 'https://api.github.com/repos/Tushpendra-Kumar/tushu-diary-app/releases/latest';
-const FALLBACK_DOWNLOAD_URL = 'https://github.com/Tushpendra-Kumar/tushu-diary-app/releases/latest';
+const MANIFEST_URL = 'https://raw.githubusercontent.com/Tushpendra-Kumar/chronabook/main/app-manifest.json';
+const RELEASES_API_URL = 'https://api.github.com/repos/Tushpendra-Kumar/chronabook/releases/latest';
+const FALLBACK_DOWNLOAD_URL = 'https://github.com/Tushpendra-Kumar/chronabook/releases/latest';
 
 /**
  * Parses semver string into comparable parts
@@ -114,7 +114,7 @@ export async function checkForAppUpdates({ showAlert = true, onResult = null } =
 
     if (hasUpdate) {
       const title = '🚀 Update Available!';
-      const msg = `A new version (v${latest.version}) of TushuDiary is available on GitHub Releases.\n\n` +
+      const msg = `A new version (v${latest.version}) of ChronaBook is available on GitHub Releases.\n\n` +
         `• Current Version: v${CURRENT_VERSION}\n` +
         `• Latest Version: v${latest.version}\n` +
         `• Released: ${latest.releasedAt}\n\n` +
@@ -147,7 +147,7 @@ export async function checkForAppUpdates({ showAlert = true, onResult = null } =
     } else {
       if (showAlert) {
         const title = 'App Up to Date ✓';
-        const msg = `You are using the latest version of TushuDiary (v${CURRENT_VERSION}).\n\nNo updates are needed right now.`;
+        const msg = `You are using the latest version of ChronaBook (v${CURRENT_VERSION}).\n\nNo updates are needed right now.`;
         if (Platform.OS === 'web') window.alert(`${title}\n\n${msg}`);
         else Alert.alert(title, msg, [{ text: 'OK' }]);
       }

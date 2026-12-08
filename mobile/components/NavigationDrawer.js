@@ -24,10 +24,6 @@ const ROUTE_MAP = {
   QuickNotes: 'Memories',
   ProfileTab: 'Profile',
   Settings: 'Settings',
-  AdminUserManagement: 'Manage Users',
-  AdminFamilyManagement: 'Family Roles',
-  AdminSecurityControls: 'Security Controls',
-  AdminActivityLogs: 'Activity Logs',
 };
 
 function DrawerItem({ icon: Icon, label, onPress, isActive, color = C.gold }) {
@@ -76,7 +72,7 @@ function LogoutCard({ onPress }) {
 
 export default function NavigationDrawer({
   visible, onClose, dpUri, initials, displayName, userId,
-  accentColor, onLogout, navigation, isAdmin, isSuper, currentMode, onSwitchMode,
+  accentColor, onLogout, navigation,
 }) {
   const slideAnim = useRef(new Animated.Value(-DRAWER_WIDTH)).current;
   const backdropAnim = useRef(new Animated.Value(0)).current;
@@ -174,20 +170,6 @@ export default function NavigationDrawer({
               <DrawerItem icon={User}          label="Profile"       color="#60A5FA" isActive={isItemActive('Profile')}  onPress={() => go('ProfileTab')} />
               <DrawerItem icon={DownloadCloud} label="Check Updates" color="#38BDF8" isActive={false} onPress={() => { onClose(); setTimeout(() => checkForAppUpdates({ showAlert: true }), 350); }} />
               <DrawerItem icon={Settings}      label="Settings"      color="#94A3B8" isActive={isItemActive('Settings')} onPress={() => go(['ProfileTab', { screen: 'Settings' }])} />
-
-              {isAdmin && (
-                <View style={s.adminSection}>
-                  <View style={s.adminSectionHeader}>
-                    <View style={s.adminSectionLine} />
-                    <Text style={s.adminSectionLabel}>ADMIN WORKSPACE</Text>
-                    <View style={s.adminSectionLine} />
-                  </View>
-                  <DrawerItem icon={Users}           label="Manage Users"      color="#34D399" isActive={isItemActive('Manage Users')}      onPress={() => go('AdminUserManagement')} />
-                  <DrawerItem icon={UserCog}         label="Family Roles"      color="#F59E0B" isActive={isItemActive('Family Roles')}      onPress={() => go('AdminFamilyManagement')} />
-                  <DrawerItem icon={Shield}          label="Security Controls" color="#EF4444" isActive={isItemActive('Security Controls')} onPress={() => go('AdminSecurityControls')} />
-                  <DrawerItem icon={LayoutDashboard} label="Activity Logs"     color="#818CF8" isActive={isItemActive('Activity Logs')}     onPress={() => go('AdminActivityLogs')} />
-                </View>
-              )}
             </ScrollView>
 
             <View style={[s.logoutArea, { paddingBottom: bottomInset }]}>

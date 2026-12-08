@@ -1,0 +1,9 @@
+{
+  "name": "chronabook-vercel-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ChronaBook Web Portal, Cashfree PG Serverless Backend & Protected Admin Console",
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

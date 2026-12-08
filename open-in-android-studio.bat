@@ -1,7 +1,7 @@
 @echo off
-title TushuDiary - Launching Android Studio
+title ChronaBook - Launching Android Studio
 echo ========================================================
-echo   TushuDiary - Launching Android Studio
+echo   ChronaBook - Launching Android Studio
 echo ========================================================
 echo.
 echo Opening project in Android Studio...

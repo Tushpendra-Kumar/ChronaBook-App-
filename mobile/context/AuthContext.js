@@ -1,14 +1,12 @@
-import React, { createContext, useState, useEffect } from 'react';
-import { Alert } from 'react-native';
+import React, { createContext, useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_BASE_URL } from '../services/adminApi';
-import { createJwtToken, decodeJwtToken, isTokenExpired } from '../utils/jwt';
-
-export const isSuperAdmin = (u) => {
-  if (!u) return false;
-  const email = (u.email || '').toLowerCase().trim();
-  return email === 'tushpendrakumar@gmail.com';
-};
+import { createJwtToken, isTokenExpired } from '../utils/jwt';
+import {
+  getCachedEntitlement,
+  saveCachedEntitlement,
+  syncEntitlementAndInvoices,
+} from '../services/paymentService';
 
 export const AuthContext = createContext();
 
@@ -16,97 +14,83 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [currentMode, setCurrentMode] = useState('USER'); // Always defaults to USER mode
 
-  const switchMode = () => {
-    // Manual switching disabled: user role and portal are automatically determined by email ID
-  };
+  const syncEntitlementInBackground = useCallback(async (activeUser) => {
+    if (!activeUser) return null;
+    try {
+      const synced = await syncEntitlementAndInvoices(activeUser);
+      setUser((prev) => {
+        if (!prev) return prev;
+        const nextPrem = Boolean(synced.isPremium);
+        const nextTier = synced.tier || (nextPrem ? 'LIFETIME' : 'FREE');
+        if (prev.is_premium === nextPrem && prev.premium_tier === nextTier) {
+          return prev;
+        }
+        const updated = {
+          ...prev,
+          role: 'USER',
+          is_premium: nextPrem,
+          premium_tier: nextTier,
+        };
+        AsyncStorage.setItem('userData', JSON.stringify(updated)).catch(() => {});
+        return updated;
+      });
+      return synced;
+    } catch (e) {
+      console.warn('[AuthContext] Background entitlement sync error:', e.message);
+      return null;
+    }
+  }, []);
 
-  // Restore active session on application launch
+  // Frame-1 Boot: Instantly hydrate user + cached entitlement from AsyncStorage, then sync async
   useEffect(() => {
-    // 1.5s Safety Failsafe: Ensures isLoading is never permanently stuck on app launch
     const failsafe = setTimeout(() => {
       setIsLoading(false);
-    }, 1500);
+    }, 1200);
 
     const restoreSession = async () => {
       try {
         const rememberMe = await AsyncStorage.getItem('tushu_remember_me');
         if (rememberMe !== 'true') {
-          // Fresh install, update, or logged out state: Always show Login/Welcome screen first
           setUser(null);
           setToken(null);
-          setCurrentMode('USER');
           return;
         }
 
         const storedToken = await AsyncStorage.getItem('userToken');
         if (storedToken && isTokenExpired(storedToken)) {
-          console.log('[AuthContext] Stored JWT expired, clearing session.');
           await AsyncStorage.removeItem('userToken');
           await AsyncStorage.removeItem('userData');
           setUser(null);
           setToken(null);
-          setCurrentMode('USER');
           return;
         }
+
         const storedUserData = await AsyncStorage.getItem('userData');
         if (storedToken && storedUserData) {
           const parsedUser = JSON.parse(storedUserData);
           if (parsedUser && (parsedUser.user_id || parsedUser.email)) {
-            // Immediately sanitize legacy/relay email format in user_id
             if (parsedUser.user_id && (parsedUser.user_id.includes('privaterelay') || parsedUser.user_id.includes('@'))) {
               const clean = (parsedUser.full_name || parsedUser.user_id).toLowerCase().replace(/[^a-z0-9]/g, '');
               parsedUser.user_id = clean || 'user';
-              AsyncStorage.setItem('userData', JSON.stringify(parsedUser)).catch(() => {});
             }
-            // Ensure ONLY tushpendrakumar@gmail.com is recognized as ADMIN, all others as USER
-            const isSuper = (parsedUser.email && parsedUser.email.toLowerCase().trim() === 'tushpendrakumar@gmail.com') ||
-                            (parsedUser.user_id && parsedUser.user_id.toLowerCase().trim() === 'tushpendrakumar');
-            parsedUser.role = isSuper ? 'ADMIN' : 'USER';
 
-            // Check cached premium status
-            let isCachedPremium = isSuper;
-            try {
-              const cachedPrem = await AsyncStorage.getItem(`tushu_${parsedUser.user_id}_premium_status`);
-              if (cachedPrem) {
-                const parsedPrem = JSON.parse(cachedPrem);
-                if (parsedPrem && parsedPrem.isPremium) isCachedPremium = true;
-              }
-            } catch (e) {}
+            // Mobile APK is strictly end-user only (no in-app Admin role)
+            parsedUser.role = 'USER';
 
-            parsedUser.is_premium = isSuper ? true : (parsedUser.is_premium || isCachedPremium);
-            parsedUser.premium_tier = parsedUser.is_premium ? 'LIFETIME' : 'FREE';
+            const cacheKey = (parsedUser.email || parsedUser.user_id || '').toLowerCase().trim();
+            const cachedEnt = await getCachedEntitlement(cacheKey);
+            parsedUser.is_premium = Boolean(cachedEnt?.isPremium || parsedUser.is_premium);
+            parsedUser.premium_tier = parsedUser.is_premium ? (cachedEnt?.tier || 'LIFETIME') : 'FREE';
 
             AsyncStorage.setItem('userData', JSON.stringify(parsedUser)).catch(() => {});
-
             setToken(storedToken);
             setUser(parsedUser);
-            setCurrentMode(isSuper ? 'ADMIN' : 'USER');
 
-            // Background sync with Firestore for latest clean user profile
-            fetch(`${API_BASE_URL}/api/user/profile`, {
-              headers: { 'Authorization': `Bearer ${storedToken}` }
-            })
-              .then(res => res.json())
-              .then(jsonRes => {
-                if (jsonRes.success && jsonRes.data) {
-                  setUser(prev => {
-                    const merged = { ...prev, ...jsonRes.data };
-                    const isSuperSync = (merged.email && merged.email.toLowerCase().trim() === 'tushpendrakumar@gmail.com') ||
-                                        (merged.user_id && merged.user_id.toLowerCase().trim() === 'tushpendrakumar');
-                    merged.role = isSuperSync ? 'ADMIN' : 'USER';
-                    merged.is_premium = isSuperSync ? true : Boolean(merged.is_premium || prev?.is_premium);
-                    merged.premium_tier = merged.is_premium ? 'LIFETIME' : 'FREE';
-                    AsyncStorage.setItem('userData', JSON.stringify(merged)).catch(() => {});
-                    return merged;
-                  });
-                }
-              })
-              .catch(() => {});
+            // Async background sync: Firestore entitlement + Cashfree refund status
+            syncEntitlementInBackground(parsedUser);
           } else {
             setUser(null);
-      setCurrentMode('USER');
             setToken(null);
           }
         } else {
@@ -122,18 +106,17 @@ export const AuthProvider = ({ children }) => {
         setIsLoading(false);
       }
     };
+
     restoreSession();
     return () => clearTimeout(failsafe);
-  }, []);
+  }, [syncEntitlementInBackground]);
 
   // ----------------------------------------------------
-  // User Login (Email + Password) - Hybrid Online/Offline
+  // User Login (Email + Password) - End-User Hybrid Online/Offline
   // ----------------------------------------------------
   const login = async (emailOrUserId, password) => {
     const cleanInput = (emailOrUserId || '').trim().toLowerCase();
-    const isSuper = cleanInput === 'tushpendrakumar@gmail.com';
 
-    // 1. First attempt to verify with remote server if reachable (with 2.5s quick timeout)
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 2500);
@@ -145,85 +128,63 @@ export const AuthProvider = ({ children }) => {
         signal: controller.signal,
       });
       clearTimeout(timeoutId);
-      
+
       const json = await response.json();
-      
       if (json.success && json.data?.user) {
-        const hasPrem = isSuper ? true : Boolean(json.data.user?.is_premium);
         const userData = {
           ...json.data.user,
-          role: isSuper ? 'ADMIN' : (json.data.user?.role || 'USER'),
+          role: 'USER',
           has_khata: json.data.user.has_khata !== false,
-          is_premium: hasPrem,
-          premium_tier: hasPrem ? 'LIFETIME' : 'FREE',
+          is_premium: Boolean(json.data.user?.is_premium),
+          premium_tier: json.data.user?.is_premium ? 'LIFETIME' : 'FREE',
         };
         setToken(json.data.token);
         setUser(userData);
-        setCurrentMode(isSuper ? 'ADMIN' : 'USER');
-        
         await AsyncStorage.setItem('userToken', json.data.token);
         await AsyncStorage.setItem('userData', JSON.stringify(userData));
+        await AsyncStorage.setItem('tushu_remember_me', 'true');
         if (userData.email) await AsyncStorage.setItem('tushu_last_auth_email', userData.email);
+        syncEntitlementInBackground(userData);
         return { success: true };
       }
     } catch (e) {
-      console.log('[AuthContext] Remote server unavailable, checking local storage for credentials...');
+      console.log('[AuthContext] Remote server unavailable, checking local storage...');
     }
 
-    // 2. Standalone / Offline Fallback from local device storage
     try {
-      // Super Admin Master Access: Always allows founder to log in on standalone device
-      if (isSuper) {
-        const adminUser = {
-          user_id: 'tushpendrakumar',
-          email: 'tushpendrakumar@gmail.com',
-          full_name: 'Tushpendra Kumar',
-          role: 'ADMIN',
-          has_khata: true,
-          is_premium: true,
-          premium_tier: 'LIFETIME',
-        };
-        const localToken = createJwtToken(adminUser);
-        setToken(localToken);
-        setUser(adminUser);
-        setCurrentMode('ADMIN');
-        await AsyncStorage.setItem('userToken', localToken);
-        await AsyncStorage.setItem('userData', JSON.stringify(adminUser));
-        await AsyncStorage.setItem('tushu_last_auth_email', 'tushpendrakumar@gmail.com');
-        return { success: true };
-      }
-
-      // Check locally registered accounts
       const rawLocalUsers = await AsyncStorage.getItem('tushu_local_registered_users');
       const localUsers = rawLocalUsers ? JSON.parse(rawLocalUsers) : [];
-      
-      const matchedUser = localUsers.find(u => 
+
+      const matchedUser = localUsers.find((u) =>
         (u.email?.toLowerCase() === cleanInput || u.user_id?.toLowerCase() === cleanInput) &&
         u.password === password
       );
 
       if (matchedUser) {
+        const cacheKey = (matchedUser.email || matchedUser.user_id || '').toLowerCase().trim();
+        const cachedEnt = await getCachedEntitlement(cacheKey);
+        const isPrem = Boolean(cachedEnt?.isPremium || matchedUser.is_premium);
         const userData = {
           ...matchedUser,
           role: 'USER',
           has_khata: true,
-          is_premium: true,
-          premium_tier: 'LIFETIME',
+          is_premium: isPrem,
+          premium_tier: isPrem ? 'LIFETIME' : 'FREE',
         };
         const localToken = createJwtToken(userData);
         setToken(localToken);
         setUser(userData);
-        setCurrentMode('USER');
         await AsyncStorage.setItem('userToken', localToken);
         await AsyncStorage.setItem('userData', JSON.stringify(userData));
         await AsyncStorage.setItem('tushu_remember_me', 'true');
         if (userData.email) await AsyncStorage.setItem('tushu_last_auth_email', userData.email);
+        syncEntitlementInBackground(userData);
         return { success: true };
       }
 
-      return { 
-        success: false, 
-        message: 'Invalid credentials. If you haven\'t created an account yet on this device, please tap "Create Account".' 
+      return {
+        success: false,
+        message: 'Invalid credentials. If you have not created an account on this device, please tap "Create Account".'
       };
     } catch (localErr) {
       console.warn('[AuthContext] Local login fallback error:', localErr);
@@ -232,15 +193,13 @@ export const AuthProvider = ({ children }) => {
   };
 
   // ----------------------------------------------------
-  // User Account Creation (Email + Password) - Hybrid Online/Offline
+  // User Account Creation (Email + Password)
   // ----------------------------------------------------
   const register = async (email, password, fullName) => {
     const cleanEmail = (email || '').trim().toLowerCase();
     const cleanName = (fullName || '').trim();
-    const isSuper = cleanEmail === 'tushpendrakumar@gmail.com';
     const cleanId = (cleanName || cleanEmail).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16) || 'user_' + Date.now();
 
-    // 1. Attempt remote registration if backend server is reachable (with 2.5s quick timeout)
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 2500);
@@ -257,50 +216,49 @@ export const AuthProvider = ({ children }) => {
       if (json.success && json.data?.user) {
         const userData = {
           ...json.data.user,
-          role: isSuper ? 'ADMIN' : (json.data.user?.role || 'USER'),
+          role: 'USER',
           has_khata: true,
-          is_premium: true,
-          premium_tier: 'LIFETIME',
+          is_premium: false,
+          premium_tier: 'FREE',
         };
         setToken(json.data.token);
         setUser(userData);
-
         await AsyncStorage.setItem('userToken', json.data.token);
         await AsyncStorage.setItem('userData', JSON.stringify(userData));
+        await AsyncStorage.setItem('tushu_remember_me', 'true');
+        syncEntitlementInBackground(userData);
         return { success: true };
       }
     } catch (e) {
-      console.log('[AuthContext] Remote server unavailable, creating standalone local account on device...');
+      console.log('[AuthContext] Remote server unavailable, creating local profile...');
     }
 
-    // 2. Standalone / Offline Creation in local device storage
     try {
       const localUserData = {
-        user_id: isSuper ? 'tushpendrakumar' : cleanId,
+        user_id: cleanId,
         email: cleanEmail,
-        full_name: cleanName,
+        full_name: cleanName || cleanEmail.split('@')[0],
         password: password,
-        role: isSuper ? 'ADMIN' : 'USER',
+        role: 'USER',
         has_khata: true,
-        is_premium: true,
-        premium_tier: 'LIFETIME',
+        is_premium: false,
+        premium_tier: 'FREE',
         created_at: new Date().toISOString()
       };
 
-      // Save into registered users list
       const rawLocalUsers = await AsyncStorage.getItem('tushu_local_registered_users');
       const localUsers = rawLocalUsers ? JSON.parse(rawLocalUsers) : [];
-      // Remove any existing duplicate by email
-      const filtered = localUsers.filter(u => u.email?.toLowerCase() !== cleanEmail);
+      const filtered = localUsers.filter((u) => u.email?.toLowerCase() !== cleanEmail);
       filtered.push(localUserData);
       await AsyncStorage.setItem('tushu_local_registered_users', JSON.stringify(filtered));
 
-      // Set active session
       const localToken = createJwtToken(localUserData);
       setToken(localToken);
       setUser(localUserData);
       await AsyncStorage.setItem('userToken', localToken);
       await AsyncStorage.setItem('userData', JSON.stringify(localUserData));
+      await AsyncStorage.setItem('tushu_remember_me', 'true');
+      syncEntitlementInBackground(localUserData);
 
       return { success: true };
     } catch (localErr) {
@@ -309,15 +267,11 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // ----------------------------------------------------
-  // Password Reset / Forgot Password Request
-  // ----------------------------------------------------
   const forgotPassword = async (email) => {
     const cleanEmail = (email || '').trim().toLowerCase();
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 2500);
-
       const response = await fetch(`${API_BASE_URL}/api/auth/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -325,45 +279,30 @@ export const AuthProvider = ({ children }) => {
         signal: controller.signal,
       });
       clearTimeout(timeoutId);
-
-      const json = await response.json();
-      return json;
-    } catch (e) {
-      console.log('[AuthContext] Remote server unavailable for reset, checking local accounts...');
-    }
-
-    try {
-      const rawLocalUsers = await AsyncStorage.getItem('tushu_local_registered_users');
-      const localUsers = rawLocalUsers ? JSON.parse(rawLocalUsers) : [];
-      const found = localUsers.find(u => u.email?.toLowerCase() === cleanEmail);
-      if (found || cleanEmail === 'tushpendrakumar@gmail.com') {
-        return {
-          success: true,
-          message: 'Account verified on device. Reset instructions processed.'
-        };
+      return await response.json();
+    } catch {
+      try {
+        const rawLocalUsers = await AsyncStorage.getItem('tushu_local_registered_users');
+        const localUsers = rawLocalUsers ? JSON.parse(rawLocalUsers) : [];
+        const found = localUsers.find((u) => u.email?.toLowerCase() === cleanEmail);
+        if (found) {
+          return { success: true, message: 'Account verified on device. Reset instructions processed.' };
+        }
+        return { success: false, message: 'No registered account found with this email. Please tap "Create Account".' };
+      } catch {
+        return { success: false, message: 'Unable to process reset request.' };
       }
-      return {
-        success: false,
-        message: 'No registered account found with this email. Please tap "Create Account".'
-      };
-    } catch (localErr) {
-      return {
-        success: false,
-        message: 'Unable to process reset request.'
-      };
     }
   };
 
   // ----------------------------------------------------
-  // Social Login (Google, Apple, Facebook, GitHub - Hybrid Online/Offline)
+  // Social Login (Google) - Strictly End-User in Mobile APK
   // ----------------------------------------------------
   const socialLogin = async (idToken, socialProfile = null) => {
-    // 1. Try backend server if available
     if (idToken) {
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 2500);
-
         const response = await fetch(`${API_BASE_URL}/api/auth/social-login`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -373,78 +312,67 @@ export const AuthProvider = ({ children }) => {
         clearTimeout(timeoutId);
 
         const json = await response.json();
-
         if (json.success && json.data?.user) {
-          const isSuper = (json.data.user?.email && json.data.user.email.toLowerCase() === 'tushpendrakumar@gmail.com') ||
-                          (json.data.user?.user_id && json.data.user.user_id.toLowerCase() === 'tushpendrakumar');
-          const hasPrem = isSuper ? true : Boolean(json.data.user?.is_premium);
           const userData = {
             ...json.data.user,
-            role: isSuper ? 'ADMIN' : (json.data.user?.role || 'USER'),
+            role: 'USER',
             has_khata: json.data.user.has_khata !== false,
-            is_premium: hasPrem,
-            premium_tier: hasPrem ? 'LIFETIME' : 'FREE',
+            is_premium: Boolean(json.data.user?.is_premium),
+            premium_tier: json.data.user?.is_premium ? 'LIFETIME' : 'FREE',
           };
           setToken(json.data.token);
           setUser(userData);
-          setCurrentMode(isSuper ? 'ADMIN' : 'USER');
-
           await AsyncStorage.setItem('userToken', json.data.token);
           await AsyncStorage.setItem('userData', JSON.stringify(userData));
+          await AsyncStorage.setItem('tushu_remember_me', 'true');
           if (userData.email) await AsyncStorage.setItem('tushu_last_auth_email', userData.email);
+          syncEntitlementInBackground(userData);
           return { success: true };
         }
-      } catch (e) {
-        console.log('[AuthContext] Remote social auth unavailable, using verified local profile...');
-      }
+      } catch {}
     }
 
-    // 2. Standalone / Local Profile fallback
     if (socialProfile) {
       try {
         const cleanEmail = (socialProfile.email || '').toLowerCase().trim();
-        const isSuper = cleanEmail === 'tushpendrakumar@gmail.com';
         const cleanId = (socialProfile.full_name || cleanEmail || 'user')
           .toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16) || 'social_' + Date.now();
         const generatedPassword = socialProfile.password || 'Tushu@' + (cleanEmail.split('@')[0] || '123');
+        const cachedEnt = await getCachedEntitlement(cleanEmail || cleanId);
 
         const userData = {
-          user_id: isSuper ? 'tushpendrakumar' : cleanId,
+          user_id: cleanId,
           email: cleanEmail || `${cleanId}@gmail.com`,
-          full_name: socialProfile.full_name || (isSuper ? 'Tushpendra Kumar' : `${socialProfile.provider || 'Google'} User`),
-          role: isSuper ? 'ADMIN' : 'USER',
+          full_name: socialProfile.full_name || cleanEmail.split('@')[0] || 'User',
+          role: 'USER',
           has_khata: true,
-          is_premium: true,
-          premium_tier: 'LIFETIME',
+          is_premium: Boolean(cachedEnt?.isPremium),
+          premium_tier: cachedEnt?.isPremium ? 'LIFETIME' : 'FREE',
           auth_provider: socialProfile.provider || 'google',
         };
 
-        // Auto-register in local registered users so user can ALSO log in via Email + Password
         try {
           const rawLocalUsers = await AsyncStorage.getItem('tushu_local_registered_users');
           const localUsers = rawLocalUsers ? JSON.parse(rawLocalUsers) : [];
-          const filtered = localUsers.filter(u => u.email?.toLowerCase() !== cleanEmail);
+          const filtered = localUsers.filter((u) => u.email?.toLowerCase() !== cleanEmail);
           filtered.push({
             user_id: userData.user_id,
             email: cleanEmail,
             full_name: userData.full_name,
             password: generatedPassword,
-            role: userData.role,
+            role: 'USER',
             has_khata: true,
-            is_premium: true,
-            premium_tier: 'LIFETIME',
+            is_premium: userData.is_premium,
+            premium_tier: userData.premium_tier,
             auth_provider: 'google',
             created_at: new Date().toISOString()
           });
           await AsyncStorage.setItem('tushu_local_registered_users', JSON.stringify(filtered));
-        } catch (regErr) {
-          console.warn('[AuthContext] Error syncing Google user to registered users list:', regErr);
-        }
+        } catch {}
 
         const localToken = createJwtToken(userData);
         setToken(localToken);
         setUser(userData);
-        setCurrentMode(isSuper ? 'ADMIN' : 'USER');
         await AsyncStorage.setItem('userToken', localToken);
         await AsyncStorage.setItem('userData', JSON.stringify(userData));
         await AsyncStorage.setItem('tushu_remember_me', 'true');
@@ -452,6 +380,7 @@ export const AuthProvider = ({ children }) => {
           await AsyncStorage.setItem('tushu_last_auth_email', userData.email);
           await AsyncStorage.setItem('tushu_saved_userid', userData.email);
         }
+        syncEntitlementInBackground(userData);
         return { success: true };
       } catch (err) {
         console.warn('[AuthContext] Local social fallback error:', err);
@@ -460,60 +389,57 @@ export const AuthProvider = ({ children }) => {
 
     return {
       success: false,
-      message: 'Unable to connect to authentication server. Please check your network connection.'
+      message: 'Unable to authenticate. Please try again.'
     };
   };
 
-  // ----------------------------------------------------
-  // Activate Lifetime Premium (Local + State sync)
-  // ----------------------------------------------------
   const activateLifetimePremium = async (paymentDetails = {}) => {
     try {
       if (!user) return;
+      const cacheKey = (user.email || user.user_id || '').toLowerCase().trim();
       const updatedUser = {
         ...user,
+        role: 'USER',
         is_premium: true,
-        premium_tier: 'LIFETIME_PREMIUM',
-        premium_activated_at: new Date().toISOString(),
-        premium_utr: paymentDetails.utrNumber || 'VERIFIED'
+        premium_tier: 'LIFETIME',
+        premium_activated_at: paymentDetails.activatedAt || new Date().toISOString(),
+        premium_order_id: paymentDetails.orderId || null,
       };
       setUser(updatedUser);
       await AsyncStorage.setItem('userData', JSON.stringify(updatedUser));
-      await AsyncStorage.setItem(`tushu_${user.user_id}_premium_status`, JSON.stringify({
+      await saveCachedEntitlement(cacheKey, {
         isPremium: true,
-        tier: 'LIFETIME_PREMIUM',
+        tier: 'LIFETIME',
+        status: 'ACTIVE',
         ...paymentDetails,
-        activatedAt: new Date().toISOString()
-      }));
+        activatedAt: updatedUser.premium_activated_at,
+      });
     } catch (e) {
       console.warn('[AuthContext] Error activating premium:', e);
     }
   };
 
-  // ----------------------------------------------------
-  // Update Profile
-  // ----------------------------------------------------
+  const refreshEntitlement = async () => {
+    if (!user) return null;
+    return await syncEntitlementInBackground(user);
+  };
+
   const updateUserProfile = async (updates) => {
     try {
       if (!user) return { success: false, message: 'Not logged in' };
-      const updatedUser = { ...user, ...updates };
+      const updatedUser = { ...user, ...updates, role: 'USER' };
       setUser(updatedUser);
       await AsyncStorage.setItem('userData', JSON.stringify(updatedUser));
       return { success: true };
     } catch (e) {
-      console.error('[AuthContext] Update profile error:', e);
       return { success: false, message: 'Failed to save changes.' };
     }
   };
 
-  // ----------------------------------------------------
-  // Logout & Session Purge
-  // ----------------------------------------------------
   const logout = async () => {
     try {
       setToken(null);
       setUser(null);
-      setCurrentMode('USER');
       await AsyncStorage.removeItem('userToken');
       await AsyncStorage.removeItem('userData');
       await AsyncStorage.setItem('tushu_remember_me', 'false');
@@ -523,20 +449,18 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ 
-      user, 
-      token, 
-      isLoading, 
-      currentMode,
-      switchMode,
-      isSuperAdmin: isSuperAdmin(user), 
-      login, 
-      register, 
-      forgotPassword, 
-      socialLogin, 
-      logout, 
+    <AuthContext.Provider value={{
+      user,
+      token,
+      isLoading,
+      login,
+      register,
+      forgotPassword,
+      socialLogin,
+      logout,
       updateUserProfile,
-      activateLifetimePremium
+      activateLifetimePremium,
+      refreshEntitlement,
     }}>
       {children}
     </AuthContext.Provider>

@@ -45,7 +45,7 @@ export default function PrivacyPolicyScreen({ navigation }) {
       icon: Server,
       title: '3. Storage Architecture & Data Isolation',
       content: [
-        'Local Device Storage: Stored locally in SQLite database (tushudiary.db) and user-keyed AsyncStorage / SecureStore (tushu_{userId}_*). Your data is segregated by user identifier.',
+        'Local Device Storage: Stored locally in SQLite database (chronabook.db / legacy tushudiary.db) and user-keyed AsyncStorage / SecureStore (tushu_{userId}_*). Your data is segregated by user identifier.',
         'Cloud & Sync Storage: When cloud sync is utilized, records are protected over encrypted HTTPS/TLS connections to Firebase Firestore, protected by strict server-side authentication rules.',
         'Offline / Guest Mode: Guest accounts store data strictly in local storage and never transmit records to remote cloud servers.'
       ]
@@ -100,7 +100,7 @@ export default function PrivacyPolicyScreen({ navigation }) {
         <View style={s.badgeCard}>
           <View style={s.badgeHeader}>
             <ShieldCheck size={22} color={C.gold} />
-            <Text style={s.badgeTitle}>TushuDiary Privacy Policy</Text>
+            <Text style={s.badgeTitle}>ChronaBook Privacy Policy</Text>
           </View>
           <Text style={s.badgeSubtitle}>Brand: CodeByTushu  •  Version: 2.1 (October 2026)</Text>
           <Text style={s.badgeDescription}>
@@ -133,7 +133,7 @@ export default function PrivacyPolicyScreen({ navigation }) {
         })}
 
         <View style={s.footer}>
-          <Text style={s.footerText}>TushuDiary  •  CodeByTushu  •  Your Life, Your Diary.</Text>
+          <Text style={s.footerText}>ChronaBook  •  CodeByTushu  •  Your Time. Your Ledger. Your Life.</Text>
         </View>
       </ScrollView>
     </SafeAreaView>

@@ -1,5 +1,5 @@
 /**
- * TushuDiary — Standard JWT (JSON Web Token) Implementation
+ * ChronaBook — Standard JWT (JSON Web Token) Implementation
  * Follows RFC 7519 specification matching CodeByTushu authentication standards.
  * Format: Header.Payload.Signature
  */

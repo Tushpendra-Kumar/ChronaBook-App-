@@ -1,10 +1,10 @@
-# 📔 TushuDiary — Your Life, Your Diary
+# 📔 ChronaBook — Your Time. Your Ledger. Your Life.
 > **Crafted with excellence by [CodeByTushu](https://github.com/CodeByTushu)**  
 > *Innovate. Develop. Succeed.*
 
-[![Android App](https://img.shields.io/badge/Platform-Android%20%7C%20APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Tushpendra-Kumar/tushu-diary-app/releases/latest)
-[![GitHub Release](https://img.shields.io/github/v/release/Tushpendra-Kumar/tushu-diary-app?style=for-the-badge&logo=github&color=gold)](https://github.com/Tushpendra-Kumar/tushu-diary-app/releases)
-[![Build Status](https://img.shields.io/github/actions/workflow/status/Tushpendra-Kumar/tushu-diary-app/build-apk.yml?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/Tushpendra-Kumar/tushu-diary-app/actions)
+[![Android App](https://img.shields.io/badge/Platform-Android%20%7C%20APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Tushpendra-Kumar/chronabook/releases/latest)
+[![GitHub Release](https://img.shields.io/github/v/release/Tushpendra-Kumar/chronabook?style=for-the-badge&logo=github&color=gold)](https://github.com/Tushpendra-Kumar/chronabook/releases)
+[![Build Status](https://img.shields.io/github/actions/workflow/status/Tushpendra-Kumar/chronabook/build-apk.yml?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/Tushpendra-Kumar/chronabook/actions)
 [![React Native](https://img.shields.io/badge/Framework-React%20Native%20%28Expo%2057%29-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://reactnative.dev)
 [![Architecture](https://img.shields.io/badge/Architecture-Offline--First%20%2B%20Cloud%20Sync-blueviolet?style=for-the-badge)]()
 [![Security](https://img.shields.io/badge/Security-AES--256%20%2B%20Biometric%20Lock-gold?style=for-the-badge&logo=shield&logoColor=black)]()
@@ -16,13 +16,13 @@
 
 In today's fast-paced digital world, personal life management is chaotic. People juggle 6 to 8 different apps just to manage daily life: one for notes, one for khata/udhaar, one for daily expenses, one for medicine reminders, another for grocery lists, a password manager, and yet another for vehicle service logs. Most of these commercial apps sell user data, bombard screens with aggressive ads, or lock basic features behind expensive monthly subscriptions.
 
-**TushuDiary** is an all-in-one, ultra-secure, offline-first personal operating system and digital life companion engineered by **CodeByTushu**. It unifies every aspect of personal, household, and financial life into a unified, privacy-respecting native Android application with zero recurring monthly subscription traps.
+**ChronaBook** is an all-in-one, ultra-secure, offline-first personal operating system and digital life companion engineered by **CodeByTushu**. It unifies every aspect of personal, household, and financial life into a unified, privacy-respecting native Android application with zero recurring monthly subscription traps.
 
 ---
 
-## 🎯 How TushuDiary Transforms Your Daily Life
+## 🎯 How ChronaBook Transforms Your Daily Life
 
-| Everyday Challenge | How TushuDiary Solves It |
+| Everyday Challenge | How ChronaBook Solves It |
 | :--- | :--- |
 | **Scattered Expenses & Overspending** | Real-time categorization of daily spending, monthly budget caps, and visual breakdown. |
 | **Forgotten Udhaar / Khata Dues** | Dedicated Khata Book tracking 'Maine Diye' vs 'Maine Liye' with one-tap WhatsApp payment reminders. |
@@ -38,7 +38,7 @@ In today's fast-paced digital world, personal life management is chaotic. People
 
 ```
        ┌─────────────────────────────────────────────────────────────┐
-       │                   👑 TUSHUDIARY ECOSYSTEM                   │
+       │                   👑 CHRONABOOK ECOSYSTEM                   │
        └──────────────────────────────┬──────────────────────────────┘
                                       │
     ┌──────────────────┬──────────────┴─────┬──────────────────┐
@@ -91,7 +91,7 @@ In today's fast-paced digital world, personal life management is chaotic. People
 
 ## 💎 Free Tier vs. Lifetime VIP (₹499 One-Time)
 
-TushuDiary strictly rejects the predatory monthly subscription model. We believe software should be purchased once and owned forever.
+ChronaBook strictly rejects the predatory monthly subscription model. We believe software should be purchased once and owned forever.
 
 | Feature Matrix | Free Version | 👑 Lifetime VIP Tier (₹499) |
 | :--- | :---: | :---: |
@@ -116,7 +116,7 @@ TushuDiary strictly rejects the predatory monthly subscription model. We believe
 ## 📱 How to Download & Install the APK on Your Android Device
 
 ### Step 1: Download the APK
-Download `TushuDiary.apk` from the official **CodeByTushu** website or receive it directly via WhatsApp / Drive.
+Download `ChronaBook.apk` from the official **CodeByTushu** website or receive it directly via WhatsApp / Drive.
 
 ### Step 2: Allow Installation from Unknown Sources
 When opening the APK on Android, if prompted:
@@ -125,7 +125,7 @@ When opening the APK on Android, if prompted:
 3. Return and tap **Install**.
 
 ### Step 3: Launch & Enjoy
-Open **TushuDiary**, register your account or start right away. All your data stays 100% private on your device.
+Open **ChronaBook**, register your account or start right away. All your data stays 100% private on your device.
 
 ---
 
@@ -161,14 +161,14 @@ Open **TushuDiary**, register your account or start right away. All your data st
 1. Double-click **`open-in-android-studio.bat`** in the project root.
 2. Once Android Studio finishes syncing, navigate to top menu:  
    `Build` ➔ `Build Bundle(s) / APK(s)` ➔ `Build APK(s)`
-3. Once completed, run **`copy-latest-apk.bat`** to copy the generated APK directly into the root folder as `TushuDiary.apk`.
+3. Once completed, run **`copy-latest-apk.bat`** to copy the generated APK directly into the root folder as `ChronaBook.apk`.
 
 ### Method B: 1-Click Fast APK Build (Terminal / CLI)
 Run the automated script in the root directory:
 ```cmd
 build-apk.bat
 ```
-This automatically compiles Hermes JavaScript bundle, links native C++ libraries with Ninja/CMake, assembles the release APK, and places it at `E:\TushuDiary\TushuDiary.apk`.
+This automatically compiles Hermes JavaScript bundle, links native C++ libraries with Ninja/CMake, assembles the release APK, and places it at `E:\TushuDiary\ChronaBook.apk`.
 
 ### Method C: Run in Local Development Mode
 ```bash

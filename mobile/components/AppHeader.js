@@ -10,8 +10,7 @@ import NavigationDrawer from './NavigationDrawer';
 
 export default function AppHeader({ navigation, title, isMain, back }) {
   useThemeVersion(); // Re-renders on accent/theme changes
-  const { user, logout, currentMode, switchMode } = useContext(AuthContext);
-  const isSuper = (user?.email || '').toLowerCase().trim() === 'tushpendrakumar@gmail.com';
+  const { user, logout } = useContext(AuthContext);
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [displayName, setDisplayName] = useState(user?.full_name || '');
   const [dpUri, setDpUri] = useState(null);
@@ -62,7 +61,7 @@ export default function AppHeader({ navigation, title, isMain, back }) {
 
         <View style={s.titleContainer}>
           <Text style={s.headerTitle} numberOfLines={1}>{title}</Text>
-          {(isMain || title === 'Home' || title === 'Premium' || title === 'Profile' || title === 'My Profile' || title === 'Admin Workplace' || title === 'Admin Portal') && (
+          {(isMain || title === 'Home' || title === 'Premium' || title === 'Profile' || title === 'My Profile') && (
             <View style={s.headerTitleAccent} />
           )}
         </View>
@@ -79,10 +78,6 @@ export default function AppHeader({ navigation, title, isMain, back }) {
       </View>
 
       <NavigationDrawer
-        isAdmin={isSuper && currentMode === 'ADMIN'}
-        isSuper={isSuper}
-        currentMode={currentMode}
-        onSwitchMode={switchMode}
         visible={drawerVisible}
         onClose={() => setDrawerVisible(false)}
         dpUri={dpUri}

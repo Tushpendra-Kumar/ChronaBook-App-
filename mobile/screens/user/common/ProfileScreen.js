@@ -8,7 +8,7 @@ import SecurityFooter from '../../../components/SecurityFooter';
 import { C } from '../../../constants/theme';
 import { useThemeVersion } from '../../../context/ThemeContext';
 
-import { Camera, Edit2, ChevronRight, User, Shield, Image as ImageIcon, LogOut, Users, FolderGit2, Sparkles, RefreshCw } from 'lucide-react-native';
+import { Camera, Edit2, ChevronRight, User, Shield, Image as ImageIcon, LogOut } from 'lucide-react-native';
 import ParticleBackground from '../../../components/ParticleBackground';
 
 const MenuItemRow = ({ icon: Icon, title, description, color = C.gold, onPress }) => (
@@ -26,10 +26,8 @@ const MenuItemRow = ({ icon: Icon, title, description, color = C.gold, onPress }
 
 export default function ProfileScreen() {
   useThemeVersion(); // Re-renders on accent/theme changes
-  const { user, logout, updateUserProfile, currentMode, switchMode } = useContext(AuthContext);
+  const { user, logout, updateUserProfile } = useContext(AuthContext);
   const navigation = useNavigation();
-
-  const isSuper = (user?.email && user.email.toLowerCase().trim() === 'tushpendrakumar@gmail.com');
 
   const userId = user?.user_id;
   const isLady = user?.gender === 'female';
@@ -139,7 +137,7 @@ export default function ProfileScreen() {
             </View>
             <View style={[s.badge, s.badgeRole]}>
               <Text style={[s.badgeText, s.badgeTextRole]}>
-                {user?.role || 'USER'}
+                {user?.is_premium ? 'LIFETIME VIP' : 'MEMBER'}
               </Text>
             </View>
           </View>
@@ -166,42 +164,6 @@ export default function ProfileScreen() {
             />
           </View>
         </View>
-
-        {/* ────────── SUPER ADMIN CONTROLS (FOUNDER ONLY) ────────── */}
-        {isSuper && (
-          <View style={s.menuGroup}>
-            <Text style={s.sectionTitle}>SUPER ADMIN CONTROLS</Text>
-            <View style={s.menuCard}>
-              <MenuItemRow
-                icon={currentMode === 'ADMIN' ? RefreshCw : Sparkles}
-                title={currentMode === 'ADMIN' ? 'Switch to Normal User Mode' : 'Switch to Admin Portal'}
-                description={currentMode === 'ADMIN' ? 'Current: Admin Portal Mode' : 'Current: User Mode (Normal View)'}
-                color="#FBBF24"
-                onPress={() => switchMode(currentMode === 'ADMIN' ? 'USER' : 'ADMIN')}
-              />
-              {currentMode === 'ADMIN' && (
-                <>
-                  <View style={s.menuDivider} />
-                  <MenuItemRow
-                    icon={FolderGit2}
-                    title="Files & Documentation Hub"
-                    description="Manage, read & edit 19 reports and specs"
-                    color={C.gold}
-                    onPress={() => navigation.navigate('AdminDocsManager')}
-                  />
-                  <View style={s.menuDivider} />
-                  <MenuItemRow
-                    icon={Users}
-                    title="User Management"
-                    description="Manage registered users & access"
-                    color="#34D399"
-                    onPress={() => navigation.navigate('AdminUserManagement')}
-                  />
-                </>
-              )}
-            </View>
-          </View>
-        )}
 
         {/* ────────── SECURITY SECTION ────────── */}
         <View style={s.menuGroup}>

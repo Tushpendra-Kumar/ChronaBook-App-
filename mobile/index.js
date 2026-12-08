@@ -7,7 +7,7 @@ enableScreens(true);
 // ── Global Root-Cause Fix: Suppress Browser/Native Focus Outline & Ring ───────
 if (Platform.OS === 'web' && typeof document !== 'undefined') {
   const injectGlobalInputFocusReset = () => {
-    const styleId = 'tushudiary-global-focus-reset';
+    const styleId = 'chronabook-global-focus-reset';
     if (!document.getElementById(styleId)) {
       const style = document.createElement('style');
       style.id = styleId;

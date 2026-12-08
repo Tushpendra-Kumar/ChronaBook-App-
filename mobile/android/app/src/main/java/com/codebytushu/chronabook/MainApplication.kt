@@ -1,4 +1,4 @@
-package com.codebytushu.tushudiary
+package com.codebytushu.chronabook
 
 import android.app.Application
 import android.content.res.Configuration

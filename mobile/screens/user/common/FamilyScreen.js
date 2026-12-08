@@ -5,17 +5,15 @@ import { C } from '../../../constants/theme';
 import { useThemeVersion } from '../../../context/ThemeContext';
 
 import { 
-  Users, UserPlus, ShieldAlert, ChevronRight, Gem,
+  ChevronRight, Gem,
   Shield, KeyRound, Cloud, Database, BellPlus, CalendarDays,
   Search, LayoutDashboard, PieChart, Lightbulb, FileDown,
-  Link, Music, Archive, Palette, FolderGit2, FileText, MessageSquare,
-  Crown, Lock, CheckCircle2, Sparkles
+  Link, Music, Archive, Palette,
+  Crown, Lock
 } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
 import { AppLockContext } from '../../../context/AppLockContext';
 import ParticleBackground from '../../../components/ParticleBackground';
-import { fetchUsers } from '../../../services/adminApi';
-import { useFocusEffect } from '@react-navigation/native';
 
 const StatCard = ({ icon: Icon, title, value, color, onPress }) => (
   <TouchableOpacity style={[s.statCard, { borderColor: color ? color + '40' : 'rgba(255,255,255,0.08)' }]} onPress={onPress} activeOpacity={0.7}>
@@ -111,33 +109,13 @@ export default function FamilyScreen({ navigation }) {
   useThemeVersion(); // Re-renders on accent/theme changes
   const { user } = useContext(AuthContext);
   const { requireAuthForModule } = useContext(AppLockContext);
-  const isAdmin = user?.role === 'ADMIN' && (
-    (user?.email && user.email.toLowerCase().trim() === 'tushpendrakumar@gmail.com') ||
-    (user?.user_id && user.user_id.toLowerCase().trim() === 'tushpendrakumar')
-  );
-  const isPremiumUser = Boolean(user?.is_premium) || isAdmin;
+  const isPremiumUser = Boolean(user?.is_premium);
 
   const [refreshing, setRefreshing] = useState(false);
-  const [stats, setStats] = useState({ total: 0, active: 0, inactive: 0 });
-
-  const loadStats = async () => {
-    if (!isAdmin) return;
-    try {
-      const res = await fetchUsers();
-      if (res.success && res.data) {
-        const total = res.data.length;
-        const active = res.data.filter(u => u.status === 'ACTIVE').length;
-        setStats({ total, active, inactive: total - active });
-      }
-    } catch (e) { }
-  };
-
-  useFocusEffect(useCallback(() => { loadStats(); }, [isAdmin]));
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await loadStats();
-    setRefreshing(false);
+    setTimeout(() => setRefreshing(false), 300);
   };
 
   const premiumStructure = [
@@ -196,55 +174,7 @@ export default function FamilyScreen({ navigation }) {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.gold} />}
       >
-        {isAdmin && <Text style={s.sectionTitle}>ADMIN WORKPLACE</Text>}
-        
-        {isAdmin ? (
-          <>
-            <View style={s.greetingBlock}>
-              <Text style={s.greetingSub}>Welcome Back,</Text>
-              <Text style={s.greetingName}>Admin {user?.full_name}</Text>
-            </View>
-            <View style={s.statsContainer}>
-              <StatCard icon={Users}       title="TOTAL USERS" value={stats.total}  color={C.gold}   onPress={() => navigation.navigate('AdminUserManagement')} />
-              <StatCard icon={ShieldAlert}  title="ACTIVE"      value={stats.active} color="#4CAF50"  onPress={() => navigation.navigate('AdminUserManagement', { filter: 'ACTIVE' })} />
-              <StatCard icon={UserPlus}    title="ADD USER"    value="+"             color="#2196F3"  onPress={() => navigation.navigate('AddUserScreen')} />
-            </View>
-
-            {/* ── Files & Reports Hub Card for Admin Workplace ── */}
-            <TouchableOpacity 
-              style={s.docsHubAdminCard} 
-              onPress={() => navigation.navigate('AdminDocsManager')}
-              activeOpacity={0.82}
-            >
-              <View style={s.docsHubLeftWrap}>
-                <View style={s.docsHubIcon}>
-                  <FolderGit2 size={24} color={C.gold} />
-                </View>
-                <View style={{ flex: 1, marginLeft: 14 }}>
-                  <View style={s.docsTagRow}>
-                    <Text style={s.docsTagText}>PROJECT REPOSITORY & SPECS</Text>
-                  </View>
-                  <Text style={s.docsCardTitle}>Files & Documentation Hub</Text>
-                  <Text style={s.docsCardSub}>Browse, read & live-edit all 19 project status files, reports & specifications</Text>
-                </View>
-              </View>
-              <View style={s.docsArrowWrap}>
-                <ChevronRight size={18} color={C.gold} />
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={s.adminBtn} onPress={() => navigation.navigate('AdminUserManagement')} activeOpacity={0.8}>
-              <ShieldAlert size={20} color={C.gold} />
-              <Text style={s.adminBtnText}>Manage All Users (Admin)</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={[s.adminBtn, { borderColor: 'rgba(16, 185, 129, 0.45)' }]} onPress={() => navigation.navigate('AdminMessages')} activeOpacity={0.8}>
-              <MessageSquare size={20} color="#10B981" />
-              <Text style={[s.adminBtnText, { color: '#10B981' }]}>Support & User Messages</Text>
-            </TouchableOpacity>
-          </>
-        ) : (
-          <View style={s.premiumHero}>
+        <View style={s.premiumHero}>
             {/* VIP Lifetime Banner */}
             {!isPremiumUser ? (
               <TouchableOpacity
@@ -306,7 +236,6 @@ export default function FamilyScreen({ navigation }) {
               ))}
             </View>
           </View>
-        )}
 
         <SecurityFooter style={{ marginTop: 32 }} />
       </ScrollView>

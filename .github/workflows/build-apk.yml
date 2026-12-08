@@ -1,4 +1,4 @@
-name: Build TushuDiary APK & Release
+name: Build ChronaBook APK & Release
 
 on:
   push:
@@ -40,13 +40,13 @@ jobs:
             echo "Generating release keystore for CI build..."
             keytool -genkeypair -v \
               -keystore mobile/android/app/codebytushu-release.keystore \
-              -alias tushudiary \
+              -alias chronabook \
               -keyalg RSA \
               -keysize 2048 \
               -validity 10000 \
               -storepass codebytushu2026 \
               -keypass codebytushu2026 \
-              -dname "CN=TushuDiary, OU=CodeByTushu, O=CodeByTushu, L=Delhi, S=Delhi, C=IN"
+              -dname "CN=ChronaBook, OU=CodeByTushu, O=CodeByTushu, L=Delhi, S=Delhi, C=IN"
           fi
 
       - name: Build Android Release APK
@@ -57,8 +57,8 @@ jobs:
 
       - name: Copy & Prepare APK
         run: |
-          cp mobile/android/app/build/outputs/apk/release/app-release.apk TushuDiary.apk
-          ls -lh TushuDiary.apk
+          cp mobile/android/app/build/outputs/apk/release/app-release.apk ChronaBook.apk
+          ls -lh ChronaBook.apk
 
       - name: Read Version & Metadata
         id: meta
@@ -74,25 +74,25 @@ jobs:
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TushuDiary-v${{ steps.meta.outputs.version }}
-          path: TushuDiary.apk
+          name: ChronaBook-v${{ steps.meta.outputs.version }}
+          path: ChronaBook.apk
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: "TushuDiary v${{ steps.meta.outputs.version }} (${{ steps.meta.outputs.sha }})"
+          name: "ChronaBook v${{ steps.meta.outputs.version }} (${{ steps.meta.outputs.sha }})"
           body: |
-            ✨ **TushuDiary Automatic Cloud Build**
+            ✨ **ChronaBook Automatic Cloud Build**
 
             - **Version:** `v${{ steps.meta.outputs.version }}`
             - **Commit:** `${{ steps.meta.outputs.sha }}`
             - **Changes:** ${{ steps.meta.outputs.notes }}
-            - **Branding:** Golden T+D Monogram logo, Obsidian Dark theme.
-            - **Security:** Automatic Super Admin detection (`tushpendrakumar@gmail.com`), Native Google Sign-In & Email/Password Auth.
+            - **Branding:** Golden CB Monogram logo, Obsidian Dark theme.
+            - **Security:** End-user APK build, Native Google Sign-In & Email/Password Auth, Cashfree PG Web Checkout & In-App Invoice/Refunds.
             - **In-App Updates:** Live update detection via **Settings ➔ Check for Updates** & **Navigation Drawer**.
 
-            Download `TushuDiary.apk` below to install or update the app.
+            Download `ChronaBook.apk` below to install or update the app.
           files: |
-            TushuDiary.apk
+            ChronaBook.apk
             app-manifest.json

@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "TushuDiary",
-    "slug": "tushudiary",
+    "name": "ChronaBook",
+    "slug": "chronabook",
     "version": "0.0.5",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -10,7 +10,7 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.codebytushu.tushudiary",
+      "package": "com.codebytushu.chronabook",
       "versionCode": 5,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",

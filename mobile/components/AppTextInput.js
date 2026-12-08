@@ -4,7 +4,7 @@ import { inputResetStyle } from '../constants/theme';
 
 /**
  * AppTextInput
- * Standardized reusable TextInput component for TushuDiary.
+ * Standardized reusable TextInput component for ChronaBook.
  * Root-cause fix for unwanted browser/native focus outlines and underlines:
  * - Automatically applies outlineStyle: 'none', outlineWidth: 0, outlineColor: 'transparent', boxShadow: 'none'
  * - Sets underlineColorAndroid="transparent"

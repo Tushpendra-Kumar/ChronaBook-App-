@@ -21,7 +21,7 @@ app.use(express.json());
 app.get('/api/health', (req, res) => {
   res.json({
     success: true,
-    message: "TushuDiary API is running"
+    message: "ChronaBook API is running"
   });
 });
 

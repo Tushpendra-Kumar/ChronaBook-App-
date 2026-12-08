@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal — ChronaBook | CodeByTushu</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <script src="/app-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #06080D;
+      --surface: rgba(17, 21, 30, 0.88);
+      --surface-solid: #11151E;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #FFFFFF;
+      --text-sec: #D0D0D0;
+      --muted: #8E8E93;
+      --gold: #F0A500;
+      --gold-dim: rgba(240, 165, 0, 0.14);
+      --green: #34C759;
+      --red: #FF3B30;
+      --blue: #0A84FF;
+      --orange: #FF9F0A;
+      --input-bg: rgba(255, 255, 255, 0.05);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    }
+    [data-theme="light"] {
+      --bg: #F2F2F7;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #FFFFFF;
+      --border: rgba(0, 0, 0, 0.08);
+      --text: #111827;
+      --text-sec: #374151;
+      --muted: #636366;
+      --gold: #D98E00;
+      --gold-dim: rgba(240, 165, 0, 0.14);
+      --green: #16A34A;
+      --red: #DC2626;
+      --blue: #007AFF;
+      --orange: #EA580C;
+      --input-bg: rgba(0, 0, 0, 0.04);
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased; min-height: 100vh;
+    }
+    .container { max-width: 1220px; margin: 0 auto; padding: 20px; }
+    .hidden { display: none !important; }
+    .glass {
+      background: var(--surface); backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow);
+    }
+    .btn {
+      min-height: 40px; padding: 9px 15px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--input-bg); color: var(--text); font-weight: 600; font-size: 13px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
+    }
+    .btn:hover { border-color: var(--gold); }
+    .btn-gold { background: #F0A500; color: #000; border-color: #F0A500; font-weight: 700; }
+    .btn-green { background: rgba(52,199,89,0.16); color: var(--green); border-color: rgba(52,199,89,0.35); }
+    .btn-red { background: rgba(255,59,48,0.16); color: var(--red); border-color: rgba(255,59,48,0.35); }
+    .btn-blue { background: rgba(10,132,255,0.16); color: var(--blue); border-color: rgba(10,132,255,0.35); }
+
+    /* Gate & Non-Admin View */
+    .center-gate {
+      min-height: 92vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .gate-card { max-width: 440px; width: 100%; padding: 32px; text-align: center; }
+    .gate-title { font-size: 22px; font-weight: 700; margin: 14px 0 8px; }
+    .gate-sub { font-size: 13.5px; color: var(--muted); margin-bottom: 24px; line-height: 1.5; }
+
+    /* Topbar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-admin {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 4px 10px; border-radius: 999px; background: var(--gold-dim); color: var(--gold);
+      border: 1px solid rgba(240,165,0,0.35);
+    }
+
+    /* 5 KPI Cards */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px;
+    }
+    @media (max-width: 980px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card { padding: 16px; }
+    .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 24px; font-weight: 700; letter-spacing: -0.4px; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    /* 2 Charts */
+    .charts-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; margin-bottom: 18px; }
+    @media (max-width: 860px) { .charts-grid { grid-template-columns: 1fr; } }
+    .chart-card { padding: 18px; }
+    .chart-title { font-size: 14.5px; font-weight: 700; margin-bottom: 12px; }
+    .chart-box { position: relative; height: 240px; }
+
+    /* Filter Toolbar */
+    .toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 16px; margin-bottom: 14px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      padding: 8px 13px; border-radius: 10px; border: 1px solid transparent; background: transparent;
+      color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .tab-btn.active { background: var(--gold-dim); color: var(--gold); border-color: rgba(240,165,0,0.35); }
+    .search-input {
+      min-width: 240px; height: 38px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13px; outline: none;
+    }
+
+    /* Data Table */
+    .table-wrap { overflow-x: auto; padding: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; padding: 12px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--muted); border-bottom: 1px solid var(--border);
+    }
+    td { padding: 12px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:hover td { background: rgba(240,165,0,0.04); }
+    .status-pill {
+      display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .st-PAID { background: rgba(52,199,89,0.16); color: var(--green); }
+    .st-PENDING { background: rgba(255,159,10,0.16); color: var(--orange); }
+    .st-FAILED, .st-EXPIRED, .st-DECLINED { background: rgba(255,59,48,0.16); color: var(--red); }
+    .st-REFUNDED, .st-REQUESTED, .st-ACCEPTED_24H { background: rgba(10,132,255,0.16); color: var(--blue); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 300;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface-solid); border: 1px solid var(--border); border-radius: 20px; padding: 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .modal-sm { max-width: 420px; }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+    @media (max-width: 560px) { .detail-grid { grid-template-columns: 1fr; } }
+    .detail-box { padding: 10px 12px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); }
+    .detail-k { font-size: 10.5px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .detail-v { font-size: 13.5px; font-weight: 600; word-break: break-all; margin-top: 2px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .chip {
+      font-size: 11.5px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--input-bg); color: var(--text-sec); cursor: pointer;
+    }
+    .chip:hover { border-color: var(--gold); color: var(--gold); }
+    .reply-box {
+      width: 100%; min-height: 76px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--input-bg); color: var(--text); padding: 10px 12px; font-family: inherit; font-size: 13.5px; outline: none;
+    }
+    .msg-log { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+    .msg-bubble { padding: 8px 11px; border-radius: 10px; font-size: 12.5px; border: 1px solid var(--border); }
+    .msg-ADMIN { background: rgba(240,165,0,0.10); border-color: rgba(240,165,0,0.28); align-self: flex-end; max-width: 88%; }
+    .msg-USER { background: var(--input-bg); align-self: flex-start; max-width: 88%; }
+    .ws-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <!-- 1. Signed-Out Google Gate -->
+  <section id="authGate" class="center-gate">
+    <div class="glass gate-card">
+      <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="29" stroke="#F0A500" stroke-width="2.5" fill="rgba(240,165,0,0.10)"/>
+        <path d="M29 24C26.5 21.5 22 21.5 19.5 24C16.5 27 16.5 37 19.5 40C22 42.5 26.5 42.5 29 40M34 21V43M34 21H41C44.5 21 47 23.2 47 26.5C47 29.4 45 31.2 42.2 31.7C45.5 32.2 47.8 34.4 47.8 37.5C47.8 40.8 45 43 41.2 43H34M34 31.7H41.5" stroke="#F0A500" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1 class="gate-title">ChronaBook Admin Console</h1>
+      <p class="gate-sub">Protected Revenue, Cashfree PG Settlement & Refund Workspace. Sign in with your authorized Google account to continue.</p>
+      <button id="googleSignInBtn" class="btn btn-gold" style="width:100%;justify-content:center;min-height:46px;font-size:14.5px;">
+        Continue with Google
+      </button>
+    </div>
+  </section>
+
+  <!-- 2. Non-Admin Fallback View (Strictly Zero Admin Data Rendered) -->
+  <section id="nonAdminView" class="center-gate hidden">
+    <div class="glass gate-card" style="max-width:560px;">
+      <div class="badge-admin" style="display:inline-block;margin-bottom:10px;">ChronaBook Official App</div>
+      <h1 class="gate-title">Welcome to ChronaBook</h1>
+      <p class="gate-sub" id="nonAdminUserMsg">Your Time. Your Ledger. Your Life. Access Khata Book, Daily Planner, Expense Tracker, Monthly Budget, EMI Reminders & Encrypted Vault in one Android app.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:18px;">
+        <a id="nonAdminApkLink" href="https://github.com/Tushpendra-Kumar/chronabook/releases/latest/download/ChronaBook.apk" class="btn btn-gold">⬇ Download Android APK</a>
+        <a href="/" class="btn">Explore Features & ₹499 VIP</a>
+        <button id="nonAdminLogoutBtn" class="btn btn-red">Sign Out</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Authorized Super Admin Dashboard -->
+  <div id="adminDashboard" class="container hidden">
+    <header class="glass topbar">
+      <div class="topbar-left">
+        <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="29" stroke="#F0A500" stroke-width="2.5" fill="rgba(240,165,0,0.10)"/>
+          <path d="M29 24C26.5 21.5 22 21.5 19.5 24C16.5 27 16.5 37 19.5 40C22 42.5 26.5 42.5 29 40M34 21V43M34 21H41C44.5 21 47 23.2 47 26.5C47 29.4 45 31.2 42.2 31.7C45.5 32.2 47.8 34.4 47.8 37.5C47.8 40.8 45 43 41.2 43H34M34 31.7H41.5" stroke="#F0A500" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong style="font-size:17px;">ChronaBook Admin</strong>
+            <span class="badge-admin">Cashfree PG + Firestore</span>
+          </div>
+          <div id="adminIdentityText" style="font-size:12px;color:var(--muted);"></div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="themeToggleBtn" class="btn">🌗 Theme</button>
+        <button id="syncCashfreeBtn" class="btn btn-gold">↻ Sync Cashfree Status</button>
+        <button id="exportCsvBtn" class="btn">⬇ Export CSV</button>
+        <button id="adminLogoutBtn" class="btn btn-red">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- 5 KPI Cards -->
+    <section class="kpi-grid">
+      <div class="glass kpi-card">
+        <div class="kpi-label">Net Revenue</div>
+        <div class="kpi-val" id="kpiRevenue" style="color:var(--gold);">₹0</div>
+        <div class="kpi-sub">Active PAID orders</div>
+      </div>
+      <div class="glass kpi-card">
+        <div class="kpi-label">Success</div>
+        <div class="kpi-val" id="kpiSuccess" style="color:var(--green);">0</div>
+        <div class="kpi-sub">Verified Lifetime VIP</div>
+      </div>
+      <div class="glass kpi-card">
+        <div class="kpi-label">Pending</div>
+        <div class="kpi-val" id="kpiPending" style="color:var(--orange);">0</div>
+        <div class="kpi-sub">Awaiting settlement</div>
+      </div>
+      <div class="glass kpi-card">
+        <div class="kpi-label">Failed / Expired</div>
+        <div class="kpi-val" id="kpiFailed" style="color:var(--red);">0</div>
+        <div class="kpi-sub">Dropped or timed out</div>
+      </div>
+      <div class="glass kpi-card">
+        <div class="kpi-label">Refunded</div>
+        <div class="kpi-val" id="kpiRefunded" style="color:var(--blue);">0</div>
+        <div class="kpi-sub">Revoked entitlements</div>
+      </div>
+    </section>
+
+    <!-- 2 Charts -->
+    <section class="charts-grid">
+      <div class="glass chart-card">
+        <div class="chart-title">7-Day Revenue & Order Outcomes</div>
+        <div class="chart-box"><canvas id="revenueChart"></canvas></div>
+      </div>
+      <div class="glass chart-card">
+        <div class="chart-title">Plans & User Funnel</div>
+        <div class="chart-box"><canvas id="funnelChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Filter Tabs & Search -->
+    <section class="glass toolbar">
+      <div class="tabs" id="filterTabs">
+        <button class="tab-btn active" data-tab="ALL">All Orders</button>
+        <button class="tab-btn" data-tab="PAID">Success</button>
+        <button class="tab-btn" data-tab="PENDING">Pending</button>
+        <button class="tab-btn" data-tab="FAILED">Failed</button>
+        <button class="tab-btn" data-tab="REFUNDED">Refunded</button>
+        <button class="tab-btn" data-tab="REFUND_REQUESTS">Refund Requests</button>
+        <button class="tab-btn" data-tab="USERS">App Users</button>
+      </div>
+      <input id="searchInput" class="search-input" type="search" placeholder="Search Order ID, Email, Name, UTR..." />
+    </section>
+
+    <!-- Table -->
+    <section class="glass table-wrap">
+      <table>
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- Order Detail & Refund Workspace Modal -->
+  <div id="workspaceModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div>
+          <div style="font-size:11px;text-transform:uppercase;color:var(--gold);font-weight:700;">Order & Refund Workspace</div>
+          <h3 id="wsOrderId" style="font-size:18px;font-weight:700;">—</h3>
+        </div>
+        <button id="wsCloseBtn" class="btn">✕</button>
+      </div>
+
+      <div id="wsDetails" class="detail-grid"></div>
+
+      <div style="margin-top:10px;">
+        <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">
+          Two-Way Conversation (Synced with User In-App Invoice)
+        </div>
+        <div id="wsMessageLog" class="msg-log"></div>
+
+        <div class="chips" id="quickReplyChips">
+          <button type="button" class="chip" data-reply="Your refund request has been accepted and will be processed within 24 hours.">Accept 24h</button>
+          <button type="button" class="chip" data-reply="Refund initiated via Cashfree PG. Amount will credit to your bank/UPI in 5-7 business days.">Cashfree Initiated (5-7d)</button>
+          <button type="button" class="chip" data-reply="Please share your UPI transaction reference number so we can expedite verification.">Ask UTR</button>
+          <button type="button" class="chip" data-reply="Sorry, this order falls outside the 7-day refund eligibility window.">Outside 7-Day Window</button>
+        </div>
+
+        <textarea id="wsReplyInput" class="reply-box" placeholder="Write a message to sync directly to the user's in-app Invoice..."></textarea>
+      </div>
+
+      <div class="ws-actions">
+        <button type="button" class="btn" data-action="sync_order">↻ Refresh Cashfree</button>
+        <button type="button" class="btn btn-blue" data-action="update_refund_message">💬 Send Reply to App</button>
+        <button type="button" class="btn btn-green" data-action="accept_refund">✓ Accept 24h</button>
+        <button type="button" class="btn btn-gold" data-action="trigger_cashfree_refund">💸 Refund via Cashfree API</button>
+        <button type="button" class="btn btn-red" data-action="mark_refunded">↺ Mark Refunded</button>
+        <button type="button" class="btn btn-red" data-action="decline_refund">✕ Decline</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm / Alert Modal (Zero native alert/confirm/prompt) -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <h3 id="confirmTitle" style="font-size:17px;font-weight:700;margin-bottom:8px;">Confirm Action</h3>
+      <p id="confirmMsg" style="font-size:13.5px;color:var(--text-sec);margin-bottom:18px;line-height:1.5;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" id="confirmCancelBtn" class="btn">Cancel</button>
+        <button type="button" id="confirmOkBtn" class="btn btn-gold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const CFG = window.APP_PORTAL_CONFIG;
+    const ADMIN_EMAIL = CFG.adminEmail.toLowerCase().trim();
+
+    const app = initializeApp(CFG.firebaseConfig);
+    try { getAnalytics(app); } catch {}
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // State
+    let currentUser = null;
+    let unsubs = [];
+    let orders = [];
+    let refundRequests = [];
+    let usersList = [];
+    let entitlementsList = [];
+    let activeTab = 'ALL';
+    let selectedOrderId = null;
+    let revChart = null;
+    let funChart = null;
+
+    // Theme Toggle
+    const savedTheme = localStorage.getItem('td_admin_theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    document.getElementById('themeToggleBtn').onclick = () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('td_admin_theme', next);
+      renderCharts();
+    };
+
+    // Custom Dialogs (Never alert/confirm/prompt)
+    const confirmModal = document.getElementById('confirmModal');
+    let confirmResolve = null;
+    function showDialog(title, msg, isConfirm = false) {
+      return new Promise((resolve) => {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMsg').textContent = msg;
+        document.getElementById('confirmCancelBtn').classList.toggle('hidden', !isConfirm);
+        document.getElementById('confirmOkBtn').textContent = isConfirm ? 'Confirm' : 'OK';
+        confirmResolve = resolve;
+        confirmModal.classList.add('open');
+      });
+    }
+    const closeConfirm = (val) => {
+      confirmModal.classList.remove('open');
+      if (confirmResolve) { confirmResolve(val); confirmResolve = null; }
+    };
+    document.getElementById('confirmOkBtn').onclick = () => closeConfirm(true);
+    document.getElementById('confirmCancelBtn').onclick = () => closeConfirm(false);
+    confirmModal.addEventListener('click', (e) => { if (e.target === confirmModal) closeConfirm(false); });
+
+    const wsModal = document.getElementById('workspaceModal');
+    const closeWs = () => { wsModal.classList.remove('open'); selectedOrderId = null; };
+    document.getElementById('wsCloseBtn').onclick = closeWs;
+    wsModal.addEventListener('click', (e) => { if (e.target === wsModal) closeWs(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (confirmModal.classList.contains('open')) closeConfirm(false);
+        else if (wsModal.classList.contains('open')) closeWs();
+      }
+    });
+
+    // Google Sign-In with Popup + Redirect Fallback
+    async function triggerGoogleLogin() {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/operation-not-supported-in-this-browser') {
+          await signInWithRedirect(auth, provider);
+        } else if (err?.code !== 'auth/popup-closed-by-user') {
+          await showDialog('Sign-In Error', err.message || 'Unable to sign in with Google.');
+        }
+      }
+    }
+    getRedirectResult(auth).catch(() => {});
+    document.getElementById('googleSignInBtn').onclick = triggerGoogleLogin;
+    document.getElementById('adminLogoutBtn').onclick = () => signOut(auth);
+    document.getElementById('nonAdminLogoutBtn').onclick = () => signOut(auth);
+
+    function detachListeners() {
+      unsubs.forEach((u) => { try { u(); } catch {} });
+      unsubs = [];
+      orders = [];
+      refundRequests = [];
+      usersList = [];
+      entitlementsList = [];
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      detachListeners();
+
+      if (!user) {
+        document.getElementById('authGate').classList.remove('hidden');
+        document.getElementById('nonAdminView').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.add('hidden');
+        return;
+      }
+
+      const emailLower = (user.email || '').toLowerCase().trim();
+      if (emailLower !== ADMIN_EMAIL) {
+        document.getElementById('authGate').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.add('hidden');
+        document.getElementById('nonAdminView').classList.remove('hidden');
+        document.getElementById('nonAdminApkLink').href = CFG.apkDownloadUrl;
+        return;
+      }
+
+      // Strictly Authorized Admin
+      document.getElementById('authGate').classList.add('hidden');
+      document.getElementById('nonAdminView').classList.add('hidden');
+      document.getElementById('adminDashboard').classList.remove('hidden');
+      document.getElementById('adminIdentityText').textContent = `Signed in as ${user.email}`;
+      attachAdminListeners();
+    });
+
+    function attachAdminListeners() {
+      unsubs.push(onSnapshot(collection(db, 'payment_transactions'), (snap) => {
+        orders = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+        renderAll();
+      }, () => loadViaApiFallback()));
+
+      unsubs.push(onSnapshot(collection(db, 'refund_requests'), (snap) => {
+        refundRequests = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')));
+        renderAll();
+      }));
+
+      unsubs.push(onSnapshot(collection(db, 'users'), (snap) => {
+        usersList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }));
+
+      unsubs.push(onSnapshot(collection(db, 'pro_entitlements'), (snap) => {
+        entitlementsList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }));
+    }
+
+    async function loadViaApiFallback() {
+      if (!currentUser) return;
+      try {
+        const token = await currentUser.getIdToken();
+        const res = await fetch('/api/admin-payments', { headers: { Authorization: `Bearer ${token}` } });
+        const json = await res.json();
+        if (json.success) {
+          orders = json.orders || [];
+          refundRequests = json.refundRequests || [];
+          usersList = json.users || [];
+          entitlementsList = json.entitlements || [];
+          renderAll();
+        }
+      } catch (e) { console.warn('API fallback failed:', e); }
+    }
+
+    function renderAll() {
+      renderKpis();
+      renderCharts();
+      renderTable();
+      if (selectedOrderId) populateWorkspace(selectedOrderId);
+    }
+
+    function renderKpis() {
+      let netRev = 0, suc = 0, pen = 0, fail = 0, ref = 0;
+      for (const o of orders) {
+        const st = String(o.status || '').toUpperCase();
+        const amt = Number(o.amount || 0);
+        if (st === 'PAID') { suc++; netRev += amt; }
+        else if (st === 'REFUNDED') { ref++; }
+        else if (st === 'FAILED' || st === 'EXPIRED' || st === 'CANCELLED') { fail++; }
+        else { pen++; }
+      }
+      document.getElementById('kpiRevenue').textContent = `₹${netRev.toLocaleString('en-IN')}`;
+      document.getElementById('kpiSuccess').textContent = suc;
+      document.getElementById('kpiPending').textContent = pen;
+      document.getElementById('kpiFailed').textContent = fail;
+      document.getElementById('kpiRefunded').textContent = ref;
+    }
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+      const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+      const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
+      const tickColor = isDark ? '#8E8E93' : '#636366';
+
+      // Chart 1: Last 7 Days Revenue & Outcomes
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(Date.now() - i * 86400000);
+        days.push(d.toISOString().slice(0, 10));
+      }
+      const revByDay = days.map((d) => orders.filter((o) => String(o.createdAt || '').startsWith(d) && o.status === 'PAID').reduce((s, o) => s + Number(o.amount || 0), 0));
+      const paidCnt = days.map((d) => orders.filter((o) => String(o.createdAt || '').startsWith(d) && o.status === 'PAID').length);
+
+      const ctx1 = document.getElementById('revenueChart').getContext('2d');
+      if (revChart) revChart.destroy();
+      revChart = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: days.map((d) => d.slice(5)),
+          datasets: [
+            { label: 'Revenue (₹)', data: revByDay, backgroundColor: 'rgba(240,165,0,0.75)', borderRadius: 6, yAxisID: 'y' },
+            { label: 'Paid Orders', data: paidCnt, type: 'line', borderColor: '#34C759', backgroundColor: '#34C759', tension: 0.35, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tickColor } } },
+          scales: {
+            x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+            y: { ticks: { color: tickColor }, grid: { color: gridColor } },
+            y1: { position: 'right', ticks: { color: '#34C759', stepSize: 1 }, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+
+      // Chart 2: Plans & User Funnel
+      const totalUsers = Math.max(usersList.length, new Set(orders.map((o) => o.customerEmail).filter(Boolean)).size);
+      const initiated = orders.length;
+      const paidUsers = entitlementsList.filter((e) => e.isPro).length || orders.filter((o) => o.status === 'PAID').length;
+      const refundedOrders = orders.filter((o) => o.status === 'REFUNDED').length;
+
+      const ctx2 = document.getElementById('funnelChart').getContext('2d');
+      if (funChart) funChart.destroy();
+      funChart = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: ['Active Users', 'Checkout Initiated', 'Paid Lifetime VIP', 'Refunded'],
+          datasets: [{
+            data: [totalUsers, initiated, paidUsers, refundedOrders],
+            backgroundColor: ['#0A84FF', '#FF9F0A', '#34C759', '#FF3B30'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: tickColor } } }
+        }
+      });
+    }
+
+    function getFilteredRows() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      if (activeTab === 'USERS') {
+        return usersList.filter((u) => !q || JSON.stringify(u).toLowerCase().includes(q));
+      }
+      if (activeTab === 'REFUND_REQUESTS') {
+        return refundRequests.filter((r) => !q || JSON.stringify(r).toLowerCase().includes(q));
+      }
+      return orders.filter((o) => {
+        const st = String(o.status || 'PENDING').toUpperCase();
+        if (activeTab === 'PAID' && st !== 'PAID') return false;
+        if (activeTab === 'PENDING' && st !== 'PENDING') return false;
+        if (activeTab === 'FAILED' && st !== 'FAILED' && st !== 'EXPIRED' && st !== 'CANCELLED') return false;
+        if (activeTab === 'REFUNDED' && st !== 'REFUNDED') return false;
+        return !q || JSON.stringify(o).toLowerCase().includes(q);
+      });
+    }
+
+    function renderTable() {
+      const head = document.getElementById('tableHead');
+      const body = document.getElementById('tableBody');
+      const rows = getFilteredRows();
+
+      if (activeTab === 'USERS') {
+        head.innerHTML = '<tr><th>User</th><th>Email</th><th>Phone</th><th>VIP Entitlement</th><th>Updated</th></tr>';
+        body.innerHTML = rows.length ? rows.map((u) => {
+          const email = (u.email || '').toLowerCase();
+          const ent = entitlementsList.find((e) => e.id === email || e.email === email);
+          const isPro = ent?.isPro ? 'LIFETIME VIP' : 'FREE';
+          return `<tr>
+            <td><strong>${esc(u.full_name || u.displayName || 'User')}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(u.uid || u.id)}</span></td>
+            <td>${esc(u.email || '—')}</td>
+            <td>${esc(u.phone || '—')}</td>
+            <td><span class="status-pill ${ent?.isPro ? 'st-PAID' : 'st-PENDING'}">${isPro}</span></td>
+            <td style="font-size:12px;color:var(--muted)">${fmtDate(u.updatedAt || u.createdAt)}</td>
+          </tr>`;
+        }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">No app users found.</td></tr>';
+        return;
+      }
+
+      if (activeTab === 'REFUND_REQUESTS') {
+        head.innerHTML = '<tr><th>Order ID</th><th>Customer</th><th>Reason</th><th>Status</th><th>Updated</th><th>Action</th></tr>';
+        body.innerHTML = rows.length ? rows.map((r) => `<tr>
+          <td><strong>${esc(r.orderId || r.id)}</strong></td>
+          <td>${esc(r.customerName || 'User')}<br><span style="font-size:11px;color:var(--muted)">${esc(r.customerEmail)}</span></td>
+          <td style="max-width:260px;">${esc(r.reason || '—')}</td>
+          <td><span class="status-pill st-${esc(r.status || 'REQUESTED')}">${esc(r.status || 'REQUESTED')}</span></td>
+          <td style="font-size:12px;color:var(--muted)">${fmtDate(r.updatedAt || r.createdAt)}</td>
+          <td><button class="btn btn-gold open-ws-btn" data-id="${esc(r.orderId || r.id)}">Manage</button></td>
+        </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">No refund requests yet.</td></tr>';
+      } else {
+        head.innerHTML = '<tr><th>Order ID</th><th>Customer</th><th>Plan & Amount</th><th>Status</th><th>Date</th><th>Action</th></tr>';
+        body.innerHTML = rows.length ? rows.map((o) => `<tr>
+          <td><strong>${esc(o.orderId || o.id)}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(o.bankReference || o.cfPaymentId || o.source || '')}</span></td>
+          <td>${esc(o.customerName || 'User')}<br><span style="font-size:11px;color:var(--muted)">${esc(o.customerEmail)}</span></td>
+          <td><strong>₹${Number(o.amount || 499)}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(o.planName || CFG.planName)}</span></td>
+          <td><span class="status-pill st-${esc(o.status || 'PENDING')}">${esc(o.status || 'PENDING')}</span></td>
+          <td style="font-size:12px;color:var(--muted)">${fmtDate(o.createdAt)}</td>
+          <td><button class="btn open-ws-btn" data-id="${esc(o.orderId || o.id)}">Details</button></td>
+        </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">No orders matching filter.</td></tr>';
+      }
+
+      document.querySelectorAll('.open-ws-btn').forEach((b) => {
+        b.onclick = () => openWorkspace(b.getAttribute('data-id'));
+      });
+    }
+
+    function openWorkspace(orderId) {
+      selectedOrderId = orderId;
+      populateWorkspace(orderId);
+      wsModal.classList.add('open');
+    }
+
+    function populateWorkspace(orderId) {
+      const o = orders.find((x) => (x.orderId || x.id) === orderId) || {};
+      const r = refundRequests.find((x) => (x.orderId || x.id) === orderId) || {};
+      document.getElementById('wsOrderId').textContent = orderId;
+      document.getElementById('wsDetails').innerHTML = `
+        <div class="detail-box"><div class="detail-k">Customer</div><div class="detail-v">${esc(o.customerName || r.customerName || '—')} (${esc(o.customerEmail || r.customerEmail || '—')})</div></div>
+        <div class="detail-box"><div class="detail-k">Status</div><div class="detail-v">${esc(o.status || r.status || 'PENDING')} ${r.status ? `(Ticket: ${esc(r.status)})` : ''}</div></div>
+        <div class="detail-box"><div class="detail-k">Amount & Plan</div><div class="detail-v">₹${Number(o.amount || r.amount || 499)} — ${esc(o.planName || CFG.planName)}</div></div>
+        <div class="detail-box"><div class="detail-k">Cashfree Payment / Bank Ref</div><div class="detail-v">${esc(o.cfPaymentId || '—')} / ${esc(o.bankReference || '—')}</div></div>
+        <div class="detail-box"><div class="detail-k">Phone / Source</div><div class="detail-v">${esc(o.customerPhone || '—')} • ${esc(o.source || 'web')}</div></div>
+        <div class="detail-box"><div class="detail-k">Refund Reason</div><div class="detail-v">${esc(r.reason || o.refundReason || 'None submitted')}</div></div>
+      `;
+
+      const msgs = Array.isArray(r.messages) ? r.messages : (o.adminReply ? [{ sender: 'ADMIN', text: o.adminReply, at: o.adminRepliedAt }] : []);
+      document.getElementById('wsMessageLog').innerHTML = msgs.length
+        ? msgs.map((m) => `<div class="msg-bubble msg-${esc(m.sender || 'USER')}"><strong>${esc(m.sender)}:</strong> ${esc(m.text)}<div style="font-size:10px;color:var(--muted);margin-top:2px;">${fmtDate(m.at)}</div></div>`).join('')
+        : '<div style="font-size:12px;color:var(--muted);">No conversation messages yet. Send a reply below to sync directly to the user\'s app.</div>';
+    }
+
+    document.querySelectorAll('#quickReplyChips .chip').forEach((chip) => {
+      chip.onclick = () => {
+        document.getElementById('wsReplyInput').value = chip.getAttribute('data-reply');
+      };
+    });
+
+    async function callAdminApi(payload) {
+      if (!currentUser) return;
+      const token = await currentUser.getIdToken();
+      const res = await fetch('/api/admin-payments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.message || 'Action failed');
+      return json;
+    }
+
+    document.querySelectorAll('.ws-actions button').forEach((btn) => {
+      btn.onclick = async () => {
+        if (!selectedOrderId) return;
+        const action = btn.getAttribute('data-action');
+        const message = document.getElementById('wsReplyInput').value.trim();
+
+        if (action === 'trigger_cashfree_refund' || action === 'mark_refunded' || action === 'decline_refund') {
+          const ok = await showDialog('Confirm Action', `Are you sure you want to execute "${btn.textContent.trim()}" on order ${selectedOrderId}?`, true);
+          if (!ok) return;
+        }
+
+        btn.disabled = true;
+        try {
+          await callAdminApi({ action, orderId: selectedOrderId, message });
+          if (action === 'update_refund_message') document.getElementById('wsReplyInput').value = '';
+          await showDialog('Success', `Action "${action}" completed and synced.`);
+        } catch (err) {
+          await showDialog('Action Error', err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      };
+    });
+
+    document.getElementById('syncCashfreeBtn').onclick = async () => {
+      const btn = document.getElementById('syncCashfreeBtn');
+      btn.disabled = true;
+      btn.textContent = 'Syncing...';
+      try {
+        const res = await callAdminApi({ action: 'sync_pending' });
+        await showDialog('Cashfree Sync Complete', `Synced ${res.syncedCount || 0} orders with Cashfree PG API.`);
+      } catch (err) {
+        await showDialog('Sync Failed', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '↻ Sync Cashfree Status';
+      }
+    };
+
+    document.getElementById('exportCsvBtn').onclick = () => {
+      const rows = getFilteredRows();
+      if (!rows.length) return showDialog('Export CSV', 'No rows to export for the current tab/search.');
+      const keys = Array.from(new Set(rows.flatMap((r) => Object.keys(r))));
+      const csv = [
+        keys.join(','),
+        ...rows.map((r) => keys.map((k) => `"${String(r[k] ?? '').replace(/"/g, '""')}"`).join(','))
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chronabook_${activeTab.toLowerCase()}_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.querySelectorAll('#filterTabs .tab-btn').forEach((tab) => {
+      tab.onclick = () => {
+        document.querySelectorAll('#filterTabs .tab-btn').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeTab = tab.getAttribute('data-tab');
+        renderTable();
+      };
+    });
+    document.getElementById('searchInput').addEventListener('input', renderTable);
+
+    function esc(v) {
+      return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function fmtDate(iso) {
+      if (!iso) return '—';
+      try { return new Date(iso).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }); } catch { return iso; }
+    }
+  </script>
+</body>
+</html>

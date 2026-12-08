@@ -125,7 +125,7 @@ export const exportData = async (userId, selectedKeys, format) => {
     filename += '.json';
   } else {
     // CSV — one section per module
-    const lines = [`# TushuDiary Data Export — ${bundle.exportedAt}`, ''];
+    const lines = [`# ChronaBook Data Export — ${bundle.exportedAt}`, ''];
     for (const [modKey, records] of Object.entries(bundle.modules)) {
       const label = DATA_MODULES.find(m=>m.key===modKey)?.label || modKey;
       lines.push(`## ${label}`);

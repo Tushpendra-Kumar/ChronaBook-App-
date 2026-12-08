@@ -23,7 +23,7 @@ const FAQ_DATA = [
       {
         id: 'sec-1',
         question: 'How is my account secured?',
-        answer: 'TushuDiary protects your account using bcrypt password hashing on our authentication servers and JWT (JSON Web Tokens) for API communication. On your local device, App Lock PINs are secured with salted SHA-256 cryptographic hashing in secure device storage.'
+        answer: 'ChronaBook protects your account using bcrypt password hashing on our authentication servers and JWT (JSON Web Tokens) for API communication. On your local device, App Lock PINs are secured with salted SHA-256 cryptographic hashing in secure device storage.'
       },
       {
         id: 'sec-2',
@@ -49,11 +49,11 @@ const FAQ_DATA = [
       {
         id: 'priv-1',
         question: 'Can another user on my device see my records?',
-        answer: 'No. TushuDiary enforces strict user data isolation. All local records, keys, and preferences are scoped to your unique account ID (e.g. tushu_{userId}_*). If another person logs in on the same phone, their workspace is completely segregated.'
+        answer: 'No. ChronaBook enforces strict user data isolation. All local records, keys, and preferences are scoped to your unique account ID (e.g. tushu_{userId}_*). If another person logs in on the same phone, their workspace is completely segregated.'
       },
       {
         id: 'priv-2',
-        question: 'Does TushuDiary sell or share my data?',
+        question: 'Does ChronaBook sell or share my data?',
         answer: 'Never. We do not sell, rent, or share your financial, diary, or personal information with advertising brokers, third-party analytics trackers, or data aggregators.'
       },
       {
@@ -162,7 +162,7 @@ export default function HelpCenterScreen({ navigation }) {
         <View style={s.badgeCard}>
           <View style={s.badgeHeader}>
             <HelpCircle size={22} color={C.gold} />
-            <Text style={s.badgeTitle}>TushuDiary Help Center</Text>
+            <Text style={s.badgeTitle}>ChronaBook Help Center</Text>
           </View>
           <Text style={s.badgeSubtitle}>Find answers to security, backups, privacy, and app features</Text>
         </View>
@@ -266,7 +266,7 @@ export default function HelpCenterScreen({ navigation }) {
         </TouchableOpacity>
 
         <View style={s.footer}>
-          <Text style={s.footerText}>TushuDiary  •  CodeByTushu  •  Your Life, Your Diary.</Text>
+          <Text style={s.footerText}>ChronaBook  •  CodeByTushu  •  Your Time. Your Ledger. Your Life.</Text>
         </View>
       </ScrollView>
     </SafeAreaView>

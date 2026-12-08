@@ -11,8 +11,8 @@ import Svg, {
 } from 'react-native-svg';
 
 /**
- * BrandLogo — Official TushuDiary Monogram (T+D Fusion)
- * Seamlessly integrates the letters 'T' and 'D' in a luxury golden emblem.
+ * BrandLogo — Official ChronaBook Monogram (C+B Fusion)
+ * Seamlessly integrates the letters 'C' and 'B' in a luxury golden emblem.
  * 
  * @param {number} size - Outer diameter of the logo (default 72)
  * @param {boolean} showGlow - Whether to render subtle gold glow ring
@@ -86,86 +86,57 @@ export default function BrandLogo({ size = 72, showGlow = true, style }) {
           fill="none"
         />
 
-        {/* ── Monogram: T + D Interlinked Geometric Signature ── */}
+        {/* ── Monogram: C + B Geometric Signature ── */}
         <G>
-          {/* 
-            LETTER 'T' TOP HORIZONTAL BAR:
-            Spans from x=28 to x=72 at y=32. Left side has elegant beveled wing, 
-            right side gracefully anchors the top start of the 'D' loop.
-          */}
+          {/* LETTER 'C' */}
           <Path
-            d="M 28 35.5 
-               C 28 32.5, 30.5 30, 34 30 
-               L 68 30 
-               C 71 30, 73 32, 73 34.5
-               C 73 37, 71 39, 68 39
-               L 54 39
-               L 54 44
-               L 42 44
-               L 42 39
-               L 34 39
-               C 30.5 39, 28 37.5, 28 35.5 Z"
-            fill="url(#goldGrad)"
+            d="M 50 42.5
+               C 45.5 36.5, 37.5 36, 32.5 41
+               C 27 46.5, 27 73.5, 32.5 79
+               C 37.5 84, 45.5 83.5, 50 77.5"
+            stroke="url(#goldGrad)"
+            strokeWidth="8.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
           />
 
-          {/*
-            VERTICAL SHARED SPINE (The Stem of T and the Spine of D):
-            From y=36 down to y=88, width ~10px (x=41 to x=51).
-            T-stem and D-backbone united.
-          */}
+          {/* LETTER 'B' SPINE & DUAL LOOPS */}
           <Path
-            d="M 42 38
-               L 53 38
-               L 53 84
-               C 53 87, 50.5 89, 47.5 89
-               L 44.5 89
-               C 42 89, 42 87, 42 84
-               Z"
-            fill="url(#goldGrad)"
+            d="M 62 37
+               V 83
+               M 62 37
+               H 75
+               C 82.5 37, 86.5 41.5, 86.5 48
+               C 86.5 54.5, 82.5 59, 75 59
+               H 62
+               H 76.5
+               C 84.5 59, 89 64, 89 71
+               C 89 78, 84.5 83, 76.5 83
+               H 62"
+            stroke="url(#curveShimmer)"
+            strokeWidth="8.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
           />
 
-          {/*
-            LETTER 'D' SWEEPING LUXURY ARCH:
-            Starts from top of spine (x=48, y=36), arcs out boldly to x=88 (apex at y=61),
-            and sweeps back down to meet base of spine at x=48, y=86.
-            With inner cutout creating crisp legible letter D!
-          */}
-          <Path
-            d="M 50 36.5
-               C 66 36.5, 87 46, 87 61.5
-               C 87 77, 66 86.5, 50 86.5
-               L 50 76.5
-               C 60 76.5, 75 70, 75 61.5
-               C 75 53, 60 46.5, 50 46.5
-               Z"
-            fill="url(#curveShimmer)"
-          />
-
-          {/* Left Wing Jewel Dot (Monogram accent) */}
+          {/* Top-Left Shimmer Jewel Accent on 'C' Crest */}
           <Circle
-            cx="33"
-            cy="34.5"
-            r="1.8"
+            cx="50"
+            cy="42.5"
+            r="2"
             fill="#FFFFFF"
-            opacity="0.85"
+            opacity="0.88"
           />
 
-          {/* Center Intersection Light Accent */}
+          {/* Center Spine Anchor Accent on 'B' */}
           <Circle
-            cx="60"
-            cy="60"
-            r="2.2"
-            fill="url(#goldGrad)"
-          />
-
-          {/* Bottom Anchor Step for 'T' */}
-          <Rect
-            x="36"
-            y="85"
-            width="17"
-            height="4"
-            rx="2"
-            fill="url(#goldGrad)"
+            cx="62"
+            cy="59"
+            r="2"
+            fill="#FFF3A1"
+            opacity="0.92"
           />
         </G>
       </Svg>

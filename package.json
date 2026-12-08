@@ -1,7 +1,7 @@
 {
-  "name": "tushudiary-app",
+  "name": "chronabook-app",
   "version": "0.0.1",
-  "description": "TushuDiary - Personal Operating System & Companion App with Automated GitHub Updates",
+  "description": "ChronaBook - Personal Operating System & Companion App with Automated GitHub Updates",
   "scripts": {
     "bump": "node scripts/bump-version.js",
     "publish-update": "scripts\\publish-update.bat",

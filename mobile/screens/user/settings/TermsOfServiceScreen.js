@@ -20,7 +20,7 @@ export default function TermsOfServiceScreen({ navigation }) {
       icon: Scale,
       title: '1. Acceptance of Terms',
       content: [
-        'By downloading, accessing, or using TushuDiary ("the App"), provided by CodeByTushu ("we", "us", or "our"), you agree to be bound by these Terms of Service.',
+        'By downloading, accessing, or using ChronaBook ("the App"), provided by CodeByTushu ("we", "us", or "our"), you agree to be bound by these Terms of Service.',
         'If you do not agree to these terms, you must discontinue use and uninstall the App immediately.'
       ]
     },
@@ -40,7 +40,7 @@ export default function TermsOfServiceScreen({ navigation }) {
       title: '3. Data Ownership & Backup Duty',
       content: [
         'User Ownership: You retain 100% intellectual property and ownership over all financial entries, diary logs, notes, and media uploaded by you.',
-        'Local-First Offline Architecture: TushuDiary stores your entries primarily on your local physical device. You are responsible for routinely generating local backups via Settings > Backup & Restore.',
+        'Local-First Offline Architecture: ChronaBook stores your entries primarily on your local physical device. You are responsible for routinely generating local backups via Settings > Backup & Restore.',
         'No Liability for Unbacked Local Loss: CodeByTushu is not liable for data loss arising from physical device damage, operating system reinstalls, device theft, or application uninstalls where recent backups were not maintained.'
       ]
     },
@@ -59,7 +59,7 @@ export default function TermsOfServiceScreen({ navigation }) {
       icon: AlertTriangle,
       title: '5. Financial Disclaimer',
       content: [
-        'Personal Bookkeeping Tool Only: TushuDiary is designed strictly as a personal finance management, khata tracker, and diary tool.',
+        'Personal Bookkeeping Tool Only: ChronaBook is designed strictly as a personal finance management, khata tracker, and diary tool.',
         'Not Certified Advice: The App does not provide certified financial, legal, investment, or tax advice. You are responsible for verifying your mathematical ledger records against official bank statements.'
       ]
     },
@@ -87,7 +87,7 @@ export default function TermsOfServiceScreen({ navigation }) {
           </View>
           <Text style={s.badgeSubtitle}>Brand: CodeByTushu  •  Effective: October 2026</Text>
           <Text style={s.badgeDescription}>
-            Please read these terms carefully before using TushuDiary. They establish your rights, responsibilities, and data protections when using our service.
+            Please read these terms carefully before using ChronaBook. They establish your rights, responsibilities, and data protections when using our service.
           </Text>
         </View>
 
@@ -116,7 +116,7 @@ export default function TermsOfServiceScreen({ navigation }) {
         })}
 
         <View style={s.footer}>
-          <Text style={s.footerText}>TushuDiary  •  CodeByTushu  •  Your Life, Your Diary.</Text>
+          <Text style={s.footerText}>ChronaBook  •  CodeByTushu  •  Your Time. Your Ledger. Your Life.</Text>
         </View>
       </ScrollView>
     </SafeAreaView>

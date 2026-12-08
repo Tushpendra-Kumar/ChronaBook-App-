@@ -13,9 +13,8 @@ import { Home, Users, UserRound, Gem } from 'lucide-react-native';
 
 import AppHeader from '../components/AppHeader';
 
-// ─── Home Screens ───────────────────────────────────────────────────────────
+// ─── Home Screen ────────────────────────────────────────────────────────────
 import PublicHomeScreen from '../screens/user/PublicHomeScreen';
-import AdminHomeScreen from '../screens/admin/AdminHomeScreen';
 
 // ─── Common Screens ──────────────────────────────────────────────────────────
 import PrivateWalletDashboardScreen from '../screens/user/common/PrivateWalletDashboardScreen';
@@ -86,29 +85,7 @@ import HelpCenterScreen from '../screens/user/settings/HelpCenterScreen';
 import ContactAdminScreen from '../screens/user/settings/ContactAdminScreen';
 import TermsOfServiceScreen from '../screens/user/settings/TermsOfServiceScreen';
 import PrivacyPolicyScreen from '../screens/user/settings/PrivacyPolicyScreen';
-
-// ─── Admin Settings Screens ──────────────────────────────────────────────────
-import UsersScreen from '../screens/admin/UsersScreen';
-import AddUserScreen from '../screens/admin/AddUserScreen';
-import EditUserScreen from '../screens/admin/EditUserScreen';
-import UserDetailsScreen from '../screens/admin/UserDetailsScreen';
-import AdminFamilyManagementScreen from '../screens/user/settings/AdminFamilyManagementScreen';
-import AdminRolesPermissionsScreen from '../screens/user/settings/AdminRolesPermissionsScreen';
-import AdminGlobalNotificationsScreen from '../screens/user/settings/AdminGlobalNotificationsScreen';
-import AdminKhataConfigScreen from '../screens/user/settings/AdminKhataConfigScreen';
-import AdminAppSettingsScreen from '../screens/user/settings/AdminAppSettingsScreen';
-import AdminSecurityControlsScreen from '../screens/user/settings/AdminSecurityControlsScreen';
-import AdminBackupRestoreScreen from '../screens/user/settings/AdminBackupRestoreScreen';
-import AdminMessagesScreen from '../screens/user/settings/AdminMessagesScreen';
-import AdminDocsManagerScreen from '../screens/admin/AdminDocsManagerScreen';
-import AdminPaymentsScreen from '../screens/admin/AdminPaymentsScreen';
-import AdminActivityLogsScreen from '../screens/user/settings/AdminActivityLogsScreen';
-
-const isSuperAdmin = (u) => {
-  if (!u) return false;
-  const email = (u.email || '').toLowerCase().trim();
-  return email === 'tushpendrakumar@gmail.com';
-};
+import InvoiceRefundScreen from '../screens/user/common/InvoiceRefundScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -124,15 +101,10 @@ const stackOpts = {
 
 // ─── HOME STACK ──────────────────────────────────────────────────────────────
 function HomeStack() {
-  const { user } = React.useContext(AuthContext);
-  const isSuper = isSuperAdmin(user);
-  const HomeScreen = isSuper ? AdminHomeScreen : PublicHomeScreen;
-  const homeTitle = isSuper ? 'Admin Portal' : 'Home';
-
   return (
     <Stack.Navigator screenOptions={stackOpts}>
       {/* Main Home */}
-      <Stack.Screen name="HomeMain" component={HomeScreen} options={{ title: homeTitle }} />
+      <Stack.Screen name="HomeMain" component={PublicHomeScreen} options={{ title: 'Home' }} />
 
 
       {/* ── Shared / Common ── */}
@@ -188,35 +160,17 @@ function HomeStack() {
       <Stack.Screen name="ContactAdmin" component={ContactAdminScreen} options={{ title: 'Contact Admin' }} />
       <Stack.Screen name="TermsOfService" component={TermsOfServiceScreen} options={{ title: 'Terms of Service' }} />
       <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} options={{ title: 'Privacy Policy' }} />
-
-      {/* ── Admin Screens ── */}
-      <Stack.Screen name="AdminUserManagement" component={UsersScreen} options={{ title: 'User Management' }} />
-      <Stack.Screen name="AddUserScreen" component={AddUserScreen} options={{ title: 'Add New User' }} />
-      <Stack.Screen name="EditUserScreen" component={EditUserScreen} options={{ title: 'Edit User' }} />
-      <Stack.Screen name="UserDetailsScreen" component={UserDetailsScreen} options={{ title: 'User Details' }} />
-      <Stack.Screen name="AdminFamilyManagement" component={AdminFamilyManagementScreen} options={{ title: 'Family Management' }} />
-      <Stack.Screen name="AdminRolesPermissions" component={AdminRolesPermissionsScreen} options={{ title: 'Roles & Permissions' }} />
-      <Stack.Screen name="AdminGlobalNotifications" component={AdminGlobalNotificationsScreen} options={{ title: 'Global Notifications' }} />
-      <Stack.Screen name="AdminKhataConfig" component={AdminKhataConfigScreen} options={{ title: 'Khata Configuration' }} />
-      <Stack.Screen name="AdminAppSettings" component={AdminAppSettingsScreen} options={{ title: 'Application Settings' }} />
-      <Stack.Screen name="AdminSecurityControls" component={AdminSecurityControlsScreen} options={{ title: 'Security Controls' }} />
-      <Stack.Screen name="AdminBackupRestore" component={AdminBackupRestoreScreen} options={{ title: 'Backup & Restore' }} />
-      <Stack.Screen name="AdminActivityLogs" component={AdminActivityLogsScreen} options={{ title: 'Activity Logs' }} />
-      <Stack.Screen name="AdminMessages" component={AdminMessagesScreen} options={{ title: 'Support Messages' }} />
-      <Stack.Screen name="AdminDocsManager" component={AdminDocsManagerScreen} options={{ title: 'Files & Documentation Hub' }} />
-      <Stack.Screen name="AdminPayments" component={AdminPaymentsScreen} options={{ title: 'Payments & Revenue' }} />
       <Stack.Screen name="PremiumUpgrade" component={PremiumUpgradeScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="InvoiceRefund" component={InvoiceRefundScreen} options={{ title: 'Invoices & Refunds' }} />
     </Stack.Navigator>
   );
 }
 
 // ─── FAMILY STACK ─────────────────────────────────────────────────────────────
 function FamilyStack() {
-  const { user } = React.useContext(AuthContext);
-  const isSuper = isSuperAdmin(user);
   return (
     <Stack.Navigator screenOptions={stackOpts}>
-      <Stack.Screen name="FamilyMain" component={FamilyScreen} options={{ title: isSuper ? 'Admin Workplace' : 'Premium' }} />
+      <Stack.Screen name="FamilyMain" component={FamilyScreen} options={{ title: 'Premium' }} />
 
       <Stack.Screen name="BirthdayReminder" component={BirthdayReminderScreen} options={{ title: 'Birthdays' }} />
       <Stack.Screen name="FamilyEvents" component={FamilyEventsScreen} options={{ title: 'Family Events' }} />
@@ -242,14 +196,8 @@ function FamilyStack() {
       <Stack.Screen name="PremiumPersonalization" component={PremiumPersonalizationScreen} options={{ headerShown: false }} />
       <Stack.Screen name="MoviesSeries" component={MoviesSeriesScreen} options={{ headerShown: false }} />
 <Stack.Screen name="ComingSoon" component={ComingSoonScreen} options={({ route }) => ({ title: route.params?.title || 'Coming Soon' })} />
-      {/* Admin screens accessible from Admin Workplace */}
-      <Stack.Screen name="AdminUserManagement" component={UsersScreen} options={{ title: 'User Management' }} />
-      <Stack.Screen name="AddUserScreen" component={AddUserScreen} options={{ title: 'Add New User' }} />
-      <Stack.Screen name="EditUserScreen" component={EditUserScreen} options={{ title: 'Edit User' }} />
-      <Stack.Screen name="UserDetailsScreen" component={UserDetailsScreen} options={{ title: 'User Details' }} />
-      <Stack.Screen name="AdminDocsManager" component={AdminDocsManagerScreen} options={{ title: 'Files & Documentation Hub' }} />
-      <Stack.Screen name="AdminPayments" component={AdminPaymentsScreen} options={{ title: 'Payments & Revenue' }} />
       <Stack.Screen name="PremiumUpgrade" component={PremiumUpgradeScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="InvoiceRefund" component={InvoiceRefundScreen} options={{ title: 'Invoices & Refunds' }} />
     </Stack.Navigator>
   );
 }
@@ -273,23 +221,8 @@ function ProfileStack() {
       <Stack.Screen name="ContactAdmin" component={ContactAdminScreen} options={{ title: 'Contact Admin' }} />
       <Stack.Screen name="TermsOfService" component={TermsOfServiceScreen} options={{ title: 'Terms of Service' }} />
       <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} options={{ title: 'Privacy Policy' }} />
-      {/* Admin screens accessible from Profile Settings */}
-      <Stack.Screen name="AdminUserManagement" component={UsersScreen} options={{ title: 'User Management' }} />
-      <Stack.Screen name="AddUserScreen" component={AddUserScreen} options={{ title: 'Add New User' }} />
-      <Stack.Screen name="EditUserScreen" component={EditUserScreen} options={{ title: 'Edit User' }} />
-      <Stack.Screen name="UserDetailsScreen" component={UserDetailsScreen} options={{ title: 'User Details' }} />
-      <Stack.Screen name="AdminFamilyManagement" component={AdminFamilyManagementScreen} options={{ title: 'Family Management' }} />
-      <Stack.Screen name="AdminRolesPermissions" component={AdminRolesPermissionsScreen} options={{ title: 'Roles & Permissions' }} />
-      <Stack.Screen name="AdminGlobalNotifications" component={AdminGlobalNotificationsScreen} options={{ title: 'Global Notifications' }} />
-      <Stack.Screen name="AdminKhataConfig" component={AdminKhataConfigScreen} options={{ title: 'Khata Configuration' }} />
-      <Stack.Screen name="AdminAppSettings" component={AdminAppSettingsScreen} options={{ title: 'Application Settings' }} />
-      <Stack.Screen name="AdminSecurityControls" component={AdminSecurityControlsScreen} options={{ title: 'Security Controls' }} />
-      <Stack.Screen name="AdminBackupRestore" component={AdminBackupRestoreScreen} options={{ title: 'Backup & Restore' }} />
-      <Stack.Screen name="AdminActivityLogs" component={AdminActivityLogsScreen} options={{ title: 'Activity Logs' }} />
-      <Stack.Screen name="AdminMessages" component={AdminMessagesScreen} options={{ title: 'Support Messages' }} />
-      <Stack.Screen name="AdminDocsManager" component={AdminDocsManagerScreen} options={{ title: 'Files & Documentation Hub' }} />
-      <Stack.Screen name="AdminPayments" component={AdminPaymentsScreen} options={{ title: 'Payments & Revenue' }} />
       <Stack.Screen name="PremiumUpgrade" component={PremiumUpgradeScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="InvoiceRefund" component={InvoiceRefundScreen} options={{ title: 'Invoices & Refunds' }} />
     </Stack.Navigator>
   );
 }
@@ -326,8 +259,7 @@ const TabIcon = ({ Icon, label, focused }) => (
 
 // ─── MAIN TAB NAVIGATOR ───────────────────────────────────────────────────────
 export default function UserTabNavigator() {
-  const { user, currentMode } = useContext(AuthContext);
-  const isSuper = isSuperAdmin(user);
+  const { user } = useContext(AuthContext);
   const insets = useSafeAreaInsets();
   const bottomInset = insets.bottom > 0 ? insets.bottom : 8;
   const tabHeight = 58 + bottomInset;
@@ -356,7 +288,7 @@ export default function UserTabNavigator() {
       }}
     >
       <Tab.Screen name="HomeTab" component={HomeStack} options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={Home} label="Home" focused={focused} /> }} />
-      <Tab.Screen name="FamilyTab" component={FamilyStack} options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={isSuper ? Users : Gem} label={isSuper ? "Admin Workplace" : "Premium"} focused={focused} /> }} />
+      <Tab.Screen name="FamilyTab" component={FamilyStack} options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={Gem} label="Premium" focused={focused} /> }} />
       <Tab.Screen name="ProfileTab" component={ProfileStack} options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={UserRound} label="Profile" focused={focused} /> }} />
     </Tab.Navigator>
   );

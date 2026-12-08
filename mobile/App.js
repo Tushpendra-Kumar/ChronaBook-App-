@@ -24,7 +24,7 @@ LogBox.ignoreLogs([
 // ── Global Root-Cause Fix: Suppress Browser/Native Focus Outline & Ring ───────
 import { Platform } from 'react-native';
 if (Platform.OS === 'web' && typeof document !== 'undefined') {
-  const styleId = 'tushudiary-global-focus-reset';
+  const styleId = 'chronabook-global-focus-reset';
   if (!document.getElementById(styleId)) {
     const style = document.createElement('style');
     style.id = styleId;
@@ -96,17 +96,6 @@ import ForgotPasswordScreen from './screens/ForgotPasswordScreen';
 // Global UI
 import ParticleBackground from './components/ParticleBackground';
 
-// Admin Screens
-import AdminDashboard from './screens/admin/AdminDashboard';
-import UsersScreen from './screens/admin/UsersScreen';
-import AddUserScreen from './screens/admin/AddUserScreen';
-import UserDetailsScreen from './screens/admin/UserDetailsScreen';
-import EditUserScreen from './screens/admin/EditUserScreen';
-import UserRecordsScreen from './screens/admin/UserRecordsScreen';
-import AddRecordScreen from './screens/admin/AddRecordScreen';
-import RecordDetailsScreen from './screens/admin/RecordDetailsScreen';
-import EditRecordScreen from './screens/admin/EditRecordScreen';
-
 // User Screens
 import UserTabNavigator from './navigation/UserTabNavigator';
 
@@ -155,7 +144,7 @@ class GlobalErrorBoundary extends React.Component {
       return (
         <View style={{ flex: 1, backgroundColor: '#050505', justifyContent: 'center', alignItems: 'center', padding: 24 }}>
           <BrandLogo size={80} style={{ marginBottom: 20 }} />
-          <Text style={{ fontSize: 22, fontWeight: '700', color: '#FFFFFF', marginBottom: 8 }}>TushuDiary</Text>
+          <Text style={{ fontSize: 22, fontWeight: '700', color: '#FFFFFF', marginBottom: 8 }}>ChronaBook</Text>
           <Text style={{ fontSize: 14, color: '#8E8E93', textAlign: 'center', marginBottom: 24 }}>
             Something went wrong while rendering this view.
           </Text>
