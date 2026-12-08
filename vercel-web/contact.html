@@ -4,51 +4,76 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Contact Us — ChronaBook</title>
-  <style>
-    :root {
-      --bg: #06080D; --surface: rgba(17, 21, 30, 0.88); --border: rgba(255,255,255,0.08);
-      --gold: #F0A500; --text: #FFFFFF; --muted: #8E8E93;
-      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; line-height: 1.6; padding: 32px 16px; }
-    .wrap { max-width: 760px; margin: 0 auto; }
-    .back { display: inline-flex; align-items: center; gap: 6px; color: var(--gold); text-decoration: none; font-weight: 600; font-size: 14px; margin-bottom: 24px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 28px; backdrop-filter: blur(20px); }
-    h1 { font-size: 26px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.3px; }
-    .sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
-    .row { padding: 16px; border-radius: 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); margin-bottom: 14px; }
-    .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); font-weight: 600; margin-bottom: 4px; }
-    .val { font-size: 15px; font-weight: 500; color: #fff; }
-    a { color: var(--gold); }
-    footer { margin-top: 28px; font-size: 12.5px; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; }
-  </style>
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="wrap">
-    <a class="back" href="/">← Back to ChronaBook</a>
-    <div class="card">
-      <h1>Contact & Support</h1>
-      <p class="sub">Official support channel for ChronaBook by CodeByTushu. We respond to all billing, entitlement, and account requests within 24 hours.</p>
-      <div class="row">
-        <div class="label">Official Support Email</div>
-        <div class="val"><a href="mailto:tushpendrakumar@gmail.com">tushpendrakumar@gmail.com</a></div>
-      </div>
-      <div class="row">
-        <div class="label">Developer & Publisher</div>
-        <div class="val">CodeByTushu (India)</div>
-      </div>
-      <div class="row">
-        <div class="label">Billing & In-App Support</div>
-        <div class="val">For Lifetime Premium (₹499) invoices, activation sync, or 7-day refund tickets, open <strong>Settings → Premium / Invoice & Refunds</strong> inside the ChronaBook Android app or email us with your Cashfree Order ID.</div>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <img src="/assets/icon.png" alt="ChronaBook Logo" class="brand-icon" />
+        <span>ChronaBook</span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="/#features">Features</a>
+          <a href="/#products">Products</a>
+          <a href="/#pro-plan">Pricing (INR)</a>
+          <a href="/terms">Terms</a>
+          <a href="/refunds">Refunds</a>
+          <a href="/contact" class="active">Contact Us</a>
+        </nav>
+        <a href="/#pro-plan" class="pill-btn">Get Pro — ₹499</a>
       </div>
     </div>
-    <footer>
+  </header>
+
+  <main class="page-wrap">
+    <a class="back-link" href="/">← Back to ChronaBook</a>
+    <section class="card doc-card">
+      <h1>Contact Us</h1>
+      <p class="doc-meta">Official Support Channel • ChronaBook by CodeByTushu (India)</p>
+
+      <div class="info-row">
+        <div class="info-row-label">Developer &amp; Business Name</div>
+        <div class="info-row-val">CodeByTushu (India)</div>
+      </div>
+
+      <div class="info-row">
+        <div class="info-row-label">Product Name</div>
+        <div class="info-row-val">ChronaBook — Personal Ledger, Planner &amp; Private Vault</div>
+      </div>
+
+      <div class="info-row">
+        <div class="info-row-label">Official Support Email</div>
+        <div class="info-row-val">
+          <a href="mailto:tushpendrakumar@gmail.com" style="text-decoration:underline;">tushpendrakumar@gmail.com</a>
+        </div>
+      </div>
+
+      <div class="info-row">
+        <div class="info-row-label">Support Hours &amp; Response Time</div>
+        <div class="info-row-val">Monday – Saturday, 10:00 AM – 7:00 PM IST (Response within 24 hours)</div>
+      </div>
+
+      <div class="info-row">
+        <div class="info-row-label">Billing, Invoices &amp; 7-Day Refund Support</div>
+        <div class="info-row-val" style="font-weight:500;color:#515154;">
+          For Lifetime Premium (₹499 INR) activation sync, invoices, or refund tickets, open <strong>Settings → Premium / Invoices &amp; Refunds</strong> inside the ChronaBook Android app or email us with your Cashfree Order ID.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <div class="footer-links">
       <a href="/">Home</a>
-      <a href="/terms">Terms of Service</a>
-      <a href="/refunds">Refund Policy</a>
+      <a href="/terms">Terms &amp; Conditions</a>
+      <a href="/refunds">Refunds &amp; Cancellations</a>
       <a href="/privacy">Privacy Policy</a>
-    </footer>
-  </div>
+    </div>
+    <p>© <span id="yr"></span> CodeByTushu • ChronaBook. All Rights Reserved.</p>
+  </footer>
+  <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
 </body>
 </html>

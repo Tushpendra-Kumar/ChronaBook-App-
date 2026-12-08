@@ -4,51 +4,69 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy — ChronaBook</title>
-  <style>
-    :root {
-      --bg: #06080D; --surface: rgba(17, 21, 30, 0.88); --border: rgba(255,255,255,0.08);
-      --gold: #F0A500; --text: #FFFFFF; --muted: #8E8E93;
-      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; line-height: 1.65; padding: 32px 16px; }
-    .wrap { max-width: 760px; margin: 0 auto; }
-    .back { display: inline-flex; align-items: center; gap: 6px; color: var(--gold); text-decoration: none; font-weight: 600; font-size: 14px; margin-bottom: 24px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 28px; }
-    h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
-    .date { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
-    h2 { font-size: 16px; font-weight: 700; color: var(--gold); margin: 20px 0 8px; }
-    p, li { font-size: 14.5px; color: #D0D0D0; margin-bottom: 10px; }
-    ul { padding-left: 20px; }
-    footer { margin-top: 28px; font-size: 12.5px; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; }
-    footer a { color: var(--gold); }
-  </style>
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="wrap">
-    <a class="back" href="/">← Back to ChronaBook</a>
-    <div class="card">
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <img src="/assets/icon.png" alt="ChronaBook Logo" class="brand-icon" />
+        <span>ChronaBook</span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="/#features">Features</a>
+          <a href="/#products">Products</a>
+          <a href="/#pro-plan">Pricing (INR)</a>
+          <a href="/terms">Terms</a>
+          <a href="/refunds">Refunds</a>
+          <a href="/contact">Contact Us</a>
+        </nav>
+        <a href="/#pro-plan" class="pill-btn">Get Pro — ₹499</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <a class="back-link" href="/">← Back to ChronaBook</a>
+    <article class="card doc-card">
       <h1>Privacy Policy</h1>
-      <p class="date">Effective Date: December 2026 • ChronaBook (CodeByTushu)</p>
+      <p class="doc-meta">Effective Date: December 2026 • ChronaBook (CodeByTushu)</p>
+
       <h2>1. Information We Collect</h2>
       <ul>
-        <li><strong>Account Identity:</strong> Name, email address, and Firebase Auth UID when signing in via Google or Email/Password.</li>
-        <li><strong>Payment Metadata:</strong> Order IDs, transaction status, UTR/payment method references, and timestamps processed securely via Cashfree Payments. We never store your card PIN, UPI PIN, or banking passwords.</li>
-        <li><strong>Personal App Records:</strong> Diary entries, Khata ledger items, tasks, and vault notes are stored locally on your device or synced privately to your account.</li>
+        <li><strong>Account Identity:</strong> Full name, email address, and Firebase Auth UID when you sign in using Google or Email/Password.</li>
+        <li><strong>Checkout &amp; Payment Metadata:</strong> Name, email, 10-digit mobile number, Order ID, and transaction status processed securely by Cashfree Payments. We never store your card number, CVV, UPI PIN, or bank credentials.</li>
+        <li><strong>Offline App Data:</strong> Khata ledger records, tasks, expenses, reminders, and encrypted vault entries are stored locally on your device in user-isolated SQLite/SecureStore storage and optional private cloud backups.</li>
       </ul>
+
       <h2>2. How We Use Information</h2>
-      <p>Your information is used strictly to authenticate your account, verify and maintain your Lifetime Premium entitlement, process refund tickets, and deliver customer support.</p>
-      <h2>3. Third-Party Services</h2>
-      <p>We rely on Google Firebase (Authentication & Cloud Firestore) and Cashfree Payments (PCI-DSS compliant PG) for secure cloud persistence and payment settlement.</p>
-      <h2>4. Data Deletion & Contact</h2>
-      <p>To request account or data deletion, contact <a href="mailto:tushpendrakumar@gmail.com" style="color:var(--gold)">tushpendrakumar@gmail.com</a>.</p>
-    </div>
-    <footer>
+      <p>
+        We use your contact and checkout information solely to verify payments, activate your ChronaBook Lifetime Premium entitlement, deliver receipts/invoices, and process customer support or 7-day refund tickets.
+      </p>
+
+      <h2>3. Trusted Infrastructure Providers</h2>
+      <p>
+        ChronaBook uses <strong>Google Firebase</strong> (Authentication &amp; Cloud Firestore) for entitlement sync and <strong>Cashfree Payments</strong> (PCI-DSS compliant gateway) for INR payment processing. We never sell or share user data with advertisers.
+      </p>
+
+      <h2>4. Data Deletion &amp; Contact</h2>
+      <p>
+        You may delete local data anytime from Android App Settings or request cloud account deletion by emailing <a href="mailto:tushpendrakumar@gmail.com" style="text-decoration:underline;font-weight:600;">tushpendrakumar@gmail.com</a>.
+      </p>
+    </article>
+  </main>
+
+  <footer class="container footer">
+    <div class="footer-links">
       <a href="/">Home</a>
-      <a href="/contact">Contact</a>
-      <a href="/terms">Terms of Service</a>
-      <a href="/refunds">Refund Policy</a>
-    </footer>
-  </div>
+      <a href="/contact">Contact Us</a>
+      <a href="/terms">Terms &amp; Conditions</a>
+      <a href="/refunds">Refunds &amp; Cancellations</a>
+    </div>
+    <p>© <span id="yr"></span> CodeByTushu • ChronaBook. All Rights Reserved.</p>
+  </footer>
+  <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
 </body>
 </html>

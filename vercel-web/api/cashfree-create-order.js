@@ -12,7 +12,8 @@ module.exports = async function handler(req, res) {
     const customerEmail = String(body.customerEmail || '').trim().toLowerCase();
     const customerName = String(body.customerName || 'ChronaBook User').trim();
     const customerPhone = String(body.customerPhone || '').replace(/\D/g, '').slice(-10);
-    const uid = String(body.uid || customerEmail || 'guest').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48);
+    const uid = String(body.uid || body.requestId || customerEmail || 'guest').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48);
+    const requestId = String(body.requestId || '').trim() || null;
     const source = String(body.source || 'web').trim();
 
     if (!customerEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
@@ -23,7 +24,7 @@ module.exports = async function handler(req, res) {
     }
 
     const { env } = getCashfreeConfig();
-    const orderId = `TD_${Date.now()}_${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+    const orderId = `CB_${Date.now()}_${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
 
     const proto = req.headers['x-forwarded-proto'] || 'https';
     const host = req.headers['x-forwarded-host'] || req.headers.host || 'tushu-diary.vercel.app';
@@ -58,6 +59,7 @@ module.exports = async function handler(req, res) {
       customerName,
       customerPhone,
       uid,
+      requestId,
       source,
       planName: PLAN_NAME,
       amount: Number(PRICE_INR),

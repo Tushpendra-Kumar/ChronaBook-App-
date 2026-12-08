@@ -3,51 +3,74 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Refund & Cancellation Policy — ChronaBook</title>
-  <style>
-    :root {
-      --bg: #06080D; --surface: rgba(17, 21, 30, 0.88); --border: rgba(255,255,255,0.08);
-      --gold: #F0A500; --text: #FFFFFF; --muted: #8E8E93;
-      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; line-height: 1.65; padding: 32px 16px; }
-    .wrap { max-width: 760px; margin: 0 auto; }
-    .back { display: inline-flex; align-items: center; gap: 6px; color: var(--gold); text-decoration: none; font-weight: 600; font-size: 14px; margin-bottom: 24px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 28px; }
-    h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
-    .date { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
-    h2 { font-size: 16px; font-weight: 700; color: var(--gold); margin: 20px 0 8px; }
-    p, li { font-size: 14.5px; color: #D0D0D0; margin-bottom: 10px; }
-    ul { padding-left: 20px; }
-    footer { margin-top: 28px; font-size: 12.5px; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; }
-    footer a { color: var(--gold); }
-  </style>
+  <title>Refunds &amp; Cancellations Policy — ChronaBook</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="wrap">
-    <a class="back" href="/">← Back to ChronaBook</a>
-    <div class="card">
-      <h1>Refund & Cancellation Policy</h1>
-      <p class="date">Effective Date: December 2026 • ChronaBook (CodeByTushu)</p>
-      <h2>1. 7-Day Satisfaction Refund Window</h2>
-      <p>We offer a transparent <strong>7-day refund policy</strong> on the ChronaBook Lifetime Premium (₹499 INR) one-time purchase from the date of successful transaction.</p>
-      <h2>2. How to Request a Refund</h2>
-      <ul>
-        <li>Open the <strong>ChronaBook Android App</strong> → <strong>Premium / Settings → Invoice & Refund Request</strong>, select your paid order, and submit a refund ticket directly from the app.</li>
-        <li>Alternatively, email <a href="mailto:tushpendrakumar@gmail.com" style="color:var(--gold)">tushpendrakumar@gmail.com</a> with your registered email and Cashfree Order ID.</li>
-      </ul>
-      <h2>3. Processing Timeline</h2>
-      <p>Approved refunds are triggered directly via Cashfree Payment Gateway back to the original UPI/Card/Bank account and typically reflect within <strong>5–7 business days</strong> depending on your bank. Live status and admin replies appear directly inside your in-app Invoice view.</p>
-      <h2>4. Entitlement Revocation</h2>
-      <p>Once a refund is initiated or marked refunded, Lifetime Premium access for the refunded order is immediately revoked.</p>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <img src="/assets/icon.png" alt="ChronaBook Logo" class="brand-icon" />
+        <span>ChronaBook</span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="/#features">Features</a>
+          <a href="/#products">Products</a>
+          <a href="/#pro-plan">Pricing (INR)</a>
+          <a href="/terms">Terms</a>
+          <a href="/refunds" class="active">Refunds</a>
+          <a href="/contact">Contact Us</a>
+        </nav>
+        <a href="/#pro-plan" class="pill-btn">Get Pro — ₹499</a>
+      </div>
     </div>
-    <footer>
+  </header>
+
+  <main class="page-wrap">
+    <a class="back-link" href="/">← Back to ChronaBook</a>
+    <article class="card doc-card">
+      <h1>Refunds &amp; Cancellations Policy</h1>
+      <p class="doc-meta">Effective Date: December 2026 • ChronaBook (CodeByTushu)</p>
+
+      <h2>1. 7-Day Digital Unlock Refund Policy</h2>
+      <p>
+        We provide a transparent <strong>7-day refund window</strong> on the <strong>ChronaBook Lifetime Premium (₹499 INR)</strong> one-time purchase from the date of successful transaction. Because Lifetime Premium is a one-time purchase without auto-renewal, there are no recurring subscription charges to cancel.
+      </p>
+
+      <h2>2. Duplicate, Failed or Pending Payments</h2>
+      <p>
+        If your bank account or UPI was debited for a failed or duplicate Cashfree transaction without unlocking Pro access, any excess or uncaptured charge is automatically reversed or refunded in full upon verification.
+      </p>
+
+      <h2>3. How to Submit a Refund Request</h2>
+      <ul>
+        <li>Open the <strong>ChronaBook Android App</strong> → <strong>Settings / Premium → Invoices &amp; Refunds</strong>, choose your paid order, and submit your refund ticket directly.</li>
+        <li>Alternatively, email <a href="mailto:tushpendrakumar@gmail.com" style="text-decoration:underline;font-weight:600;">tushpendrakumar@gmail.com</a> with your account email and Cashfree Order ID.</li>
+      </ul>
+
+      <h2>4. Processing Timeline (5–7 Business Days)</h2>
+      <p>
+        Approved refunds and duplicate-payment reversals are initiated through Cashfree Payment Gateway back to your original payment method (UPI / Card / Bank Account) and reflect within <strong>5–7 business days</strong> depending on your issuing bank.
+      </p>
+
+      <h2>5. Digital Unlock Revocation</h2>
+      <p>
+        Once a refund is initiated or completed, Lifetime Premium access for the refunded order is immediately revoked.
+      </p>
+    </article>
+  </main>
+
+  <footer class="container footer">
+    <div class="footer-links">
       <a href="/">Home</a>
-      <a href="/contact">Contact</a>
-      <a href="/terms">Terms of Service</a>
+      <a href="/contact">Contact Us</a>
+      <a href="/terms">Terms &amp; Conditions</a>
       <a href="/privacy">Privacy Policy</a>
-    </footer>
-  </div>
+    </div>
+    <p>© <span id="yr"></span> CodeByTushu • ChronaBook. All Rights Reserved.</p>
+  </footer>
+  <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
 </body>
 </html>

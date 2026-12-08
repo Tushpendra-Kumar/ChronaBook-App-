@@ -74,5 +74,5 @@ git push origin main
 
 1. **Version Auto-Sync**: The script updates `app-manifest.json`, `mobile/app.json`, `build.gradle`, and `updateService.js` in one go.
 2. **Cloud Compilation**: GitHub Actions builds the optimized Release APK in the cloud.
-3. **Release Publishing**: The new APK is tagged and published at `https://github.com/Tushpendra-Kumar/tushu-diary-app/releases`.
+3. **Release Publishing**: The new APK is tagged and published at `https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases`.
 4. **Instant In-App Updates**: Any phone running TushuDiary will automatically detect the new version on app launch (or when tapping **Check for Updates** in Settings/Drawer) and prompt the user to download!
