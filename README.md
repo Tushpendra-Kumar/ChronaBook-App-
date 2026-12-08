@@ -2,9 +2,9 @@
 > **Crafted with excellence by [CodeByTushu](https://github.com/CodeByTushu)**  
 > *Innovate. Develop. Succeed.*
 
-[![Android App](https://img.shields.io/badge/Platform-Android%20%7C%20APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Tushpendra-Kumar/chronabook/releases/latest)
-[![GitHub Release](https://img.shields.io/github/v/release/Tushpendra-Kumar/chronabook?style=for-the-badge&logo=github&color=gold)](https://github.com/Tushpendra-Kumar/chronabook/releases)
-[![Build Status](https://img.shields.io/github/actions/workflow/status/Tushpendra-Kumar/chronabook/build-apk.yml?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/Tushpendra-Kumar/chronabook/actions)
+[![Android App](https://img.shields.io/badge/Platform-Android%20%7C%20APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest)
+[![GitHub Release](https://img.shields.io/github/v/release/Tushpendra-Kumar/ChronaBook-App-?style=for-the-badge&logo=github&color=gold)](https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases)
+[![Build Status](https://img.shields.io/github/actions/workflow/status/Tushpendra-Kumar/ChronaBook-App-/build-apk.yml?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/Tushpendra-Kumar/ChronaBook-App-/actions)
 [![React Native](https://img.shields.io/badge/Framework-React%20Native%20%28Expo%2057%29-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://reactnative.dev)
 [![Architecture](https://img.shields.io/badge/Architecture-Offline--First%20%2B%20Cloud%20Sync-blueviolet?style=for-the-badge)]()
 [![Security](https://img.shields.io/badge/Security-AES--256%20%2B%20Biometric%20Lock-gold?style=for-the-badge&logo=shield&logoColor=black)]()

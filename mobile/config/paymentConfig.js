@@ -13,7 +13,7 @@ export const PAYMENT_CONFIG = {
   refundWindowDays: 7,
   merchantName: 'CodeByTushu',
   vercelBaseUrl: 'https://tushu-diary.vercel.app',
-  apkDownloadUrl: 'https://github.com/Tushpendra-Kumar/chronabook/releases/latest/download/ChronaBook.apk',
+  apkDownloadUrl: 'https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest/download/ChronaBook.apk',
   firebaseProjectId: 'tushuledger',
   features: [
     {
