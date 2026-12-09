@@ -387,7 +387,7 @@
           showModal(
             'Lifetime Premium Activated',
             `Payment of ₹${data.transaction?.amount || CFG.priceInr} verified for ${email}. Your ChronaBook Lifetime Premium access is now active.`,
-            `<div style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);border-radius:12px;padding:12px;font-size:12.5px;color:#065f46;">Order ID: <strong>${orderId}</strong><br/>Status: <strong>PAID</strong></div>`
+            `<div style="background:rgba(52,199,89,0.14);border:1px solid rgba(52,199,89,0.32);border-radius:12px;padding:12px;font-size:12.5px;color:#34C759;">Order ID: <strong>${orderId}</strong><br/>Status: <strong>PAID</strong></div>`
           );
         } else if (data.status === 'REFUNDED') {
           setStatus('info', `Order <strong>${orderId}</strong> is refunded.`);
