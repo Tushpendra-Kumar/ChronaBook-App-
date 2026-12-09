@@ -14,7 +14,7 @@ export const PAYMENT_CONFIG = {
   merchantName: 'CodeByTushu',
   vercelBaseUrl: 'https://chronabook-app-vercel-web.vercel.app',
   apkDownloadUrl: 'https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest/download/ChronaBook.apk',
-  firebaseProjectId: 'tushuledger',
+  firebaseProjectId: 'chronabook-3cdbd',
   features: [
     {
       id: 'wallet',

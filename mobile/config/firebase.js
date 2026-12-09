@@ -8,13 +8,13 @@ import {
 } from 'firebase/auth';
 
 export const firebaseConfig = {
-  apiKey: "AIzaSyDjMBHvC34awsu-nTBVFQIxAcnTlSxyluw",
-  authDomain: "tushuledger.firebaseapp.com",
-  projectId: "tushuledger",
-  storageBucket: "tushuledger.firebasestorage.app",
-  messagingSenderId: "1091399514212",
-  appId: "1:1091399514212:web:8ed409608721e03d94c771",
-  measurementId: "G-HFNW59D71K"
+  apiKey: "AIzaSyBPTJFPjFWmk62Xe-S8MGwILyqDRJoW_dM",
+  authDomain: "chronabook-3cdbd.firebaseapp.com",
+  projectId: "chronabook-3cdbd",
+  storageBucket: "chronabook-3cdbd.firebasestorage.app",
+  messagingSenderId: "471101528252",
+  appId: "1:471101528252:web:52651705539d502fbed8b9",
+  measurementId: "G-JVP9JZPK3N"
 };
 
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
