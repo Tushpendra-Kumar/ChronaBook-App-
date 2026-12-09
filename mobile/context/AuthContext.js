@@ -80,7 +80,9 @@ export const AuthProvider = ({ children }) => {
 
             const cacheKey = (parsedUser.email || parsedUser.user_id || '').toLowerCase().trim();
             const cachedEnt = await getCachedEntitlement(cacheKey);
-            parsedUser.is_premium = Boolean(cachedEnt?.isPremium || parsedUser.is_premium);
+            parsedUser.is_premium = cachedEnt?.status === 'REVOKED_REFUNDED'
+              ? false
+              : Boolean(cachedEnt?.isPremium || parsedUser.is_premium);
             parsedUser.premium_tier = parsedUser.is_premium ? (cachedEnt?.tier || 'LIFETIME') : 'FREE';
 
             AsyncStorage.setItem('userData', JSON.stringify(parsedUser)).catch(() => {});

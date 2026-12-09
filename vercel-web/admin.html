@@ -184,13 +184,18 @@
 
   <!-- 2. Non-Admin Fallback View (Strictly Zero Admin Data Rendered) -->
   <section id="nonAdminView" class="center-gate hidden">
-    <div class="glass gate-card" style="max-width:560px;">
-      <div class="badge-admin" style="display:inline-block;margin-bottom:10px;">ChronaBook Official App</div>
+    <div class="glass gate-card" style="max-width:600px;">
+      <img src="/assets/icon.png" alt="ChronaBook" style="width:54px;height:54px;border-radius:14px;object-fit:cover;margin-bottom:10px;border:1px solid var(--border);" />
+      <div><span class="badge-admin" style="display:inline-block;margin-bottom:10px;">ChronaBook Official App</span></div>
       <h1 class="gate-title">Welcome to ChronaBook</h1>
-      <p class="gate-sub" id="nonAdminUserMsg">Your Time. Your Ledger. Your Life. Access Khata Book, Daily Planner, Expense Tracker, Monthly Budget, EMI Reminders & Encrypted Vault in one Android app.</p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:18px;">
+      <p class="gate-sub" id="nonAdminUserMsg">Your Time. Your Ledger. Your Life. Access Khata Book, Daily Planner, Expense Tracker, Monthly Budget, EMI Reminders &amp; Encrypted Vault in one Android app.</p>
+      <div class="detail-grid" style="text-align:left;margin-bottom:18px;">
+        <div class="detail-box"><div class="detail-k">Ledger &amp; Finance</div><div class="detail-v" style="font-size:12.5px;font-weight:500;">Khata Book, Expense Tracker, Monthly Budget, Bills &amp; EMI Reminders</div></div>
+        <div class="detail-box"><div class="detail-k">Planner &amp; Vault</div><div class="detail-v" style="font-size:12.5px;font-weight:500;">Daily Tasks, Medicine &amp; Family Events, Password &amp; Private Wallet</div></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <a id="nonAdminApkLink" href="https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest/download/ChronaBook.apk" class="btn btn-gold">⬇ Download Android APK</a>
-        <a href="/" class="btn">Explore Features & ₹5 VIP</a>
+        <a href="/" class="btn">Explore Features &amp; ₹5 VIP</a>
         <button id="nonAdminLogoutBtn" class="btn btn-red">Sign Out</button>
       </div>
     </div>
@@ -321,11 +326,12 @@
     </div>
   </div>
 
-  <!-- Custom Confirm / Alert Modal (Zero native alert/confirm/prompt) -->
+  <!-- Custom Confirm / Error Modal (Zero native alert/confirm/prompt) -->
   <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card modal-sm">
       <h3 id="confirmTitle" style="font-size:17px;font-weight:700;margin-bottom:8px;">Confirm Action</h3>
-      <p id="confirmMsg" style="font-size:13.5px;color:var(--text-sec);margin-bottom:18px;line-height:1.5;"></p>
+      <p id="confirmMsg" style="font-size:13.5px;color:var(--text-sec);margin-bottom:12px;line-height:1.5;"></p>
+      <div id="confirmMeta" class="detail-grid hidden" style="grid-template-columns:1fr;margin:0 0 16px;"></div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button type="button" id="confirmCancelBtn" class="btn">Cancel</button>
         <button type="button" id="confirmOkBtn" class="btn btn-gold">Confirm</button>
@@ -374,12 +380,22 @@
     // Custom Dialogs (Never alert/confirm/prompt)
     const confirmModal = document.getElementById('confirmModal');
     let confirmResolve = null;
-    function showDialog(title, msg, isConfirm = false) {
+    function showDialog(title, msg, isConfirm = false, metaRows = []) {
       return new Promise((resolve) => {
         document.getElementById('confirmTitle').textContent = title;
         document.getElementById('confirmMsg').textContent = msg;
+        const metaEl = document.getElementById('confirmMeta');
+        if (Array.isArray(metaRows) && metaRows.length > 0) {
+          metaEl.innerHTML = metaRows.map(([k, v]) => `<div class="detail-box"><div class="detail-k">${esc(k)}</div><div class="detail-v">${esc(v)}</div></div>`).join('');
+          metaEl.classList.remove('hidden');
+        } else {
+          metaEl.innerHTML = '';
+          metaEl.classList.add('hidden');
+        }
         document.getElementById('confirmCancelBtn').classList.toggle('hidden', !isConfirm);
-        document.getElementById('confirmOkBtn').textContent = isConfirm ? 'Confirm' : 'OK';
+        const okBtn = document.getElementById('confirmOkBtn');
+        okBtn.disabled = false;
+        okBtn.textContent = isConfirm ? 'Confirm' : 'OK';
         confirmResolve = resolve;
         confirmModal.classList.add('open');
       });
@@ -457,6 +473,7 @@
       document.getElementById('adminDashboard').classList.remove('hidden');
       document.getElementById('adminIdentityText').textContent = `Signed in as ${user.email}`;
       attachAdminListeners();
+      loadViaApiFallback();
     });
 
     function attachAdminListeners() {
@@ -501,9 +518,19 @@
 
     function renderAll() {
       renderKpis();
+      renderTabCounts();
       renderCharts();
       renderTable();
       if (selectedOrderId) populateWorkspace(selectedOrderId);
+    }
+
+    function renderTabCounts() {
+      const pen = orders.filter((o) => String(o.status || 'PENDING').toUpperCase() === 'PENDING').length;
+      const openReqs = refundRequests.filter((r) => ['REQUESTED', 'ACCEPTED_24H'].includes(String(r.status || '').toUpperCase())).length;
+      const penBtn = document.querySelector('#filterTabs [data-tab="PENDING"]');
+      const reqBtn = document.querySelector('#filterTabs [data-tab="REFUND_REQUESTS"]');
+      if (penBtn) penBtn.textContent = pen > 0 ? `Pending (${pen})` : 'Pending';
+      if (reqBtn) reqBtn.textContent = openReqs > 0 ? `Refund Requests (${openReqs})` : 'Refund Requests';
     }
 
     function renderKpis() {
@@ -669,6 +696,8 @@
         <div class="detail-box"><div class="detail-k">Cashfree Payment / Bank Ref</div><div class="detail-v">${esc(o.cfPaymentId || '—')} / ${esc(o.bankReference || '—')}</div></div>
         <div class="detail-box"><div class="detail-k">Phone / Source</div><div class="detail-v">${esc(o.customerPhone || '—')} • ${esc(o.source || 'web')}</div></div>
         <div class="detail-box"><div class="detail-k">Refund Reason</div><div class="detail-v">${esc(r.reason || o.refundReason || 'None submitted')}</div></div>
+        <div class="detail-box"><div class="detail-k">Gateway / Failure Reason</div><div class="detail-v">${esc(o.failureReason || o.cashfreeOrderStatus || '—')}</div></div>
+        <div class="detail-box"><div class="detail-k">Refund Ref / Checkout URL</div><div class="detail-v">${esc(o.refundId || r.cashfreeRefundId || '—')} • ${o.checkoutUrl ? `<a href="${esc(o.checkoutUrl)}" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline;">Open Link</a>` : '—'}</div></div>
       `;
 
       const msgs = Array.isArray(r.messages) ? r.messages : (o.adminReply ? [{ sender: 'ADMIN', text: o.adminReply, at: o.adminRepliedAt }] : []);
@@ -703,19 +732,34 @@
         const message = document.getElementById('wsReplyInput').value.trim();
 
         if (action === 'trigger_cashfree_refund' || action === 'mark_refunded' || action === 'decline_refund') {
-          const ok = await showDialog('Confirm Action', `Are you sure you want to execute "${btn.textContent.trim()}" on order ${selectedOrderId}?`, true);
+          const o = orders.find((x) => (x.orderId || x.id) === selectedOrderId) || {};
+          const r = refundRequests.find((x) => (x.orderId || x.id) === selectedOrderId) || {};
+          const ok = await showDialog(
+            'Confirm Admin Action',
+            `Execute "${btn.textContent.trim()}" on this order? Entitlements and in-app invoice status will sync immediately.`,
+            true,
+            [
+              ['Order ID', selectedOrderId],
+              ['Customer', o.customerEmail || r.customerEmail || '—'],
+              ['Amount & Status', `₹${Number(o.amount || r.amount || 5)} (${o.status || r.status || 'PENDING'})`],
+            ]
+          );
           if (!ok) return;
         }
 
+        const origLabel = btn.textContent;
         btn.disabled = true;
+        btn.textContent = 'Processing...';
         try {
           await callAdminApi({ action, orderId: selectedOrderId, message });
           if (action === 'update_refund_message') document.getElementById('wsReplyInput').value = '';
+          await loadViaApiFallback();
           await showDialog('Success', `Action "${action}" completed and synced.`);
         } catch (err) {
           await showDialog('Action Error', err.message);
         } finally {
           btn.disabled = false;
+          btn.textContent = origLabel;
         }
       };
     });
@@ -726,6 +770,7 @@
       btn.textContent = 'Syncing...';
       try {
         const res = await callAdminApi({ action: 'sync_pending' });
+        await loadViaApiFallback();
         await showDialog('Cashfree Sync Complete', `Synced ${res.syncedCount || 0} orders with Cashfree PG API.`);
       } catch (err) {
         await showDialog('Sync Failed', err.message);

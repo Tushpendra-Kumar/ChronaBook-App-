@@ -49,12 +49,14 @@ module.exports = async function handler(req, res) {
 
     const cfOrder = await createCashfreeOrder(cfPayload);
     const nowIso = new Date().toISOString();
+    const checkoutUrl = cfOrder.payment_link || `${baseUrl}/?order_id=${encodeURIComponent(orderId)}`;
 
     const { db } = getFirebaseAdmin();
     await db.collection('payment_transactions').doc(orderId).set({
       orderId,
       cfOrderId: cfOrder.cf_order_id || null,
       paymentSessionId: cfOrder.payment_session_id || null,
+      checkoutUrl,
       customerEmail,
       customerName,
       customerPhone,
@@ -76,9 +78,12 @@ module.exports = async function handler(req, res) {
       await db.collection('users').doc(uid).set({
         uid,
         email: customerEmail,
+        displayName: customerName,
         full_name: customerName,
+        username: customerEmail.split('@')[0],
         phone: customerPhone,
         lastOrderId: orderId,
+        lastSyncAt: nowIso,
         updatedAt: nowIso,
       }, { merge: true });
     }
@@ -88,6 +93,7 @@ module.exports = async function handler(req, res) {
       orderId,
       cfOrderId: cfOrder.cf_order_id,
       paymentSessionId: cfOrder.payment_session_id,
+      checkoutUrl,
       env,
       amount: Number(PRICE_INR),
       planName: PLAN_NAME,

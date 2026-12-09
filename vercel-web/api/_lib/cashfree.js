@@ -165,10 +165,25 @@ async function reconcileOrderWithCashfree(orderId, extraMeta = {}) {
     const entRef = customerEmail ? db.collection('pro_entitlements').doc(customerEmail) : null;
     const entSnap = entRef ? await transaction.get(entRef) : null;
 
+    const uidClean = String(
+      existingTx.uid || orderData?.customer_details?.customer_id || ''
+    ).trim();
+    const userRef = uidClean && uidClean !== 'guest' ? db.collection('users').doc(uidClean) : null;
+    const userSnap = userRef ? await transaction.get(userRef) : null;
+
     const resolved = resolveCanonicalStatus(existingTx.status, orderData, payments, refunds);
     const nowIso = new Date().toISOString();
     const lp = resolved.latestPayment;
     const ar = resolved.activeRefund;
+
+    const failureReason =
+      resolved.status === 'FAILED' || resolved.status === 'EXPIRED'
+        ? (lp?.error_details?.error_description ||
+           lp?.error_details?.error_reason ||
+           lp?.payment_message ||
+           existingTx.failureReason ||
+           (resolved.status === 'EXPIRED' ? 'Cashfree checkout expired before completion.' : 'Payment failed or dropped by user.'))
+        : (existingTx.failureReason || null);
 
     const txUpdate = {
       orderId,
@@ -176,7 +191,7 @@ async function reconcileOrderWithCashfree(orderId, extraMeta = {}) {
       customerEmail,
       customerName: existingTx.customerName || orderData?.customer_details?.customer_name || '',
       customerPhone: existingTx.customerPhone || orderData?.customer_details?.customer_phone || '',
-      uid: existingTx.uid || orderData?.customer_details?.customer_id || '',
+      uid: uidClean,
       planName: existingTx.planName || PLAN_NAME,
       amount: Number(orderData?.order_amount || existingTx.amount || PRICE_INR),
       currency: orderData?.order_currency || existingTx.currency || 'INR',
@@ -186,6 +201,8 @@ async function reconcileOrderWithCashfree(orderId, extraMeta = {}) {
       paymentGroup: lp?.payment_group || existingTx.paymentGroup || null,
       paymentMethod: lp?.payment_method ? JSON.stringify(lp.payment_method) : (existingTx.paymentMethod || null),
       bankReference: lp?.bank_reference || existingTx.bankReference || null,
+      failureReason,
+      checkoutUrl: existingTx.checkoutUrl || orderData?.payment_link || null,
       paymentTime: lp?.payment_completion_time || existingTx.paymentTime || (resolved.status === 'PAID' ? nowIso : null),
       refundId: ar?.refund_id || existingTx.refundId || null,
       refundStatus: ar?.refund_status || existingTx.refundStatus || null,
@@ -207,32 +224,58 @@ async function reconcileOrderWithCashfree(orderId, extraMeta = {}) {
       if (resolved.status === 'REFUNDED') {
         transaction.set(entRef, {
           email: customerEmail,
+          plan: 'free',
           isPro: false,
           is_premium: false,
           tier: 'FREE',
           status: 'REVOKED_REFUNDED',
+          lastOrderId: orderId,
           revokedOrderId: orderId,
           revokedAt: nowIso,
           updatedAt: nowIso,
         }, { merge: true });
       } else if (resolved.status === 'PAID') {
+        const grantedTimestamp = prevEnt.grantedAt || prevEnt.activatedAt || txUpdate.paymentTime || nowIso;
         transaction.set(entRef, {
           email: customerEmail,
           uid: txUpdate.uid || prevEnt.uid || '',
           customerName: txUpdate.customerName || prevEnt.customerName || '',
+          plan: 'lifetime_vip',
           isPro: true,
           is_premium: true,
           tier: 'LIFETIME',
           planName: txUpdate.planName,
+          amountInr: txUpdate.amount,
           amountPaid: txUpdate.amount,
+          lastOrderId: orderId,
           orderId,
           cfPaymentId: txUpdate.cfPaymentId,
           bankReference: txUpdate.bankReference,
           status: 'ACTIVE',
-          activatedAt: prevEnt.activatedAt || txUpdate.paymentTime || nowIso,
+          grantedAt: grantedTimestamp,
+          activatedAt: grantedTimestamp,
+          expiresAt: null,
+          source: existingTx.source || prevEnt.source || 'cashfree',
           updatedAt: nowIso,
         }, { merge: true });
       }
+    }
+
+    if (userRef && (resolved.status === 'PAID' || resolved.status === 'REFUNDED')) {
+      const prevUser = userSnap && userSnap.exists ? userSnap.data() : {};
+      const isActivePro = resolved.status === 'PAID';
+      transaction.set(userRef, {
+        uid: uidClean,
+        email: customerEmail || prevUser.email || '',
+        displayName: txUpdate.customerName || prevUser.displayName || prevUser.full_name || '',
+        isPro: isActivePro,
+        is_premium: isActivePro,
+        tier: isActivePro ? 'LIFETIME' : 'FREE',
+        plan: isActivePro ? 'lifetime_vip' : 'free',
+        lastOrderId: orderId,
+        lastSyncAt: nowIso,
+        updatedAt: nowIso,
+      }, { merge: true });
     }
 
     if (resolved.status === 'REFUNDED' && reqSnap.exists) {

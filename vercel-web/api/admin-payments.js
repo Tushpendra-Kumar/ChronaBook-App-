@@ -34,6 +34,13 @@ module.exports = async function handler(req, res) {
     const { db } = getFirebaseAdmin();
 
     if (req.method === 'GET') {
+      if (String(req.query?.sync || '') === '1') {
+        const pendingSnap = await db.collection('payment_transactions').where('status', 'in', ['PENDING', 'PAID']).limit(30).get();
+        for (const docSnap of pendingSnap.docs) {
+          try { await reconcileOrderWithCashfree(docSnap.id); } catch {}
+        }
+      }
+
       const [txSnap, reqSnap, usersSnap, entSnap] = await Promise.all([
         db.collection('payment_transactions').orderBy('createdAt', 'desc').limit(500).get().catch(() => db.collection('payment_transactions').get()),
         db.collection('refund_requests').orderBy('createdAt', 'desc').limit(300).get().catch(() => db.collection('refund_requests').get()),
@@ -132,6 +139,9 @@ module.exports = async function handler(req, res) {
         const emailLower = String(txData.customerEmail || '').toLowerCase().trim();
         const entRef = emailLower ? db.collection('pro_entitlements').doc(emailLower) : null;
         if (entRef) await transaction.get(entRef);
+        const uidClean = String(txData.uid || '').trim();
+        const userRef = uidClean && uidClean !== 'guest' ? db.collection('users').doc(uidClean) : null;
+        if (userRef) await transaction.get(userRef);
 
         const prevReq = reqSnap.exists ? reqSnap.data() : {};
         const messageHistory = Array.isArray(prevReq.messages) ? [...prevReq.messages] : [];
@@ -240,12 +250,24 @@ module.exports = async function handler(req, res) {
           if (entRef) {
             transaction.set(entRef, {
               email: emailLower,
+              plan: 'free',
               isPro: false,
               is_premium: false,
               tier: 'FREE',
               status: 'REVOKED_REFUNDED',
+              lastOrderId: orderId,
               revokedOrderId: orderId,
               revokedAt: nowIso,
+              updatedAt: nowIso,
+            }, { merge: true });
+          }
+          if (userRef) {
+            transaction.set(userRef, {
+              isPro: false,
+              is_premium: false,
+              tier: 'FREE',
+              plan: 'free',
+              lastSyncAt: nowIso,
               updatedAt: nowIso,
             }, { merge: true });
           }
