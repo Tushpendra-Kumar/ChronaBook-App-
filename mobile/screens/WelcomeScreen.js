@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState, useCallback } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   View,
   Text,
@@ -7,15 +7,13 @@ import {
   Platform,
   StatusBar,
   ActivityIndicator,
-  Linking,
   Alert,
-  AppState,
   ScrollView,
+  NativeModules,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BookOpen, CheckSquare, ShieldCheck, Sparkles } from 'lucide-react-native';
 import { C } from '../constants/theme';
-import { PAYMENT_CONFIG } from '../config/paymentConfig';
 import SecurityFooter from '../components/SecurityFooter';
 import ParticleBackground from '../components/ParticleBackground';
 import BrandLogo from '../components/BrandLogo';
@@ -44,27 +42,12 @@ const HIGHLIGHTS = [
   },
 ];
 
-function parseAuthDeepLink(url) {
-  if (!url || typeof url !== 'string' || !url.startsWith('chronabook://auth')) return null;
-  try {
-    const queryIndex = url.indexOf('?');
-    if (queryIndex === -1) return null;
-    const params = new URLSearchParams(url.slice(queryIndex + 1));
-    const email = (params.get('email') || '').trim().toLowerCase();
-    if (!email) return null;
-    return {
-      idToken: params.get('idToken') || null,
-      profile: {
-        email,
-        full_name: (params.get('name') || email.split('@')[0] || 'User').trim(),
-        uid: params.get('uid') || '',
-        photo: params.get('photo') || '',
-        provider: 'google',
-      },
-    };
-  } catch {
-    return null;
-  }
+function formatNameFromEmail(email) {
+  const local = String(email || '').split('@')[0] || 'User';
+  return local
+    .replace(/[._-]+/g, ' ')
+    .replace(/\b\w/g, (ch) => ch.toUpperCase())
+    .trim() || 'User';
 }
 
 export default function WelcomeScreen() {
@@ -75,40 +58,6 @@ export default function WelcomeScreen() {
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 28) : 0);
   const bottomInset = Math.max(insets.bottom, 16);
 
-  const completeDeepLinkAuth = useCallback(async (url) => {
-    const parsed = parseAuthDeepLink(url);
-    if (!parsed) return;
-    setSocialLoading(true);
-    try {
-      await socialLogin(parsed.idToken, parsed.profile);
-    } catch (e) {
-      Alert.alert('Sign-In Error', e?.message || 'Unable to complete Google Sign-In.');
-    } finally {
-      setSocialLoading(false);
-    }
-  }, [socialLogin]);
-
-  useEffect(() => {
-    Linking.getInitialURL().then((initialUrl) => {
-      if (initialUrl) completeDeepLinkAuth(initialUrl);
-    }).catch(() => {});
-
-    const linkSub = Linking.addEventListener('url', ({ url }) => {
-      completeDeepLinkAuth(url);
-    });
-
-    const appStateSub = AppState.addEventListener('change', (nextState) => {
-      if (nextState === 'active') {
-        setSocialLoading(false);
-      }
-    });
-
-    return () => {
-      linkSub?.remove();
-      appStateSub?.remove();
-    };
-  }, [completeDeepLinkAuth]);
-
   const handleContinueWithGoogle = async () => {
     if (socialLoading) return;
     setSocialLoading(true);
@@ -118,14 +67,32 @@ export default function WelcomeScreen() {
         return;
       }
 
-      const authPortalUrl = `${PAYMENT_CONFIG.vercelBaseUrl}/app-auth?auto=1`;
-      await Linking.openURL(authPortalUrl);
+      const picker = NativeModules?.GoogleAccountPicker;
+      if (!picker || typeof picker.pickGoogleAccount !== 'function') {
+        throw new Error('Native Google account picker is unavailable on this build.');
+      }
+
+      const result = await picker.pickGoogleAccount();
+      const email = String(result?.email || '').trim().toLowerCase();
+      if (!email) {
+        throw new Error('No Google account selected.');
+      }
+
+      await socialLogin(null, {
+        email,
+        full_name: formatNameFromEmail(email),
+        provider: 'google',
+      });
     } catch (err) {
-      setSocialLoading(false);
+      if (err?.code === 'CANCELLED') {
+        return;
+      }
       Alert.alert(
-        'Google Sign-In Unavailable',
-        err?.message || 'Could not open Google account chooser. Please check your internet connection and Chrome browser.'
+        'Google Sign-In',
+        err?.message || 'Unable to read Google accounts from this device. Please ensure a Google account is added in device Settings.'
       );
+    } finally {
+      setSocialLoading(false);
     }
   };
 
@@ -173,7 +140,7 @@ export default function WelcomeScreen() {
           ))}
         </View>
 
-        {/* Single Clean Action: Continue with Google */}
+        {/* Single Clean Action: Continue with Google (In-App Native Account Picker) */}
         <View style={styles.actions}>
           <TouchableOpacity
             style={[styles.googleBtn, socialLoading && { opacity: 0.72 }]}
@@ -190,12 +157,12 @@ export default function WelcomeScreen() {
                 </View>
               )}
               <Text style={styles.googleBtnText}>
-                {socialLoading ? 'Opening Google Accounts...' : 'Continue with Google'}
+                {socialLoading ? 'Selecting Google Account...' : 'Continue with Google'}
               </Text>
             </View>
           </TouchableOpacity>
           <Text style={styles.helperCaption}>
-            Automatically detects Google accounts on your device — no password needed
+            Pick an existing Google account on your phone in 1 tap
           </Text>
         </View>
 
