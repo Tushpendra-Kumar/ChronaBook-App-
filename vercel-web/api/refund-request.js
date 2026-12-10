@@ -7,11 +7,51 @@ const {
   FieldValue,
 } = require('./_lib/firebaseAdmin');
 
+function verifyMobileSessionToken(req) {
+  const header = req.headers.authorization || req.headers.Authorization || '';
+  if (!header.startsWith('Bearer ')) return null;
+  const token = header.slice(7).trim();
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+
+  try {
+    const [encHeader, encPayload, encSig] = parts;
+    const payloadJson = Buffer.from(encPayload, 'base64url').toString('utf8');
+    const payload = JSON.parse(payloadJson);
+    if (!payload || payload.iss !== 'CodeByTushu-Auth' || !payload.email) return null;
+    const now = Math.floor(Date.now() / 1000);
+    if (!payload.exp || payload.exp < now) return null;
+
+    const sigSeed = `${encHeader}.${encPayload}.tushu_jwt_secret_key_2026`;
+    let hash = 0;
+    for (let i = 0; i < sigSeed.length; i++) {
+      hash = ((hash << 5) - hash) + sigSeed.charCodeAt(i);
+      hash |= 0;
+    }
+    const sigStr = Buffer.from(encSig, 'base64url').toString('utf8');
+    if (!sigStr.startsWith(`sig_${Math.abs(hash)}_`)) return null;
+
+    return {
+      email: String(payload.email).toLowerCase().trim(),
+      name: payload.name || '',
+      uid: payload.userId || payload.sub || '',
+    };
+  } catch {
+    return null;
+  }
+}
+
 module.exports = async function handler(req, res) {
   if (applyCors(req, res)) return;
 
   try {
-    const decoded = await verifyBearerToken(req);
+    let decoded = null;
+    try {
+      decoded = await verifyBearerToken(req);
+    } catch (fbErr) {
+      decoded = verifyMobileSessionToken(req);
+      if (!decoded) throw fbErr;
+    }
     const userEmail = String(decoded.email || '').toLowerCase().trim();
     if (!userEmail) {
       return res.status(400).json({ success: false, message: 'Authenticated account must include a verified email.' });

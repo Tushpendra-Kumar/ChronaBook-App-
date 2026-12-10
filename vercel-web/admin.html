@@ -751,7 +751,9 @@
         <div class="detail-box"><div class="detail-k">Refund Ref / Checkout URL</div><div class="detail-v">${esc(o.refundId || r.cashfreeRefundId || '—')} • ${o.checkoutUrl ? `<a href="${esc(o.checkoutUrl)}" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline;">Open Link</a>` : '—'}</div></div>
       `;
 
-      const msgs = Array.isArray(r.messages) ? r.messages : (o.adminReply ? [{ sender: 'ADMIN', text: o.adminReply, at: o.adminRepliedAt }] : []);
+      const msgs = Array.isArray(r.messages)
+        ? r.messages
+        : ((o.adminMessage || o.adminReply) ? [{ sender: 'ADMIN', text: o.adminMessage || o.adminReply, at: o.adminRepliedAt }] : []);
       document.getElementById('wsMessageLog').innerHTML = msgs.length
         ? msgs.map((m) => `<div class="msg-bubble msg-${esc(m.sender || 'USER')}"><strong>${esc(m.sender)}:</strong> ${esc(m.text)}<div style="font-size:10px;color:var(--muted);margin-top:2px;">${fmtDate(m.at)}</div></div>`).join('')
         : '<div style="font-size:12px;color:var(--muted);">No conversation messages yet. Send a reply below to sync directly to the user\'s app.</div>';

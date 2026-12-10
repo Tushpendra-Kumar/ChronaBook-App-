@@ -156,7 +156,9 @@ export default function InvoiceRefundScreen({ navigation }) {
             const ticket = inv.refundTicket || null;
             const messages = Array.isArray(ticket?.messages)
               ? ticket.messages
-              : (inv.adminReply ? [{ sender: 'ADMIN', text: inv.adminReply, at: inv.adminRepliedAt }] : []);
+              : ((inv.adminMessage || inv.adminReply)
+                  ? [{ sender: 'ADMIN', text: inv.adminMessage || inv.adminReply, at: inv.adminRepliedAt }]
+                  : []);
             const eligibleForRefund = st === 'PAID' && isWithin7Days(inv);
 
             return (

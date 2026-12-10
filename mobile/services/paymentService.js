@@ -9,7 +9,7 @@ const entitlementKey = (idOrEmail) => `tushu_${String(idOrEmail || 'guest').toLo
 const invoicesKey = (idOrEmail) => `tushu_${String(idOrEmail || 'guest').toLowerCase().trim()}_invoices_cache`;
 
 /**
- * Safely retrieve Firebase Web Auth ID token if signed in via Firebase
+ * Safely retrieve Firebase Web Auth ID token OR active mobile session JWT
  */
 export const getFirebaseIdToken = async () => {
   try {
@@ -19,6 +19,10 @@ export const getFirebaseIdToken = async () => {
   } catch (e) {
     console.warn('[paymentService] Could not fetch Firebase ID token:', e.message);
   }
+  try {
+    const mobileToken = await AsyncStorage.getItem('userToken');
+    if (mobileToken) return mobileToken;
+  } catch {}
   return null;
 };
 
@@ -249,7 +253,7 @@ export const syncEntitlementAndInvoices = async (user) => {
 export const submitRefundRequest = async ({ orderId, reason, message, email }) => {
   const idToken = await getFirebaseIdToken();
   if (!idToken) {
-    throw new Error('Please sign in with Google to submit a verified 7-day refund request.');
+    throw new Error('Please sign in to your account to submit a verified 7-day refund request.');
   }
 
   const res = await fetch(`${PAYMENT_CONFIG.vercelBaseUrl}/api/refund-request`, {

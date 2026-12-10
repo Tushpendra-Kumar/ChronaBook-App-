@@ -294,6 +294,10 @@ export default function PremiumUpgradeScreen({ navigation }) {
               originWhitelist={['*']}
               javaScriptEnabled
               domStorageEnabled
+              thirdPartyCookiesEnabled
+              sharedCookiesEnabled
+              setSupportMultipleWindows={false}
+              mixedContentMode="compatibility"
               onShouldStartLoadWithRequest={handleWebViewNavigation}
               onMessage={handleWebViewMessage}
               style={{ flex: 1, backgroundColor: '#06080D' }}

@@ -118,6 +118,7 @@ module.exports = async function handler(req, res) {
           customerEmail: txData.customerEmail || '',
           status: 'REFUNDED',
           cashfreeRefundId: refundId,
+          adminMessage: adminMessage || 'Your refund has been initiated via Cashfree and will reflect in 5-7 business days.',
           adminReply: adminMessage || 'Your refund has been initiated via Cashfree and will reflect in 5-7 business days.',
           adminRepliedAt: nowIso,
           updatedAt: nowIso,
@@ -162,12 +163,14 @@ module.exports = async function handler(req, res) {
           transaction.set(reqRef, {
             orderId,
             customerEmail: emailLower,
+            adminMessage,
             adminReply: adminMessage,
             adminRepliedAt: nowIso,
             messages: messageHistory,
             updatedAt: nowIso,
           }, { merge: true });
           transaction.set(txRef, {
+            adminMessage,
             adminReply: adminMessage,
             adminRepliedAt: nowIso,
             updatedAt: nowIso,
@@ -184,6 +187,7 @@ module.exports = async function handler(req, res) {
             orderId,
             customerEmail: emailLower,
             status: 'ACCEPTED_24H',
+            adminMessage: replyText,
             adminReply: replyText,
             adminRepliedAt: nowIso,
             messages: messageHistory,
@@ -191,6 +195,7 @@ module.exports = async function handler(req, res) {
           }, { merge: true });
           transaction.set(txRef, {
             refundRequestStatus: 'ACCEPTED_24H',
+            adminMessage: replyText,
             adminReply: replyText,
             adminRepliedAt: nowIso,
             updatedAt: nowIso,
@@ -207,6 +212,7 @@ module.exports = async function handler(req, res) {
             orderId,
             customerEmail: emailLower,
             status: 'DECLINED',
+            adminMessage: replyText,
             adminReply: replyText,
             adminRepliedAt: nowIso,
             messages: messageHistory,
@@ -214,6 +220,7 @@ module.exports = async function handler(req, res) {
           }, { merge: true });
           transaction.set(txRef, {
             refundRequestStatus: 'DECLINED',
+            adminMessage: replyText,
             adminReply: replyText,
             adminRepliedAt: nowIso,
             updatedAt: nowIso,
@@ -231,6 +238,7 @@ module.exports = async function handler(req, res) {
             refundRequestStatus: 'REFUNDED',
             refundAmount: Number(txData.amount || 5),
             refundedAt: nowIso,
+            adminMessage: replyText,
             adminReply: replyText,
             adminRepliedAt: nowIso,
             updatedAt: nowIso,
@@ -241,6 +249,7 @@ module.exports = async function handler(req, res) {
             orderId,
             customerEmail: emailLower,
             status: 'REFUNDED',
+            adminMessage: replyText,
             adminReply: replyText,
             adminRepliedAt: nowIso,
             messages: messageHistory,
