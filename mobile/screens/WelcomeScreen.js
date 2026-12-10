@@ -78,11 +78,17 @@ export default function WelcomeScreen() {
         throw new Error('No Google account selected.');
       }
 
-      await socialLogin(null, {
+      const authResult = await socialLogin(result?.idToken || null, {
+        uid: result?.uid || null,
         email,
-        full_name: formatNameFromEmail(email),
+        full_name: String(result?.displayName || '').trim() || formatNameFromEmail(email),
+        photo: result?.photo || null,
+        refreshToken: result?.refreshToken || null,
         provider: 'google',
       });
+      if (!authResult?.success) {
+        throw new Error(authResult?.message || 'Unable to sign in with Google.');
+      }
     } catch (err) {
       if (err?.code === 'CANCELLED') {
         return;

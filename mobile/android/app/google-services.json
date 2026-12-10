@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "471101528252",
+    "project_id": "chronabook-3cdbd",
+    "storage_bucket": "chronabook-3cdbd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:471101528252:android:4006b41b6cca09f9bed8b9",
+        "android_client_info": {
+          "package_name": "com.codebytushu.chronabook"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "471101528252-626c3mq70sq0jvrnnki7v5uqvhplu9s2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.codebytushu.chronabook",
+            "certificate_hash": "bcfa74f127097aab08100f7e10f36d0f0cd79e09"
+          }
+        },
+        {
+          "client_id": "471101528252-s4vortgncjkhnacumo6hp162hf78cua8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.codebytushu.chronabook",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "471101528252-b6ehgsr2asqsodb347mu1dsf9r4f2tnj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCOZk9Btj5zT_nSlXWT81IOtE8YJsj2EqA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "471101528252-b6ehgsr2asqsodb347mu1dsf9r4f2tnj.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect, useCallback } from 'react';
+import { NativeModules, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_BASE_URL } from '../services/adminApi';
 import { createJwtToken, isTokenExpired } from '../utils/jwt';
@@ -384,6 +385,9 @@ export const AuthProvider = ({ children }) => {
         if (idToken) {
           await AsyncStorage.setItem('tushu_firebase_id_token', idToken);
         }
+        if (socialProfile.refreshToken) {
+          await AsyncStorage.setItem('tushu_firebase_refresh_token', socialProfile.refreshToken);
+        }
         await AsyncStorage.setItem('userData', JSON.stringify(userData));
         await AsyncStorage.setItem('tushu_remember_me', 'true');
         if (userData.email) {
@@ -452,8 +456,12 @@ export const AuthProvider = ({ children }) => {
       setUser(null);
       await AsyncStorage.removeItem('userToken');
       await AsyncStorage.removeItem('tushu_firebase_id_token');
+      await AsyncStorage.removeItem('tushu_firebase_refresh_token');
       await AsyncStorage.removeItem('userData');
       await AsyncStorage.setItem('tushu_remember_me', 'false');
+      if (Platform.OS !== 'web' && NativeModules?.GoogleAccountPicker?.signOutGoogle) {
+        NativeModules.GoogleAccountPicker.signOutGoogle().catch(() => {});
+      }
     } catch (e) {
       console.warn('[AuthContext] Logout cleanup error:', e);
     }
