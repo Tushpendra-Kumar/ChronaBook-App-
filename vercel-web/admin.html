@@ -7,7 +7,6 @@
   <link rel="icon" type="image/png" href="/assets/pro-favicon.png" />
   <meta name="robots" content="noindex, nofollow" />
   <script src="/app-config.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
     :root, [data-theme="dark"] {
       --bg: #06080D;
@@ -126,17 +125,46 @@
       display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px;
     }
     @media (max-width: 980px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    .kpi-card { padding: 16px; }
+    .kpi-card { padding: 16px 18px; border-top-width: 3px; border-top-style: solid; }
+    .kpi-rev { border-top-color: var(--gold); }
+    .kpi-suc { border-top-color: var(--green); }
+    .kpi-pen { border-top-color: var(--orange); }
+    .kpi-fail { border-top-color: var(--red); }
+    .kpi-ref { border-top-color: var(--blue); }
     .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
-    .kpi-val { font-size: 24px; font-weight: 700; letter-spacing: -0.4px; }
-    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+    .kpi-val { font-size: 26px; font-weight: 700; letter-spacing: -0.4px; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
 
-    /* 2 Charts */
-    .charts-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; margin-bottom: 18px; }
+    /* 2 Analytics Panels (7-Day Outcomes + Plans & User Funnel) */
+    .charts-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 14px; margin-bottom: 18px; }
     @media (max-width: 860px) { .charts-grid { grid-template-columns: 1fr; } }
-    .chart-card { padding: 18px; }
-    .chart-title { font-size: 14.5px; font-weight: 700; margin-bottom: 12px; }
-    .chart-box { position: relative; height: 240px; }
+    .chart-card { padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
+    .chart-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+    .chart-title { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
+    .chart-meta { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .bars-7d {
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px;
+      align-items: end; min-height: 175px; padding-top: 10px;
+    }
+    .day-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
+    .day-bar-wrap { height: 115px; display: flex; align-items: flex-end; justify-content: center; width: 100%; }
+    .day-bar {
+      width: 24px; border-radius: 8px 8px 4px 4px;
+      background: linear-gradient(180deg, var(--gold), rgba(240, 165, 0, 0.45));
+      transition: height 0.25s ease;
+    }
+    .day-bar.empty { height: 3px !important; width: 18px; background: var(--border-strong); opacity: 0.6; border-radius: 999px; }
+    .day-amt { font-size: 12px; font-weight: 700; color: var(--text); }
+    .day-lbl { font-size: 11.5px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+    .funnel-list { display: grid; gap: 15px; padding: 4px 0; }
+    .funnel-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .funnel-label { font-size: 13px; font-weight: 600; color: var(--text-sec); }
+    .funnel-val { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .funnel-track {
+      height: 8px; border-radius: 999px; background: var(--input-bg);
+      border: 1px solid var(--border); overflow: hidden;
+    }
+    .funnel-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
 
     /* Filter Toolbar */
     .toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 16px; margin-bottom: 14px; }
@@ -255,61 +283,68 @@
   <div id="adminDashboard" class="container hidden">
     <header class="glass topbar">
       <div class="topbar-left">
-        <img src="/assets/pro-icon.png" alt="ChronaBook Pro" style="width:36px;height:36px;border-radius:10px;object-fit:cover;border:1px solid rgba(240,165,0,0.35);" />
+        <img src="/assets/pro-icon.png" alt="ChronaBook Pro" style="width:38px;height:38px;border-radius:10px;object-fit:cover;border:1px solid rgba(240,165,0,0.4);" />
         <div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <strong style="font-size:17px;">ChronaBook Admin</strong>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:17px;">ChronaBook Portal</strong>
+            <span class="badge-admin" style="background:rgba(52,199,89,0.14);color:var(--green);border-color:rgba(52,199,89,0.32);">PRODUCTION</span>
             <span class="badge-admin">Cashfree PG + Firestore</span>
           </div>
           <div id="adminIdentityText" style="font-size:12px;color:var(--muted);"></div>
         </div>
       </div>
       <div class="topbar-actions">
-        <button id="themeToggleBtn" class="btn">🌗 Theme</button>
         <button id="syncCashfreeBtn" class="btn btn-gold">↻ Sync Cashfree Status</button>
         <button id="exportCsvBtn" class="btn">⬇ Export CSV</button>
+        <button id="themeToggleBtn" class="btn">🌗 Theme</button>
         <button id="adminLogoutBtn" class="btn btn-red">Sign Out</button>
       </div>
     </header>
 
     <!-- 5 KPI Cards -->
     <section class="kpi-grid">
-      <div class="glass kpi-card">
+      <div class="glass kpi-card kpi-rev">
         <div class="kpi-label">Net Revenue</div>
         <div class="kpi-val" id="kpiRevenue" style="color:var(--gold);">₹0</div>
-        <div class="kpi-sub">Active PAID orders</div>
+        <div class="kpi-sub" id="kpiRevSub">Gross ₹0 • Refunded ₹0</div>
       </div>
-      <div class="glass kpi-card">
+      <div class="glass kpi-card kpi-suc">
         <div class="kpi-label">Success</div>
         <div class="kpi-val" id="kpiSuccess" style="color:var(--green);">0</div>
-        <div class="kpi-sub">Verified Lifetime VIP</div>
+        <div class="kpi-sub">Paid orders</div>
       </div>
-      <div class="glass kpi-card">
+      <div class="glass kpi-card kpi-pen">
         <div class="kpi-label">Pending</div>
         <div class="kpi-val" id="kpiPending" style="color:var(--orange);">0</div>
-        <div class="kpi-sub">Awaiting settlement</div>
+        <div class="kpi-sub">Awaiting payment</div>
       </div>
-      <div class="glass kpi-card">
+      <div class="glass kpi-card kpi-fail">
         <div class="kpi-label">Failed / Expired</div>
         <div class="kpi-val" id="kpiFailed" style="color:var(--red);">0</div>
-        <div class="kpi-sub">Dropped or timed out</div>
+        <div class="kpi-sub">Dropped or expired</div>
       </div>
-      <div class="glass kpi-card">
+      <div class="glass kpi-card kpi-ref">
         <div class="kpi-label">Refunded</div>
         <div class="kpi-val" id="kpiRefunded" style="color:var(--blue);">0</div>
-        <div class="kpi-sub">Revoked entitlements</div>
+        <div class="kpi-sub" id="kpiRefSub">0 open requests</div>
       </div>
     </section>
 
-    <!-- 2 Charts -->
+    <!-- 2 Analytics Panels -->
     <section class="charts-grid">
       <div class="glass chart-card">
-        <div class="chart-title">7-Day Revenue & Order Outcomes</div>
-        <div class="chart-box"><canvas id="revenueChart"></canvas></div>
+        <div class="chart-head">
+          <div class="chart-title">7-Day Revenue &amp; Order Outcomes</div>
+          <div class="chart-meta" id="sevenDayPaidBadge">7-Day Paid: ₹0</div>
+        </div>
+        <div id="revenueBars7d" class="bars-7d"></div>
       </div>
       <div class="glass chart-card">
-        <div class="chart-title">Plans & User Funnel</div>
-        <div class="chart-box"><canvas id="funnelChart"></canvas></div>
+        <div class="chart-head">
+          <div class="chart-title">Plans &amp; User Funnel</div>
+          <div class="chart-meta" id="funnelActiveProBadge">0 Active Pro</div>
+        </div>
+        <div id="funnelList" class="funnel-list"></div>
       </div>
     </section>
 
@@ -324,7 +359,7 @@
         <button class="tab-btn" data-tab="REFUND_REQUESTS">Refund Requests</button>
         <button class="tab-btn" data-tab="USERS">App Users</button>
       </div>
-      <input id="searchInput" class="search-input" type="search" placeholder="Search Order ID, Email, Name, UTR..." />
+      <input id="searchInput" class="search-input" type="search" placeholder="Search email, order ID, name, plan..." />
     </section>
 
     <!-- Table -->
@@ -414,8 +449,6 @@
     let entitlementsList = [];
     let activeTab = 'ALL';
     let selectedOrderId = null;
-    let revChart = null;
-    let funChart = null;
 
     // Theme Toggle
     const savedTheme = localStorage.getItem('td_admin_theme') || 'dark';
@@ -585,82 +618,100 @@
     }
 
     function renderKpis() {
-      let netRev = 0, suc = 0, pen = 0, fail = 0, ref = 0;
+      let netRev = 0, refundedAmt = 0, suc = 0, pen = 0, fail = 0, ref = 0;
       for (const o of orders) {
         const st = String(o.status || '').toUpperCase();
         const amt = Number(o.amount || 0);
         if (st === 'PAID') { suc++; netRev += amt; }
-        else if (st === 'REFUNDED') { ref++; }
+        else if (st === 'REFUNDED') { ref++; refundedAmt += Number(o.refundAmount || amt); }
         else if (st === 'FAILED' || st === 'EXPIRED' || st === 'CANCELLED') { fail++; }
         else { pen++; }
       }
+      const grossRev = netRev + refundedAmt;
+      const openReqs = refundRequests.filter((r) => ['REQUESTED', 'ACCEPTED_24H'].includes(String(r.status || '').toUpperCase())).length;
       document.getElementById('kpiRevenue').textContent = `₹${netRev.toLocaleString('en-IN')}`;
+      document.getElementById('kpiRevSub').textContent = `Gross ₹${grossRev.toLocaleString('en-IN')} • Refunded ₹${refundedAmt.toLocaleString('en-IN')}`;
       document.getElementById('kpiSuccess').textContent = suc;
       document.getElementById('kpiPending').textContent = pen;
       document.getElementById('kpiFailed').textContent = fail;
       document.getElementById('kpiRefunded').textContent = ref;
+      document.getElementById('kpiRefSub').textContent = `${openReqs} open request${openReqs === 1 ? '' : 's'}`;
     }
 
     function renderCharts() {
-      if (typeof Chart === 'undefined') return;
-      const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
-      const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
-      const tickColor = isDark ? '#8E8E93' : '#636366';
-
-      // Chart 1: Last 7 Days Revenue & Outcomes
+      // Panel 1: 7-Day Revenue & Order Outcomes
       const days = [];
       for (let i = 6; i >= 0; i--) {
         const d = new Date(Date.now() - i * 86400000);
-        days.push(d.toISOString().slice(0, 10));
+        days.push({
+          iso: d.toISOString().slice(0, 10),
+          label: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+        });
       }
-      const revByDay = days.map((d) => orders.filter((o) => String(o.createdAt || '').startsWith(d) && o.status === 'PAID').reduce((s, o) => s + Number(o.amount || 0), 0));
-      const paidCnt = days.map((d) => orders.filter((o) => String(o.createdAt || '').startsWith(d) && o.status === 'PAID').length);
+      const revByDay = days.map((d) =>
+        orders
+          .filter((o) => String(o.createdAt || '').startsWith(d.iso) && String(o.status || '').toUpperCase() === 'PAID')
+          .reduce((sum, o) => sum + Number(o.amount || 0), 0)
+      );
+      const sevenDayPaid = revByDay.reduce((a, b) => a + b, 0);
+      const maxRev = Math.max(...revByDay, 1);
+      document.getElementById('sevenDayPaidBadge').textContent = `7-Day Paid: ₹${sevenDayPaid.toLocaleString('en-IN')}`;
+      document.getElementById('revenueBars7d').innerHTML = days.map((d, idx) => {
+        const rev = revByDay[idx];
+        const heightPct = rev > 0 ? Math.max(14, Math.round((rev / maxRev) * 100)) : 0;
+        return `
+          <div class="day-col">
+            <div class="day-bar-wrap">
+              ${rev > 0
+                ? `<div class="day-bar" style="height:${heightPct}%;" title="${d.label}: ₹${rev}"></div>`
+                : `<div class="day-bar empty"></div>`}
+            </div>
+            <div class="day-amt">${rev > 0 ? `₹${rev.toLocaleString('en-IN')}` : '0'}</div>
+            <div class="day-lbl">${d.label}</div>
+          </div>
+        `;
+      }).join('');
 
-      const ctx1 = document.getElementById('revenueChart').getContext('2d');
-      if (revChart) revChart.destroy();
-      revChart = new Chart(ctx1, {
-        type: 'bar',
-        data: {
-          labels: days.map((d) => d.slice(5)),
-          datasets: [
-            { label: 'Revenue (₹)', data: revByDay, backgroundColor: 'rgba(240,165,0,0.75)', borderRadius: 6, yAxisID: 'y' },
-            { label: 'Paid Orders', data: paidCnt, type: 'line', borderColor: '#34C759', backgroundColor: '#34C759', tension: 0.35, yAxisID: 'y1' }
-          ]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: tickColor } } },
-          scales: {
-            x: { ticks: { color: tickColor }, grid: { color: gridColor } },
-            y: { ticks: { color: tickColor }, grid: { color: gridColor } },
-            y1: { position: 'right', ticks: { color: '#34C759', stepSize: 1 }, grid: { drawOnChartArea: false } }
-          }
-        }
-      });
-
-      // Chart 2: Plans & User Funnel
-      const totalUsers = Math.max(usersList.length, new Set(orders.map((o) => o.customerEmail).filter(Boolean)).size);
+      // Panel 2: Plans & User Funnel
+      const appUsers = Math.max(usersList.length, new Set(orders.map((o) => String(o.customerEmail || '').toLowerCase()).filter(Boolean)).size);
       const initiated = orders.length;
-      const paidUsers = entitlementsList.filter((e) => e.isPro).length || orders.filter((o) => o.status === 'PAID').length;
-      const refundedOrders = orders.filter((o) => o.status === 'REFUNDED').length;
+      const paidOrders = orders.filter((o) => String(o.status || '').toUpperCase() === 'PAID').length;
+      const activePro = entitlementsList.filter((e) => Boolean(e.isPro || e.is_premium)).length || paidOrders;
+      const maxFunnel = Math.max(appUsers, initiated, paidOrders, activePro, 1);
 
-      const ctx2 = document.getElementById('funnelChart').getContext('2d');
-      if (funChart) funChart.destroy();
-      funChart = new Chart(ctx2, {
-        type: 'doughnut',
-        data: {
-          labels: ['Active Users', 'Checkout Initiated', 'Paid Lifetime VIP', 'Refunded'],
-          datasets: [{
-            data: [totalUsers, initiated, paidUsers, refundedOrders],
-            backgroundColor: ['#0A84FF', '#FF9F0A', '#34C759', '#FF3B30'],
-            borderWidth: 0
-          }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { color: tickColor } } }
-        }
-      });
+      document.getElementById('funnelActiveProBadge').textContent = `${activePro} Active Pro`;
+      const funnelRows = [
+        { label: 'App Users', val: appUsers, color: 'var(--text)' },
+        { label: 'Checkout Initiated', val: initiated, color: 'var(--blue)' },
+        { label: 'Paid Orders', val: paidOrders, color: 'var(--green)' },
+        { label: 'Active Pro Entitlements', val: activePro, color: 'var(--gold)' },
+      ];
+      document.getElementById('funnelList').innerHTML = funnelRows.map((row) => {
+        const pct = row.val > 0 ? Math.max(6, Math.round((row.val / maxFunnel) * 100)) : 0;
+        return `
+          <div class="funnel-row">
+            <div class="funnel-top">
+              <span class="funnel-label">${row.label}</span>
+              <span class="funnel-val">${row.val}</span>
+            </div>
+            <div class="funnel-track">
+              <div class="funnel-fill" style="width:${pct}%;background:${row.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function formatMethodLabel(o) {
+      if (o.paymentGroup) return String(o.paymentGroup).toUpperCase();
+      if (o.paymentMethod) {
+        try {
+          const parsed = typeof o.paymentMethod === 'string' ? JSON.parse(o.paymentMethod) : o.paymentMethod;
+          const k = Object.keys(parsed || {})[0];
+          if (k) return k.toUpperCase();
+        } catch {}
+      }
+      return o.source ? String(o.source).toUpperCase() : 'CASHFREE';
     }
 
     function getFilteredRows() {
@@ -714,15 +765,17 @@
           <td><button class="btn btn-gold open-ws-btn" data-id="${esc(r.orderId || r.id)}">Manage</button></td>
         </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">No refund requests yet.</td></tr>';
       } else {
-        head.innerHTML = '<tr><th>Order ID</th><th>Customer</th><th>Plan & Amount</th><th>Status</th><th>Date</th><th>Action</th></tr>';
+        head.innerHTML = '<tr><th>Order ID</th><th>Customer</th><th>Plan</th><th>Amount</th><th>Status</th><th>Method</th><th>Created</th><th>Action</th></tr>';
         body.innerHTML = rows.length ? rows.map((o) => `<tr>
-          <td><strong>${esc(o.orderId || o.id)}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(o.bankReference || o.cfPaymentId || o.source || '')}</span></td>
-          <td>${esc(o.customerName || 'User')}<br><span style="font-size:11px;color:var(--muted)">${esc(o.customerEmail)}</span></td>
-          <td><strong>₹${Number(o.amount || 5)}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(o.planName || CFG.planName)}</span></td>
+          <td><strong>${esc(o.orderId || o.id)}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(o.bankReference || o.cfPaymentId || '—')}</span></td>
+          <td>${esc(o.customerName || 'User')}<br><span style="font-size:11px;color:var(--muted)">${esc(o.customerEmail || '—')}</span></td>
+          <td>${esc(o.planName || CFG.planName)}</td>
+          <td><strong>₹${Number(o.amount || 5)}</strong></td>
           <td><span class="status-pill st-${esc(o.status || 'PENDING')}">${esc(o.status || 'PENDING')}</span></td>
+          <td><span style="font-size:12px;color:var(--text-sec);font-weight:600;">${esc(formatMethodLabel(o))}</span></td>
           <td style="font-size:12px;color:var(--muted)">${fmtDate(o.createdAt)}</td>
           <td><button class="btn open-ws-btn" data-id="${esc(o.orderId || o.id)}">Details</button></td>
-        </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">No orders matching filter.</td></tr>';
+        </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:28px;">No matching orders.</td></tr>';
       }
 
       document.querySelectorAll('.open-ws-btn').forEach((b) => {
