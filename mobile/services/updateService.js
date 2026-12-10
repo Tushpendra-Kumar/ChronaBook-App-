@@ -1,7 +1,7 @@
 import { Alert, Linking, Platform } from 'react-native';
 
-export const CURRENT_VERSION = '0.0.6';
-export const BUILD_NUMBER = 6;
+export const CURRENT_VERSION = '0.0.7';
+export const BUILD_NUMBER = 7;
 
 const MANIFEST_URL = 'https://raw.githubusercontent.com/Tushpendra-Kumar/ChronaBook-App-/main/app-manifest.json';
 const RELEASES_API_URL = 'https://api.github.com/repos/Tushpendra-Kumar/ChronaBook-App-/releases/latest';

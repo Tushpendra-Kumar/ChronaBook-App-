@@ -2,7 +2,8 @@
   "expo": {
     "name": "ChronaBook",
     "slug": "chronabook",
-    "version": "0.0.6",
+    "scheme": "chronabook",
+    "version": "0.0.7",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -11,7 +12,7 @@
     },
     "android": {
       "package": "com.codebytushu.chronabook",
-      "versionCode": 6,
+      "versionCode": 7,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",

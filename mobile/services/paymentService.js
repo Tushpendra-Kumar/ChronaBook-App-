@@ -20,6 +20,8 @@ export const getFirebaseIdToken = async () => {
     console.warn('[paymentService] Could not fetch Firebase ID token:', e.message);
   }
   try {
+    const storedFbToken = await AsyncStorage.getItem('tushu_firebase_id_token');
+    if (storedFbToken) return storedFbToken;
     const mobileToken = await AsyncStorage.getItem('userToken');
     if (mobileToken) return mobileToken;
   } catch {}

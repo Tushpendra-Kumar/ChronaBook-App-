@@ -177,6 +177,9 @@ export const AuthProvider = ({ children }) => {
         setToken(localToken);
         setUser(userData);
         await AsyncStorage.setItem('userToken', localToken);
+        if (idToken) {
+          await AsyncStorage.setItem('tushu_firebase_id_token', idToken);
+        }
         await AsyncStorage.setItem('userData', JSON.stringify(userData));
         await AsyncStorage.setItem('tushu_remember_me', 'true');
         if (userData.email) await AsyncStorage.setItem('tushu_last_auth_email', userData.email);
@@ -301,7 +304,7 @@ export const AuthProvider = ({ children }) => {
   // Social Login (Google) - Strictly End-User in Mobile APK
   // ----------------------------------------------------
   const socialLogin = async (idToken, socialProfile = null) => {
-    if (idToken) {
+    if (idToken && !socialProfile) {
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 2500);
@@ -344,8 +347,10 @@ export const AuthProvider = ({ children }) => {
 
         const userData = {
           user_id: cleanId,
+          firebase_uid: socialProfile.uid || null,
           email: cleanEmail || `${cleanId}@gmail.com`,
           full_name: socialProfile.full_name || cleanEmail.split('@')[0] || 'User',
+          photo_url: socialProfile.photo || null,
           role: 'USER',
           has_khata: true,
           is_premium: Boolean(cachedEnt?.isPremium),
@@ -376,6 +381,9 @@ export const AuthProvider = ({ children }) => {
         setToken(localToken);
         setUser(userData);
         await AsyncStorage.setItem('userToken', localToken);
+        if (idToken) {
+          await AsyncStorage.setItem('tushu_firebase_id_token', idToken);
+        }
         await AsyncStorage.setItem('userData', JSON.stringify(userData));
         await AsyncStorage.setItem('tushu_remember_me', 'true');
         if (userData.email) {
@@ -443,6 +451,7 @@ export const AuthProvider = ({ children }) => {
       setToken(null);
       setUser(null);
       await AsyncStorage.removeItem('userToken');
+      await AsyncStorage.removeItem('tushu_firebase_id_token');
       await AsyncStorage.removeItem('userData');
       await AsyncStorage.setItem('tushu_remember_me', 'false');
     } catch (e) {

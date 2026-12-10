@@ -88,10 +88,7 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
 }
 
 
-import LoginScreen from './screens/LoginScreen';
 import WelcomeScreen from './screens/WelcomeScreen';
-import RegisterScreen from './screens/RegisterScreen';
-import ForgotPasswordScreen from './screens/ForgotPasswordScreen';
 
 // Global UI
 import ParticleBackground from './components/ParticleBackground';
@@ -112,9 +109,6 @@ function AuthStack() {
       }}
     >
       <Stack.Screen name="Welcome" component={WelcomeScreen} />
-      <Stack.Screen name="Login" component={LoginScreen} />
-      <Stack.Screen name="Register" component={RegisterScreen} />
-      <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
     </Stack.Navigator>
   );
 }
@@ -134,6 +128,7 @@ class GlobalErrorBoundary extends React.Component {
   handleReset = async () => {
     try {
       await AsyncStorage.removeItem('userToken');
+      await AsyncStorage.removeItem('tushu_firebase_id_token');
       await AsyncStorage.removeItem('userData');
     } catch (e) {}
     this.setState({ hasError: false, error: null });
