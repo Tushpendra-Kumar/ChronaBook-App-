@@ -92,8 +92,8 @@ android {
         applicationId 'com.codebytushu.chronabook'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 8
-        versionName "0.0.8"
+        versionCode 9
+        versionName "0.0.9"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
         ndk {
@@ -111,7 +111,7 @@ android {
             if (file('codebytushu-release.keystore').exists()) {
                 storeFile file('codebytushu-release.keystore')
                 storePassword 'codebytushu2026'
-                keyAlias 'chronabook'
+                keyAlias 'tushudiary'
                 keyPassword 'codebytushu2026'
             } else if (file('debug.keystore').exists()) {
                 storeFile file('debug.keystore')

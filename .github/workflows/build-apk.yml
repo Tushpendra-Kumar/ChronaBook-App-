@@ -35,12 +35,17 @@ jobs:
           npm ci || npm install --legacy-peer-deps
 
       - name: Ensure Android Keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          if [ ! -f mobile/android/app/codebytushu-release.keystore ]; then
-            echo "Generating release keystore for CI build..."
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "Restoring release keystore from GitHub Secrets..."
+            echo "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > mobile/android/app/codebytushu-release.keystore
+          elif [ ! -f mobile/android/app/codebytushu-release.keystore ]; then
+            echo "::warning::ANDROID_KEYSTORE_BASE64 secret is not set. Generating a new CI keystore (its SHA-1 must be registered in Firebase Console for Google Sign-In to work)."
             keytool -genkeypair -v \
               -keystore mobile/android/app/codebytushu-release.keystore \
-              -alias chronabook \
+              -alias tushudiary \
               -keyalg RSA \
               -keysize 2048 \
               -validity 10000 \
@@ -48,6 +53,10 @@ jobs:
               -keypass codebytushu2026 \
               -dname "CN=ChronaBook, OU=CodeByTushu, O=CodeByTushu, L=Delhi, S=Delhi, C=IN"
           fi
+          echo "=== Active Signing Keystore Fingerprints ==="
+          keytool -list -v \
+            -keystore mobile/android/app/codebytushu-release.keystore \
+            -storepass codebytushu2026 | grep -E "Alias name:|SHA1:|SHA256:" || true
 
       - name: Build Android Release APK
         run: |
