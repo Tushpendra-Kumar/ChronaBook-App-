@@ -93,9 +93,10 @@ export default function NavigationDrawer({
 
   if (!visible) return null;
 
-  const currentRoute = navigation?.getState
-    ? navigation.getState()?.routes?.[navigation.getState()?.index]?.name
-    : null;
+  const currentState = navigation?.getState ? navigation.getState() : null;
+  const currentRoute = currentState?.routes?.[currentState?.index]?.name || null;
+  const canOpenSettingsInCurrentStack = Array.isArray(currentState?.routeNames)
+    && currentState.routeNames.includes('Settings');
   const activeLabel = ROUTE_MAP[currentRoute] || null;
   const isItemActive = (label) => activeLabel === label;
 
@@ -173,7 +174,7 @@ export default function NavigationDrawer({
               <DrawerItem icon={BookOpen}      label="Memories"      color="#A78BFA" isActive={isItemActive('Memories')} onPress={() => go('QuickNotes')} />
               <DrawerItem icon={User}          label="Profile"       color="#60A5FA" isActive={isItemActive('Profile')}  onPress={() => go('ProfileTab')} />
               <DrawerItem icon={DownloadCloud} label="Check Updates" color="#38BDF8" isActive={false} onPress={() => { onClose(); setTimeout(() => checkForAppUpdates({ showAlert: true }), 350); }} />
-              <DrawerItem icon={Settings}      label="Settings"      color="#94A3B8" isActive={isItemActive('Settings')} onPress={() => go(['ProfileTab', { screen: 'Settings' }])} />
+              <DrawerItem icon={Settings}      label="Settings"      color="#94A3B8" isActive={isItemActive('Settings')} onPress={() => go(canOpenSettingsInCurrentStack ? 'Settings' : ['HomeTab', { screen: 'Settings' }])} />
             </ScrollView>
 
             <View style={[s.logoutArea, { paddingBottom: bottomInset }]}>
