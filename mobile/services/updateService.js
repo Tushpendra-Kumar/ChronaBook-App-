@@ -1,9 +1,10 @@
 import { Alert, Linking, Platform } from 'react-native';
 
-export const CURRENT_VERSION = '0.0.9';
-export const BUILD_NUMBER = 9;
+export const CURRENT_VERSION = '0.0.10';
+export const BUILD_NUMBER = 10;
 
 const MANIFEST_URL = 'https://raw.githubusercontent.com/Tushpendra-Kumar/ChronaBook-App-/main/app-manifest.json';
+const RELEASE_MANIFEST_URL = 'https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest/download/app-manifest.json';
 const RELEASES_API_URL = 'https://api.github.com/repos/Tushpendra-Kumar/ChronaBook-App-/releases/latest';
 const FALLBACK_DOWNLOAD_URL = 'https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest';
 
@@ -35,53 +36,47 @@ export function compareVersions(v1, v2) {
   return 0;
 }
 
+async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+function normalizeManifest(manifest, source) {
+  return {
+    version: manifest.version,
+    versionCode: manifest.versionCode || 1,
+    releasedAt: manifest.releasedAt || 'Latest',
+    notes: manifest.notes || 'Performance enhancements & feature updates.',
+    downloadUrl: manifest.downloadUrl || manifest.releaseUrl || FALLBACK_DOWNLOAD_URL,
+    source,
+  };
+}
+
 /**
- * Fetches latest version information from GitHub raw manifest or GitHub API
+ * Fetches latest version information from GitHub Releases API or app-manifest.json
  */
 export async function fetchLatestVersionInfo() {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 6000);
-
-  // 1. Try raw app-manifest.json with cache buster
+  // 1. Try GitHub Releases API first (most reliable across mobile ISPs)
   try {
-    const res = await fetch(`${MANIFEST_URL}?t=${Date.now()}`, {
-      signal: controller.signal,
-      headers: { 'Cache-Control': 'no-cache' }
+    const res = await fetchWithTimeout(RELEASES_API_URL, {
+      headers: {
+        'Accept': 'application/vnd.github.v3+json',
+        'User-Agent': 'ChronaBook-Android-App',
+      },
     });
-    if (res.ok) {
-      clearTimeout(timeoutId);
-      const manifest = await res.json();
-      if (manifest && manifest.version) {
-        return {
-          version: manifest.version,
-          versionCode: manifest.versionCode || 1,
-          releasedAt: manifest.releasedAt || 'Latest',
-          notes: manifest.notes || 'Performance enhancements & feature updates.',
-          downloadUrl: manifest.downloadUrl || manifest.releaseUrl || FALLBACK_DOWNLOAD_URL,
-          source: 'manifest'
-        };
-      }
-    }
-  } catch (err) {
-    // Continue to GitHub API fallback
-  }
-
-  // 2. Fallback to GitHub Releases API
-  try {
-    const res = await fetch(RELEASES_API_URL, {
-      signal: controller.signal,
-      headers: { 'Accept': 'application/vnd.github.v3+json' }
-    });
-    clearTimeout(timeoutId);
     if (res.ok) {
       const release = await res.json();
       const rawTag = release.tag_name || release.name || '';
       const versionMatch = rawTag.match(/v?(\d+\.\d+\.\d+)/i);
       const version = versionMatch ? versionMatch[1] : (release.tag_name || '0.0.1');
-      
-      // Look for .apk asset
-      const apkAsset = Array.isArray(release.assets) 
-        ? release.assets.find(a => (a.name || '').endsWith('.apk')) 
+
+      const apkAsset = Array.isArray(release.assets)
+        ? release.assets.find(a => (a.name || '').endsWith('.apk'))
         : null;
       const downloadUrl = apkAsset?.browser_download_url || release.html_url || FALLBACK_DOWNLOAD_URL;
 
@@ -91,11 +86,37 @@ export async function fetchLatestVersionInfo() {
         releasedAt: release.published_at ? release.published_at.split('T')[0] : 'Latest',
         notes: release.body || 'New features and stability updates.',
         downloadUrl,
-        source: 'github-api'
+        source: 'github-api',
       };
     }
   } catch (err) {
-    clearTimeout(timeoutId);
+    // Continue to manifest fallbacks
+  }
+
+  // 2. Try raw app-manifest.json with cache buster
+  try {
+    const res = await fetchWithTimeout(`${MANIFEST_URL}?t=${Date.now()}`);
+    if (res.ok) {
+      const manifest = await res.json();
+      if (manifest && manifest.version) {
+        return normalizeManifest(manifest, 'manifest');
+      }
+    }
+  } catch (err) {
+    // Continue to release asset fallback
+  }
+
+  // 3. Fallback to app-manifest.json attached to latest GitHub Release
+  try {
+    const res = await fetchWithTimeout(RELEASE_MANIFEST_URL);
+    if (res.ok) {
+      const manifest = await res.json();
+      if (manifest && manifest.version) {
+        return normalizeManifest(manifest, 'release-manifest');
+      }
+    }
+  } catch (err) {
+    // All sources failed
   }
 
   throw new Error('Unable to fetch update information from GitHub.');

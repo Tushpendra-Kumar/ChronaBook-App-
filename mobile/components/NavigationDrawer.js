@@ -135,7 +135,11 @@ export default function NavigationDrawer({
 
           <View style={{ flex: 1 }}>
             <View style={[s.header, { paddingTop: topInset, paddingBottom: 16 }]}>
-              <View style={s.avatarRow}>
+              <TouchableOpacity
+                style={s.avatarRow}
+                onPress={() => go('ProfileTab')}
+                activeOpacity={0.75}
+              >
                 {dpUri ? (
                   <RNImage source={{ uri: dpUri }} style={[s.avatarImage, { borderColor: ringColor }]} />
                 ) : (
@@ -147,7 +151,7 @@ export default function NavigationDrawer({
                   <Text style={s.userName} numberOfLines={1}>{displayName}</Text>
                   <Text style={s.userId} numberOfLines={1}>@{userId || 'user'}</Text>
                 </View>
-              </View>
+              </TouchableOpacity>
               <TouchableOpacity onPress={onClose} style={s.closeBtn} activeOpacity={0.75}>
                 <X size={18} color="rgba(255, 255, 255, 0.70)" strokeWidth={2.2} />
               </TouchableOpacity>
