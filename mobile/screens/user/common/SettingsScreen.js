@@ -6,7 +6,7 @@ import * as notifService from '../../../services/notificationService';
 import * as dataService from '../../../services/personalDataService';
 import { C } from '../../../constants/theme';
 import { 
-  User, Camera, Pencil, Bell, ShieldCheck, Lock, KeyRound, Users, Calendar, Wallet, Database, HardDrive, Languages, 
+  User, Camera, Pencil, Bell, ShieldCheck, Lock, Users, Calendar, Wallet, Database, HardDrive, Languages, 
   HelpCircle, Info, Settings, UserCog, UserRoundCog, Shield, ClipboardList, LogOut, ChevronRight, BookMarked, MessageSquare, FolderGit2, CreditCard, Gem,
   DownloadCloud
 } from 'lucide-react-native';
@@ -118,10 +118,7 @@ export default function SettingsScreen({ navigation }) {
 
         <SectionTitle title="PRIVACY & SECURITY" />
         <View style={s.card}>
-          <SettingRow icon={KeyRound} title="Change Password" desc="Update your security key" onPress={() => navTo('ChangePassword')} />
-          <Divider />
           <SettingRow icon={ShieldCheck} title="Account Privacy" desc="Control your data visibility" onPress={() => navTo('AccountPrivacy')} />
-          
         </View>
 
         {hasKhata && (

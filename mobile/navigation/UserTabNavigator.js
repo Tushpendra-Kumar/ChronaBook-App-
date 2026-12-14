@@ -74,7 +74,6 @@ import KhataContactScreen from '../screens/user/khata/KhataContactScreen';
 
 // ─── Settings Screens ────────────────────────────────────────────────────────
 import PersonalInfoScreen from '../screens/user/settings/PersonalInfoScreen';
-import ChangePasswordScreen from '../screens/user/settings/ChangePasswordScreen';
 import AccountPrivacyScreen from '../screens/user/settings/AccountPrivacyScreen';
 import ExpenseCategoriesScreen from '../screens/user/settings/ExpenseCategoriesScreen';
 import FamilyNotificationsScreen from '../screens/user/settings/FamilyNotificationsScreen';
@@ -149,7 +148,6 @@ function HomeStack() {
       <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: 'Settings' }} />
       <Stack.Screen name="MyProfileSettings" component={ProfileScreen} options={{ title: 'My Profile' }} />
       <Stack.Screen name="PersonalInfo" component={PersonalInfoScreen} options={{ title: 'Personal Information' }} />
-      <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ title: 'Change Password' }} />
       <Stack.Screen name="AccountPrivacy" component={AccountPrivacyScreen} options={{ title: 'Account Privacy' }} />
       <Stack.Screen name="ExpenseCategories" component={ExpenseCategoriesScreen} options={{ title: 'Expense Categories' }} />
       <Stack.Screen name="FamilyNotifications" component={FamilyNotificationsScreen} options={{ title: 'Family Notifications' }} />
@@ -210,7 +208,6 @@ function ProfileStack() {
       <Stack.Screen name="MyProfileSettings" component={ProfileScreen} options={{ title: 'My Profile' }} />
       <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: 'Settings' }} />
       <Stack.Screen name="PersonalInfo" component={PersonalInfoScreen} options={{ title: 'Personal Information' }} />
-      <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ title: 'Change Password' }} />
       <Stack.Screen name="AccountPrivacy" component={AccountPrivacyScreen} options={{ title: 'Account Privacy' }} />
       <Stack.Screen name="ExpenseCategories" component={ExpenseCategoriesScreen} options={{ title: 'Expense Categories' }} />
       <Stack.Screen name="FamilyNotifications" component={FamilyNotificationsScreen} options={{ title: 'Family Notifications' }} />
