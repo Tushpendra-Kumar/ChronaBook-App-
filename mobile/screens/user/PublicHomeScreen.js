@@ -1,5 +1,6 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, Image, TextInput, Platform, Alert, useWindowDimensions } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthContext } from '../../context/AuthContext';
 import SecurityFooter from '../../components/SecurityFooter';
@@ -51,8 +52,8 @@ import { APP_MODULES as modules } from '../../config/modulesConfig';
 export default function PublicHomeScreen({ navigation }) {
   const { user } = useContext(AuthContext);
   const userId = user?.user_id;
-  const [displayName, setDisplayName] = useState(user?.full_name || '');
-  const [dpUri, setDpUri] = useState(null);
+  const [displayName, setDisplayName] = useState(user?.display_name || user?.full_name || '');
+  const [dpUri, setDpUri] = useState(user?.photo || null);
 
   // Subscribe to theme version — re-renders when accent/theme/density changes
   useThemeVersion();
@@ -62,22 +63,30 @@ export default function PublicHomeScreen({ navigation }) {
   const textScale = C.__textScale ?? 1.0;
   const densityScale = C.__density ?? 1.0;
 
-  useEffect(() => {
-    const load = async () => {
-      if (!userId) return;
-      try {
-        const savedName = await AsyncStorage.getItem(`tushu_${userId}_display_name`);
-        const savedDp = await AsyncStorage.getItem(`tushu_${userId}_dp`);
-        if (savedName) setDisplayName(savedName);
-        if (savedDp) setDpUri(savedDp);
-      } catch (e) {
-        console.warn(e);
-      }
-    };
-    load();
-  }, [userId]);
+  const syncProfileFromStorage = useCallback(async () => {
+    if (!userId) return;
+    try {
+      const savedName = await AsyncStorage.getItem(`tushu_${userId}_display_name`);
+      const savedDp = await AsyncStorage.getItem(`tushu_${userId}_dp`);
+      setDisplayName(user?.display_name || savedName || user?.full_name || '');
+      setDpUri(user?.photo || savedDp || null);
+    } catch (e) {
+      console.warn(e);
+    }
+  }, [userId, user?.display_name, user?.full_name, user?.photo]);
 
-  const name = displayName || user?.full_name || 'User';
+  useEffect(() => {
+    syncProfileFromStorage();
+  }, [syncProfileFromStorage]);
+
+  useFocusEffect(
+    useCallback(() => {
+      syncProfileFromStorage();
+    }, [syncProfileFromStorage])
+  );
+
+  const name = user?.display_name || displayName || user?.full_name || 'User';
+  const effectiveDp = user?.photo || dpUri;
 
   const { width: screenWidth } = useWindowDimensions();
   const GRID_H_PADDING = 16;
@@ -109,8 +118,8 @@ export default function PublicHomeScreen({ navigation }) {
 
         <View style={s.greetingSection}>
           <View style={s.avatarWrap}>
-            {dpUri ? (
-              <Image source={{ uri: dpUri }} style={s.dpImage} />
+            {effectiveDp ? (
+              <Image source={{ uri: effectiveDp }} style={s.dpImage} />
             ) : (
               <Text style={s.avatarText}>{name[0]?.toUpperCase()}</Text>
             )}

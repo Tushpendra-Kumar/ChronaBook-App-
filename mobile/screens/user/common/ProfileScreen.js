@@ -34,7 +34,7 @@ export default function ProfileScreen() {
   const avatarAccent = isLady ? '#F06292' : C.gold;
 
   const [displayName, setDisplayName] = useState(user?.display_name || user?.full_name || '');
-  const [dpUri, setDpUri] = useState(null);
+  const [dpUri, setDpUri] = useState(user?.photo || null);
   const [renameModal, setRenameModal] = useState(false);
   const [tempName, setTempName] = useState('');
 
@@ -42,12 +42,13 @@ export default function ProfileScreen() {
     const loadProfile = async () => {
       try {
         const savedDp = await AsyncStorage.getItem(`tushu_${userId}_dp`);
-        if (user?.display_name) setDisplayName(user.display_name);
-        if (savedDp) setDpUri(savedDp);
+        const savedName = await AsyncStorage.getItem(`tushu_${userId}_display_name`);
+        setDisplayName(user?.display_name || savedName || user?.full_name || '');
+        setDpUri(user?.photo || savedDp || null);
       } catch (e) {}
     };
     loadProfile();
-  }, [userId]);
+  }, [userId, user?.display_name, user?.full_name, user?.photo]);
 
   const handlePickImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -64,6 +65,9 @@ export default function ProfileScreen() {
       const imageToSave = Platform.OS === 'web' && asset.base64 ? `data:image/jpeg;base64,${asset.base64}` : asset.uri;
       setDpUri(imageToSave);
       await AsyncStorage.setItem(`tushu_${userId}_dp`, imageToSave);
+      if (updateUserProfile) {
+        await updateUserProfile({ photo: imageToSave });
+      }
     }
   };
 
@@ -71,10 +75,9 @@ export default function ProfileScreen() {
     if (!tempName.trim()) return Alert.alert('Error', 'Name cannot be empty.');
     const newName = tempName.trim();
     setDisplayName(newName);
+    await AsyncStorage.setItem(`tushu_${userId}_display_name`, newName);
     if (updateUserProfile) {
       await updateUserProfile({ display_name: newName });
-    } else {
-      await AsyncStorage.setItem(`tushu_${userId}_display_name`, newName);
     }
     setRenameModal(false);
   };

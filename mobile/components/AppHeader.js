@@ -12,15 +12,17 @@ export default function AppHeader({ navigation, title, isMain, back }) {
   useThemeVersion(); // Re-renders on accent/theme changes
   const { user, logout } = useContext(AuthContext);
   const [drawerVisible, setDrawerVisible] = useState(false);
-  const [displayName, setDisplayName] = useState(user?.full_name || '');
-  const [dpUri, setDpUri] = useState(null);
+  const [displayName, setDisplayName] = useState(user?.display_name || user?.full_name || '');
+  const [dpUri, setDpUri] = useState(user?.photo || null);
 
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
 
   const isLady = user?.gender === 'female';
   const accentColor = isLady ? '#F06292' : '#42A5F5';
-  const initials = displayName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  const effectiveName = user?.display_name || displayName || user?.full_name || 'User';
+  const effectiveDp = user?.photo || dpUri;
+  const initials = effectiveName.split(' ').filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0, 2) || 'U';
 
   useEffect(() => {
     const loadData = async () => {
@@ -28,13 +30,13 @@ export default function AppHeader({ navigation, title, isMain, back }) {
         if (user?.user_id) {
           const name = await AsyncStorage.getItem(`tushu_${user.user_id}_display_name`);
           const dp = await AsyncStorage.getItem(`tushu_${user.user_id}_dp`);
-          if (name) setDisplayName(name);
-          if (dp) setDpUri(dp);
+          setDisplayName(user?.display_name || name || user?.full_name || '');
+          setDpUri(user?.photo || dp || null);
         }
       } catch (e) {}
     };
     loadData();
-  }, [user]);
+  }, [user, drawerVisible]);
 
   const handleLogout = () => {
     if (Platform.OS === 'web') {
@@ -80,9 +82,9 @@ export default function AppHeader({ navigation, title, isMain, back }) {
       <NavigationDrawer
         visible={drawerVisible}
         onClose={() => setDrawerVisible(false)}
-        dpUri={dpUri}
+        dpUri={effectiveDp}
         initials={initials}
-        displayName={displayName}
+        displayName={effectiveName}
         userId={user?.user_id}
         accentColor={accentColor}
         onLogout={handleLogout}

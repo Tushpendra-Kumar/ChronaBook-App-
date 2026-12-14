@@ -1,6 +1,7 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, SafeAreaView, ScrollView, ActivityIndicator, Alert } from 'react-native';
 import { ArrowLeft, Save, CheckCircle2 } from 'lucide-react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthContext } from '../../../context/AuthContext';
 import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
@@ -47,6 +48,9 @@ export default function PersonalInfoScreen({ navigation }) {
 
     try {
       const result = await updateUserProfile({ display_name: trimmedName });
+      if (user?.user_id) {
+        await AsyncStorage.setItem(`tushu_${user.user_id}_display_name`, trimmedName).catch(() => {});
+      }
       
       if (result.success) {
         setSuccessMsg('Display name updated successfully!');
