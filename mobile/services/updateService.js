@@ -1,7 +1,7 @@
-import { Alert, Linking, Platform } from 'react-native';
+import { Alert, Linking, Platform, NativeModules, NativeEventEmitter } from 'react-native';
 
 export const CURRENT_VERSION = '0.0.11';
-export const BUILD_NUMBER = 12;
+export const BUILD_NUMBER = 13;
 
 const MANIFEST_URL = 'https://raw.githubusercontent.com/Tushpendra-Kumar/ChronaBook-App-/main/app-manifest.json';
 const RELEASE_MANIFEST_URL = 'https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest/download/app-manifest.json';
@@ -123,6 +123,62 @@ export async function fetchLatestVersionInfo() {
 }
 
 /**
+ * Downloads the APK inside the app and triggers Android's native package installer.
+ */
+export async function downloadAndInstallUpdate(downloadUrl, onProgress = null) {
+  const url = downloadUrl || FALLBACK_DOWNLOAD_URL;
+  const updater = NativeModules?.InAppUpdate;
+
+  if (Platform.OS === 'android' && updater && typeof updater.downloadAndInstallUpdate === 'function') {
+    const emitter = new NativeEventEmitter(updater);
+    const sub = emitter.addListener('InAppUpdateProgress', (event) => {
+      if (typeof onProgress === 'function' && typeof event?.progress === 'number') {
+        onProgress(event.progress, event.downloadedBytes || 0, event.totalBytes || 0);
+      }
+    });
+    try {
+      await updater.downloadAndInstallUpdate(url);
+      return { success: true };
+    } catch (err) {
+      if (err?.code === 'PERMISSION_REQUIRED') {
+        return { success: false, permissionRequired: true, message: err.message };
+      }
+      return { success: false, message: err?.message || 'In-app download failed.' };
+    } finally {
+      sub.remove();
+    }
+  }
+
+  if (Platform.OS === 'web') {
+    window.open(url, '_blank');
+    return { success: true };
+  }
+
+  await Linking.openURL(url).catch(() => Linking.openURL(FALLBACK_DOWNLOAD_URL));
+  return { success: true };
+}
+
+/**
+ * Retries installing an already-downloaded cached APK after granting install permission.
+ */
+export async function installCachedUpdate() {
+  const updater = NativeModules?.InAppUpdate;
+  if (Platform.OS === 'android' && updater && typeof updater.installCachedUpdate === 'function') {
+    try {
+      await updater.installCachedUpdate();
+      return { success: true };
+    } catch (err) {
+      return {
+        success: false,
+        permissionRequired: err?.code === 'PERMISSION_REQUIRED',
+        message: err?.message || 'Unable to install cached update.',
+      };
+    }
+  }
+  return { success: false, message: 'In-app updater is unavailable.' };
+}
+
+/**
  * Checks for updates and displays user-friendly native modal alerts
  * @param {object} options - { showAlert: boolean, onResult: function }
  */
@@ -156,8 +212,10 @@ export async function checkForAppUpdates({ showAlert = true, onResult = null } =
               text: 'Download Update',
               style: 'default',
               onPress: () => {
-                Linking.openURL(latest.downloadUrl).catch(() => {
-                  Linking.openURL(FALLBACK_DOWNLOAD_URL);
+                downloadAndInstallUpdate(latest.downloadUrl).then((res) => {
+                  if (!res?.success && res?.message) {
+                    Alert.alert('App Update', res.message);
+                  }
                 });
               }
             }

@@ -9,13 +9,22 @@ import {
   Platform,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { CURRENT_VERSION, fetchLatestVersionInfo, compareVersions } from '../services/updateService';
+import {
+  CURRENT_VERSION,
+  fetchLatestVersionInfo,
+  compareVersions,
+  downloadAndInstallUpdate,
+  installCachedUpdate,
+} from '../services/updateService';
 import { C } from '../constants/theme';
 
 export default function AppUpdatesCard({ style }) {
   const [status, setStatus] = useState('idle'); // idle | checking | up_to_date | update_available | error
   const [latestInfo, setLatestInfo] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
+  const [downloading, setDownloading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState(0);
+  const [permissionRequired, setPermissionRequired] = useState(false);
 
   const handleCheckUpdates = async () => {
     if (status === 'checking') return;
@@ -39,12 +48,38 @@ export default function AppUpdatesCard({ style }) {
     }
   };
 
-  const handleDownloadUpdate = () => {
-    const downloadUrl = latestInfo?.downloadUrl || 
+  const handleDownloadUpdate = async () => {
+    if (downloading) return;
+    setErrorMessage('');
+
+    if (permissionRequired) {
+      const res = await installCachedUpdate();
+      if (res.success) {
+        setPermissionRequired(false);
+      } else if (res.message) {
+        setErrorMessage(res.message);
+      }
+      return;
+    }
+
+    const downloadUrl = latestInfo?.downloadUrl ||
       'https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest/download/ChronaBook.apk';
-    Linking.openURL(downloadUrl).catch(() => {
-      Linking.openURL('https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest');
+
+    setDownloading(true);
+    setDownloadProgress(0);
+    const res = await downloadAndInstallUpdate(downloadUrl, (pct) => {
+      setDownloadProgress(pct);
     });
+    setDownloading(false);
+
+    if (!res?.success) {
+      if (res?.permissionRequired) {
+        setPermissionRequired(true);
+      }
+      if (res?.message) {
+        setErrorMessage(res.message);
+      }
+    }
   };
 
   return (
@@ -129,13 +164,30 @@ export default function AppUpdatesCard({ style }) {
             </View>
 
             <TouchableOpacity
-              style={styles.downloadBtn}
+              style={[styles.downloadBtn, downloading && styles.checkBtnDisabled]}
               onPress={handleDownloadUpdate}
+              disabled={downloading}
               activeOpacity={0.85}
             >
-              <Feather name="download" size={16} color="#000000" style={{ marginRight: 8 }} />
-              <Text style={styles.downloadBtnText}>Download & Install Update (APK)</Text>
+              {downloading ? (
+                <View style={styles.btnRow}>
+                  <ActivityIndicator size="small" color="#000000" style={{ marginRight: 8 }} />
+                  <Text style={styles.downloadBtnText}>
+                    Downloading Update... {downloadProgress}%
+                  </Text>
+                </View>
+              ) : (
+                <>
+                  <Feather name="download" size={16} color="#000000" style={{ marginRight: 8 }} />
+                  <Text style={styles.downloadBtnText}>
+                    {permissionRequired ? 'Install Downloaded Update' : 'Download & Install Update (APK)'}
+                  </Text>
+                </>
+              )}
             </TouchableOpacity>
+            {!!errorMessage && (
+              <Text style={[styles.statusTextError, { marginTop: 8 }]}>{errorMessage}</Text>
+            )}
           </View>
         )}
 

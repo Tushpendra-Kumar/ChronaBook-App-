@@ -7,7 +7,10 @@ import com.facebook.react.uimanager.ViewManager
 
 class GoogleAccountPickerPackage : ReactPackage {
   override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> =
-    listOf(GoogleAccountPickerModule(reactContext))
+    listOf(
+      GoogleAccountPickerModule(reactContext),
+      InAppUpdateModule(reactContext)
+    )
 
   override fun createViewManagers(
     reactContext: ReactApplicationContext
