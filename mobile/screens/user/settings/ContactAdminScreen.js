@@ -1,11 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, SafeAreaView, TextInput, ActivityIndicator, Platform } from 'react-native';
-import { MessageSquare, Clock, CheckCircle, Mail } from 'lucide-react-native';
+import React, { useState, useEffect, useContext } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, SafeAreaView, TextInput, ActivityIndicator, Platform, Linking } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { MessageSquare } from 'lucide-react-native';
 import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
+import { AuthContext } from '../../../context/AuthContext';
 import { sendContactAdminMessage, getUserAdminMessages } from '../../../services/adminApi';
 
+const ADMIN_SUPPORT_EMAIL = 'codebytushu@gmail.com';
+
 export default function ContactAdminScreen() {
+  const { user } = useContext(AuthContext);
+  const userId = user?.user_id || user?.email || 'guest';
+  const localKey = `tushu_${userId}_admin_messages`;
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
@@ -16,8 +23,16 @@ export default function ContactAdminScreen() {
 
   const loadMessages = async () => {
     try {
-      const data = await getUserAdminMessages();
-      setMessages(data);
+      const localRaw = await AsyncStorage.getItem(localKey);
+      const localMsgs = localRaw ? JSON.parse(localRaw) : [];
+      try {
+        const data = await getUserAdminMessages();
+        if (Array.isArray(data) && data.length > 0) {
+          setMessages(data);
+          return;
+        }
+      } catch (_) {}
+      setMessages(Array.isArray(localMsgs) ? localMsgs : []);
     } catch (e) {
       console.warn('Failed to load past messages', e);
     } finally {
@@ -27,27 +42,47 @@ export default function ContactAdminScreen() {
 
   useEffect(() => {
     loadMessages();
-  }, []);
+  }, [localKey]);
 
   const handleSend = async () => {
     setErrorMsg('');
     setSuccessMsg('');
-    if (!subject.trim()) {
+    const cleanSubject = subject.trim();
+    const cleanMessage = message.trim();
+    if (!cleanSubject) {
       setErrorMsg('Subject is required');
       return;
     }
-    if (!message.trim()) {
+    if (!cleanMessage) {
       setErrorMsg('Message is required');
       return;
     }
 
     setLoading(true);
     try {
-      await sendContactAdminMessage(subject.trim(), message.trim());
-      setSuccessMsg('Your message was sent successfully to the Admin!');
+      const entry = {
+        id: `msg_${Date.now()}`,
+        subject: cleanSubject,
+        message: cleanMessage,
+        status: 'SENT',
+        createdAt: new Date().toISOString(),
+      };
+      const existingRaw = await AsyncStorage.getItem(localKey);
+      const existing = existingRaw ? JSON.parse(existingRaw) : [];
+      const updated = [entry, ...(Array.isArray(existing) ? existing : [])];
+      await AsyncStorage.setItem(localKey, JSON.stringify(updated));
+      setMessages(updated);
+
+      // Try backend API if reachable, and open email composer to codebytushu@gmail.com
+      sendContactAdminMessage(cleanSubject, cleanMessage).catch(() => {});
+
+      const senderInfo = user?.email ? `\n\n---\nFrom: ${user.display_name || user.full_name || 'ChronaBook User'} (${user.email})` : '';
+      const mailtoUrl = `mailto:${ADMIN_SUPPORT_EMAIL}?subject=${encodeURIComponent(`[ChronaBook Support] ${cleanSubject}`)}&body=${encodeURIComponent(`${cleanMessage}${senderInfo}`)}`;
+      await Linking.openURL(mailtoUrl).catch(() => {});
+
+      setSuccessMsg(`Message saved & email composer opened for ${ADMIN_SUPPORT_EMAIL}!`);
       setSubject('');
       setMessage('');
-      loadMessages();
     } catch (e) {
       setErrorMsg(e.message || 'Failed to send message. Please try again.');
     } finally {

@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, SafeAreaView, ScrollView, Alert, ActivityIndicator, Platform } from 'react-native';
+import React, { useState, useEffect, useContext, useRef } from 'react';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, SafeAreaView, ScrollView, Alert, ActivityIndicator, Platform, Keyboard } from 'react-native';
 import { Trash2, Plus } from 'lucide-react-native';
 import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
@@ -8,6 +8,8 @@ import { getCategories, addCategory, deleteCategory } from '../../../services/pe
 
 export default function ExpenseCategoriesScreen({ navigation }) {
   const { user } = useContext(AuthContext);
+  const userId = user?.user_id || user?.email || user?.uid || user?.id || 'default_user';
+  const inputRef = useRef(null);
   const [categories, setCategories] = useState([]);
   const [newCat, setNewCat] = useState('');
   const [loading, setLoading] = useState(true);
@@ -15,16 +17,14 @@ export default function ExpenseCategoriesScreen({ navigation }) {
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    if (user?.user_id) {
-      loadCategories();
-    }
-  }, [user?.user_id]);
+    loadCategories();
+  }, [userId]);
 
   const loadCategories = async () => {
     try {
       setLoading(true);
       setErrorMsg('');
-      const cats = await getCategories(user.user_id);
+      const cats = await getCategories(userId);
       setCategories(cats || []);
     } catch (e) {
       console.error('Failed to load categories', e);
@@ -49,31 +49,21 @@ export default function ExpenseCategoriesScreen({ navigation }) {
       const catName = newCat.trim();
       
       if (!catName) {
-        console.log('Validation failed: empty name');
-        setErrorMsg('Category name cannot be empty.');
+        setErrorMsg('Please enter a category name first.');
+        inputRef.current?.focus?.();
         return;
       }
-      
-      if (!user || !user.user_id) {
-        console.log('Validation failed: user not found');
-        setErrorMsg('User identity not found. Please relogin.');
-        return;
-      }
-      
+
       if (categories.some(c => c.name.toLowerCase() === catName.toLowerCase())) {
-        console.log('Validation failed: duplicate');
         setErrorMsg('This category already exists.');
         return;
       }
-  
-      console.log('Validation passed. Adding category...');
+
       setAdding(true);
-      
-      const newItem = await addCategory(user.user_id, catName);
-      console.log('Category added successfully:', newItem);
-      
-      setCategories([...categories, newItem]);
+      const newItem = await addCategory(userId, catName);
+      setCategories(prev => [...prev, newItem]);
       setNewCat('');
+      Keyboard.dismiss();
     } catch (e) {
       console.error('Error adding category:', e);
       setErrorMsg(e.message || 'Failed to add category.');
@@ -105,8 +95,8 @@ export default function ExpenseCategoriesScreen({ navigation }) {
 
   const executeDelete = async (id) => {
     try {
-      await deleteCategory(user.user_id, id);
-      setCategories(categories.filter(c => c.id !== id));
+      await deleteCategory(userId, id);
+      setCategories(prev => prev.filter(c => c.id !== id));
     } catch (e) {
       console.error('Error deleting category:', e);
       setErrorMsg('Failed to delete category.');
@@ -118,17 +108,19 @@ export default function ExpenseCategoriesScreen({ navigation }) {
       <ParticleBackground />
       
       <View style={s.addSection}>
-        <TextInput 
+        <TextInput
+          ref={inputRef}
           style={s.input}
           value={newCat}
-          onChangeText={setNewCat}
+          onChangeText={(val) => { setNewCat(val); if (errorMsg) setErrorMsg(''); }}
           placeholder="New category name"
           placeholderTextColor={C.textMuted || '#888'}
           underlineColorAndroid="transparent"
           maxLength={30}
+          returnKeyType="done"
           onSubmitEditing={handleAdd}
         />
-        <TouchableOpacity style={s.addBtn} onPress={handleAdd} disabled={adding}>
+        <TouchableOpacity style={s.addBtn} onPress={handleAdd} disabled={adding} activeOpacity={0.8}>
           {adding ? <ActivityIndicator size="small" color="#000" /> : <Plus size={24} color="#000" />}
         </TouchableOpacity>
       </View>
@@ -156,10 +148,10 @@ export default function ExpenseCategoriesScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: 'transparent' },
+  safeArea: { flex: 1, backgroundColor: '#06080D' },
   addSection: { flexDirection: 'row', padding: 20, gap: 12 },
-  input: { flex: 1, backgroundColor: '#1a1a1a', borderWidth: 1, borderColor: '#333', borderRadius: 8, color: C.white, paddingHorizontal: 16, fontSize: 16, outlineStyle: 'none' },
-  addBtn: { backgroundColor: C.gold || '#ffd700', width: 56, height: 56, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  input: { flex: 1, height: 52, backgroundColor: 'rgba(17, 21, 30, 0.85)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.12)', borderRadius: 12, color: C.white, paddingHorizontal: 16, fontSize: 16 },
+  addBtn: { backgroundColor: C.gold || '#F0A500', width: 52, height: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   errorText: { color: '#ff4444', textAlign: 'center', marginHorizontal: 20, marginBottom: 10 },
   list: { padding: 20, paddingTop: 0 },
   catRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1a1a1a', padding: 16, borderRadius: 8, marginBottom: 12, borderWidth: 1, borderColor: '#333' },

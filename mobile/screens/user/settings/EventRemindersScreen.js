@@ -50,13 +50,13 @@ export default function EventRemindersScreen({ navigation }) {
       <View style={s.container}>
         <Text style={s.sectionHeader}>WHEN TO NOTIFY?</Text>
         <View style={s.card}>
-          {renderItem('Send reminder 7 days before', 'sevenDaysBefore')}
+          {renderItem('Send reminder 1 hour before', 'oneHourBefore')}
           <View style={s.divider} />
-          {renderItem('Send reminder 1 day before', 'oneDayBefore')}
+          {renderItem('Send reminder 24 hours before', 'oneDayBefore')}
+          <View style={s.divider} />
+          {renderItem('Send reminder 1 week before', 'sevenDaysBefore')}
           <View style={s.divider} />
           {renderItem('Send morning of event', 'morningOfEvent')}
-          <View style={s.divider} />
-          {renderItem('Send reminder 1 hour before', 'oneHourBefore')}
         </View>
       </View>
     </SafeAreaView>
@@ -64,11 +64,11 @@ export default function EventRemindersScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: 'transparent' },
+  safeArea: { flex: 1, backgroundColor: '#06080D' },
   container: { padding: 20 },
-  sectionHeader: { color: C.textSecondary || '#aaa', fontSize: 12, fontWeight: '700', marginBottom: 8, marginLeft: 4, letterSpacing: 1 },
-  card: { backgroundColor: '#1a1a1a', borderRadius: 12, borderWidth: 1, borderColor: '#333', overflow: 'hidden' },
+  sectionHeader: { color: '#9CA3AF', fontSize: 12, fontWeight: '700', marginBottom: 10, marginLeft: 4, letterSpacing: 1.2 },
+  card: { backgroundColor: 'rgba(17, 21, 30, 0.85)', borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)', overflow: 'hidden' },
   item: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
-  itemTitle: { color: C.white, fontSize: 16, fontWeight: '500' },
-  divider: { height: 1, backgroundColor: '#333', marginLeft: 16 }
+  itemTitle: { color: C.white, fontSize: 15.5, fontWeight: '600' },
+  divider: { height: 1, backgroundColor: 'rgba(255, 255, 255, 0.06)', marginLeft: 16 }
 });
