@@ -12,7 +12,9 @@ import {
   Platform,
   Modal,
   Linking,
+  StatusBar,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Crown,
   CheckCircle2,
@@ -22,6 +24,7 @@ import {
   ExternalLink,
   X,
   Lock,
+  ChevronLeft,
 } from 'lucide-react-native';
 import ParticleBackground from '../../../components/ParticleBackground';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -150,12 +153,21 @@ export default function PremiumUpgradeScreen({ navigation }) {
     } catch {}
   };
 
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
+
   return (
-    <SafeAreaView style={s.safe}>
+    <View style={s.safe}>
       <ParticleBackground />
 
-      <View style={s.topBar}>
-        <View style={{ width: 64 }} />
+      <View style={[s.topBar, { paddingTop: topInset + 10 }]}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={s.backBtn}
+          activeOpacity={0.75}
+        >
+          <ChevronLeft size={22} color="#FFFFFF" strokeWidth={2.2} />
+        </TouchableOpacity>
         <View style={s.topBarTitles}>
           <Text style={s.headerTitle}>Lifetime Premium</Text>
           <Text style={s.headerSubtitle}>Cashfree PG • ₹{amount} One-Time</Text>
@@ -273,8 +285,8 @@ export default function PremiumUpgradeScreen({ navigation }) {
         animationType="slide"
         onRequestClose={() => setCheckoutUrl(null)}
       >
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#06080D' }}>
-          <View style={s.webHeader}>
+        <View style={{ flex: 1, backgroundColor: '#06080D' }}>
+          <View style={[s.webHeader, { paddingTop: topInset + 10 }]}>
             <Text style={s.webTitle}>Cashfree Secure Checkout</Text>
             <TouchableOpacity
               onPress={() => {
@@ -303,9 +315,9 @@ export default function PremiumUpgradeScreen({ navigation }) {
               style={{ flex: 1, backgroundColor: '#06080D' }}
             />
           )}
-        </SafeAreaView>
+        </View>
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -313,8 +325,13 @@ const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#06080D' },
   topBar: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12,
+    paddingHorizontal: 16, paddingBottom: 12,
     borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)',
+  },
+  backBtn: {
+    width: 40, height: 40, borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    alignItems: 'center', justifyContent: 'center',
   },
   topBarTitles: { alignItems: 'center' },
   headerTitle: { color: '#FFFFFF', fontSize: 17, fontWeight: '700' },
