@@ -1,5 +1,5 @@
 import React, { useContext, useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, Alert, TextInput, Modal, Image as RNImage, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, Alert, TextInput, Modal, Image as RNImage, KeyboardAvoidingView, Keyboard, Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
@@ -8,7 +8,7 @@ import SecurityFooter from '../../../components/SecurityFooter';
 import { C } from '../../../constants/theme';
 import { useThemeVersion } from '../../../context/ThemeContext';
 
-import { Camera, Edit2, ChevronRight, User, Shield, Image as ImageIcon, LogOut } from 'lucide-react-native';
+import { Camera, Edit2, ChevronRight, User, Shield, Image as ImageIcon, LogOut, Layers } from 'lucide-react-native';
 import ParticleBackground from '../../../components/ParticleBackground';
 
 const MenuItemRow = ({ icon: Icon, title, description, color = C.gold, onPress }) => (
@@ -20,7 +20,7 @@ const MenuItemRow = ({ icon: Icon, title, description, color = C.gold, onPress }
       <Text style={s.menuItemTitle}>{title}</Text>
       {description ? <Text style={s.menuItemDesc}>{description}</Text> : null}
     </View>
-    <ChevronRight size={16} color="rgba(255, 255, 255, 0.35)" strokeWidth={2} />
+    <ChevronRight size={17} color={C.gold} strokeWidth={2.3} />
   </TouchableOpacity>
 );
 
@@ -37,6 +37,21 @@ export default function ProfileScreen() {
   const [dpUri, setDpUri] = useState(user?.photo || null);
   const [renameModal, setRenameModal] = useState(false);
   const [tempName, setTempName] = useState('');
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const showSub = Keyboard.addListener('keyboardDidShow', (e) => {
+      setKeyboardHeight(e?.endCoordinates?.height || 0);
+    });
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardHeight(0);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -134,6 +149,7 @@ export default function ProfileScreen() {
           {/* ── Badges ── */}
           <View style={s.badgesRow}>
             <View style={[s.badge, isLady ? s.badgeLadies : s.badgeGents]}>
+              <Layers size={13} color={isLady ? '#F06292' : '#38BDF8'} strokeWidth={2.2} />
               <Text style={[s.badgeText, isLady ? s.badgeTextLadies : s.badgeTextGents]}>
                 {isLady ? 'Ladies Interface' : 'Gents Interface'}
               </Text>
@@ -148,7 +164,10 @@ export default function ProfileScreen() {
 
         {/* ────────── ACCOUNT SECTION ────────── */}
         <View style={s.menuGroup}>
-          <Text style={s.sectionTitle}>ACCOUNT</Text>
+          <View style={s.sectionTitleRow}>
+            <View style={s.sectionBar} />
+            <Text style={s.sectionTitle}>ACCOUNT</Text>
+          </View>
           <View style={s.menuCard}>
             <MenuItemRow
               icon={Edit2}
@@ -170,7 +189,10 @@ export default function ProfileScreen() {
 
         {/* ────────── SECURITY SECTION ────────── */}
         <View style={s.menuGroup}>
-          <Text style={s.sectionTitle}>SECURITY</Text>
+          <View style={s.sectionTitleRow}>
+            <View style={s.sectionBar} />
+            <Text style={s.sectionTitle}>SECURITY</Text>
+          </View>
           <View style={s.menuCard}>
             <MenuItemRow
               icon={LogOut}
@@ -186,8 +208,14 @@ export default function ProfileScreen() {
       </ScrollView>
 
       {/* ────────── RENAME MODAL ────────── */}
-      <Modal visible={renameModal} transparent animationType="fade">
-        <View style={s.overlay}>
+      <Modal
+        visible={renameModal}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setRenameModal(false)}
+      >
+        <View style={[s.overlay, Platform.OS === 'android' && keyboardHeight > 0 && { paddingBottom: keyboardHeight }]}>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ width: '100%' }}>
             <View style={s.modal}>
               <View style={s.modalHeaderRow}>
@@ -237,40 +265,40 @@ const s = StyleSheet.create({
   },
   avatarWrap: {
     position: 'relative',
-    width: 78,
-    height: 78,
+    width: 90,
+    height: 90,
   },
   avatarContainer: {
-    width: 78,
-    height: 78,
-    borderRadius: 39,
+    width: 90,
+    height: 90,
+    borderRadius: 45,
     borderWidth: 2,
-    borderColor: 'rgba(240, 165, 0, 0.55)',
+    borderColor: C.gold,
     backgroundColor: '#0D0E11',
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: C.gold,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.20,
-    shadowRadius: 8,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.45,
+    shadowRadius: 16,
+    elevation: 10,
   },
   dpImage: {
     width: '100%',
     height: '100%',
-    borderRadius: 39,
+    borderRadius: 45,
   },
   avatarCircle: {
     width: '100%',
     height: '100%',
-    borderRadius: 39,
-    backgroundColor: 'rgba(240, 165, 0, 0.12)',
+    borderRadius: 45,
+    backgroundColor: 'rgba(240, 165, 0, 0.14)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   avatarText: {
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: '800',
     color: C.gold,
     letterSpacing: 0.5,
@@ -279,51 +307,51 @@ const s = StyleSheet.create({
     position: 'absolute',
     bottom: -1,
     right: -1,
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: '#18191E',
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#121318',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1.5,
     borderColor: C.gold,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.4,
-    shadowRadius: 3,
-    elevation: 3,
+    shadowOpacity: 0.45,
+    shadowRadius: 4,
+    elevation: 4,
   },
   profileDetails: {
     flex: 1,
   },
   displayName: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '800',
     color: C.white,
-    letterSpacing: 0.2,
+    letterSpacing: 0.3,
     marginBottom: 2,
   },
   userId: {
-    fontSize: 13,
-    color: '#8E8E93',
+    fontSize: 13.5,
+    color: '#9CA3AF',
     fontWeight: '500',
-    marginBottom: 10,
+    marginBottom: 12,
   },
   editProfileBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(240, 165, 0, 0.12)',
+    backgroundColor: 'rgba(240, 165, 0, 0.14)',
     borderWidth: 1.2,
-    borderColor: 'rgba(240, 165, 0, 0.40)',
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 12,
+    borderColor: 'rgba(240, 165, 0, 0.50)',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
     alignSelf: 'flex-start',
   },
   editProfileBtnText: {
     color: C.gold,
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: '700',
     letterSpacing: 0.2,
   },
@@ -331,60 +359,74 @@ const s = StyleSheet.create({
   // ── Badges ──
   badgesRow: {
     flexDirection: 'row',
-    gap: 8,
-    marginTop: 16,
+    gap: 10,
+    marginTop: 18,
   },
   badge: {
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 20,
     borderWidth: 1,
   },
   badgeGents: {
-    backgroundColor: 'rgba(56, 189, 248, 0.08)',
-    borderColor: 'rgba(56, 189, 248, 0.30)',
+    backgroundColor: 'rgba(56, 189, 248, 0.10)',
+    borderColor: 'rgba(56, 189, 248, 0.35)',
   },
   badgeTextGents: {
     color: '#38BDF8',
-    fontSize: 11.5,
+    fontSize: 12.5,
     fontWeight: '700',
     letterSpacing: 0.2,
   },
   badgeLadies: {
-    backgroundColor: 'rgba(240, 98, 146, 0.08)',
-    borderColor: 'rgba(240, 98, 146, 0.30)',
+    backgroundColor: 'rgba(240, 98, 146, 0.10)',
+    borderColor: 'rgba(240, 98, 146, 0.35)',
   },
   badgeTextLadies: {
     color: '#F06292',
-    fontSize: 11.5,
+    fontSize: 12.5,
     fontWeight: '700',
     letterSpacing: 0.2,
   },
   badgeRole: {
-    backgroundColor: 'rgba(240, 165, 0, 0.08)',
-    borderColor: 'rgba(240, 165, 0, 0.30)',
+    backgroundColor: 'rgba(240, 165, 0, 0.10)',
+    borderColor: 'rgba(240, 165, 0, 0.38)',
   },
   badgeTextRole: {
     color: C.gold,
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: '800',
-    letterSpacing: 0.6,
+    letterSpacing: 0.8,
   },
   badgeText: {},
 
   // ── Menu Groups ──
   menuGroup: {
-    marginBottom: 20,
+    marginBottom: 22,
     paddingHorizontal: 20,
   },
-  sectionTitle: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#8E8E93',
-    letterSpacing: 1.8,
-    textTransform: 'uppercase',
+  sectionTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginBottom: 12,
     marginLeft: 2,
+  },
+  sectionBar: {
+    width: 3,
+    height: 14,
+    borderRadius: 2,
+    backgroundColor: C.gold,
+    marginRight: 8,
+  },
+  sectionTitle: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#E5E7EB',
+    letterSpacing: 2.0,
+    textTransform: 'uppercase',
   },
 
   // ── Card Containers ──
