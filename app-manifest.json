@@ -3,10 +3,10 @@
   "repo": "Tushpendra-Kumar/ChronaBook-App-",
   "branch": "main",
   "version": "0.0.12",
-  "buildNumber": 17,
-  "versionCode": 17,
+  "buildNumber": 18,
+  "versionCode": 18,
   "releasedAt": "2026-12-15",
-  "notes": "Fix Rename Display Name modal keyboard overlap on Android",
+  "notes": "Redesign Profile screen to match reference and fix Rename modal keyboard",
   "releaseUrl": "https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest",
   "downloadUrl": "https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest/download/ChronaBook.apk",
   "manifestUrl": "https://raw.githubusercontent.com/Tushpendra-Kumar/ChronaBook-App-/main/app-manifest.json"
