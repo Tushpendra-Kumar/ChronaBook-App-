@@ -22,13 +22,13 @@ const SectionTitle = ({ title }) => (
 const SettingRow = ({ icon: Icon, title, desc, onPress }) => (
   <TouchableOpacity style={s.row} onPress={onPress} activeOpacity={0.7}>
     <View style={s.iconWrap}>
-      <Icon size={20} color={C.white} />
+      <Icon size={20} color="#111216" />
     </View>
     <View style={s.rowContent}>
       <Text style={s.rowTitle}>{title}</Text>
       {desc ? <Text style={s.rowDesc}>{desc}</Text> : null}
     </View>
-    <ChevronRight size={18} color={C.textMuted} />
+    <ChevronRight size={18} color="#9CA3AF" />
   </TouchableOpacity>
 );
 
@@ -63,13 +63,13 @@ const ReminderSettingRow = ({ title, desc, value, onValueChange, timing = '24h',
       <Switch
         value={value}
         onValueChange={onValueChange}
-        trackColor={{ false: '#333', true: C.gold }}
-        thumbColor={C.white}
+        trackColor={{ false: '#D1D5DB', true: '#111216' }}
+        thumbColor="#FFFFFF"
       />
     </View>
     {value && (
       <View style={s.timingRow}>
-        <Clock size={12} color={C.gold} style={{ marginRight: 4 }} />
+        <Clock size={12} color="#111216" style={{ marginRight: 4 }} />
         {REMINDER_TIMINGS.map((opt) => {
           const active = timing === opt.key;
           return (
@@ -262,35 +262,31 @@ export default function SettingsScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
   scroll: { padding: 16, paddingBottom: 40 },
-  sectionTitle: { fontSize: 11, fontWeight: '600', color: '#636366', letterSpacing: 0.6, textTransform: 'uppercase', marginLeft: 8, marginBottom: 8, marginTop: 24 },
+  sectionTitle: { fontSize: 11, fontWeight: '700', color: '#6E6E73', letterSpacing: 0.8, textTransform: 'uppercase', marginLeft: 8, marginBottom: 8, marginTop: 22 },
   card: { 
-    backgroundColor: 'rgba(17, 21, 30, 0.85)', 
+    backgroundColor: '#FFFFFF', 
     borderRadius: 18, 
     borderWidth: 1, 
-    borderColor: 'rgba(255, 255, 255, 0.08)', 
+    borderColor: 'rgba(0, 0, 0, 0.06)', 
     overflow: 'hidden',
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.03,
-    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.04,
+    shadowRadius: 12,
     elevation: 2,
-    ...(Platform.OS === 'web' ? {
-      backdropFilter: 'blur(20px) saturate(180%)',
-      WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-    } : {}),
   },
   row: { flexDirection: 'row', alignItems: 'center', padding: 16, minHeight: 44 },
-  iconWrap: { width: 36, height: 36, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.06)', justifyContent: 'center', alignItems: 'center', marginRight: 14 },
+  iconWrap: { width: 36, height: 36, borderRadius: 11, backgroundColor: '#F2F2F7', justifyContent: 'center', alignItems: 'center', marginRight: 14 },
   rowContent: { flex: 1, paddingRight: 16 },
-  rowTitle: { fontSize: 15, fontWeight: '600', color: C.white, marginBottom: 2 },
-  rowDesc: { fontSize: 12.5, color: '#636366', fontWeight: '400' },
-  divider: { height: 1, backgroundColor: 'rgba(255, 255, 255, 0.06)', marginLeft: 66 },
+  rowTitle: { fontSize: 15, fontWeight: '600', color: '#111216', marginBottom: 2 },
+  rowDesc: { fontSize: 12.5, color: '#6E6E73', fontWeight: '400' },
+  divider: { height: 1, backgroundColor: 'rgba(0, 0, 0, 0.06)', marginLeft: 66 },
   aboutRow: { flexDirection: 'row', alignItems: 'center', padding: 20 },
-  aboutTitle: { fontSize: 16.5, fontWeight: '700', color: C.gold, marginBottom: 4 },
-  aboutDesc: { fontSize: 13.5, color: C.textSecondary, fontWeight: '500', marginBottom: 2 },
-  aboutPowered: { fontSize: 11, color: '#636366' },
+  aboutTitle: { fontSize: 16.5, fontWeight: '800', color: '#111216', marginBottom: 4 },
+  aboutDesc: { fontSize: 13.5, color: '#4B5563', fontWeight: '500', marginBottom: 2 },
+  aboutPowered: { fontSize: 11, color: '#6E6E73' },
   timingRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -303,21 +299,21 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: '#F2F2F7',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(0, 0, 0, 0.08)',
   },
   timingChipActive: {
-    backgroundColor: 'rgba(240, 165, 0, 0.16)',
-    borderColor: C.gold,
+    backgroundColor: '#111216',
+    borderColor: '#111216',
   },
   timingChipText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#9CA3AF',
+    color: '#4B5563',
   },
   timingChipTextActive: {
-    color: C.gold,
+    color: '#FFFFFF',
     fontWeight: '700',
   },
   adminBanner: { backgroundColor: 'rgba(240, 165, 0, 0.12)', padding: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(240, 165, 0, 0.3)', alignItems: 'center', marginTop: 40, marginBottom: 10 },

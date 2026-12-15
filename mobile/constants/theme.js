@@ -87,35 +87,38 @@ export const AppleMaterials = {
 
 // ── Accent color maps ──────────────────────────────────────────────────────────
 const ACCENT_MAP = {
-  Gold:   { primary: '#F0A500', border: 'rgba(240,165,0,0.35)',   dim: 'rgba(240,165,0,0.15)' },
-  Blue:   { primary: '#007AFF', border: 'rgba(0,122,255,0.35)',   dim: 'rgba(0,122,255,0.15)' }, // Apple iOS Blue
-  Green:  { primary: '#34C759', border: 'rgba(52,199,89,0.35)',   dim: 'rgba(52,199,89,0.15)' }, // Apple iOS Green
-  Purple: { primary: '#AF52DE', border: 'rgba(175,82,222,0.35)', dim: 'rgba(175,82,222,0.15)' }, // Apple iOS Purple
-  Red:    { primary: '#FF3B30', border: 'rgba(255,59,48,0.35)',   dim: 'rgba(255,59,48,0.15)' }, // Apple iOS Red
+  Monochrome: { primary: '#111216', border: 'rgba(17,18,22,0.16)', dim: 'rgba(17,18,22,0.06)' },
+  Gold:       { primary: '#F0A500', border: 'rgba(240,165,0,0.35)', dim: 'rgba(240,165,0,0.15)' },
+  Blue:       { primary: '#007AFF', border: 'rgba(0,122,255,0.35)', dim: 'rgba(0,122,255,0.15)' },
+  Green:      { primary: '#34C759', border: 'rgba(52,199,89,0.35)', dim: 'rgba(52,199,89,0.15)' },
+  Purple:     { primary: '#AF52DE', border: 'rgba(175,82,222,0.35)', dim: 'rgba(175,82,222,0.15)' },
+  Red:        { primary: '#FF3B30', border: 'rgba(255,59,48,0.35)', dim: 'rgba(255,59,48,0.15)' },
 };
 
-// ── Base dark theme (Apple iOS Dark Glass Palette) ───────────────────────────
+// ── Base Apple Monochrome Light Palette ───────────────────────────────────────
 export const C = {
-  bg: '#06080D',
-  surface: 'rgba(17, 21, 30, 0.85)',
-  card: 'rgba(17, 21, 30, 0.85)',
-  border: 'rgba(255, 255, 255, 0.08)',
-  cardBorder: 'rgba(255, 255, 255, 0.08)',
-  input: 'rgba(255, 255, 255, 0.05)',
-  inputBorder: 'rgba(255, 255, 255, 0.10)',
+  bg: '#F5F5F7',
+  surface: '#FFFFFF',
+  card: '#FFFFFF',
+  border: 'rgba(0, 0, 0, 0.06)',
+  cardBorder: 'rgba(0, 0, 0, 0.06)',
+  input: '#EFEFF4',
+  inputBorder: 'rgba(0, 0, 0, 0.08)',
+  ink: '#111216',
+  inkText: '#FFFFFF',
   gold: '#F0A500',
-  goldDim: 'rgba(240, 165, 0, 0.15)',
+  goldDim: 'rgba(240, 165, 0, 0.14)',
   goldBorder: 'rgba(240, 165, 0, 0.35)',
-  goldCard: 'rgba(26, 21, 14, 0.90)',
-  white: '#FFFFFF',
-  textSecondary: '#D0D0D0',
-  textMuted: '#636366', // Apple iOS Secondary Label
-  success: '#34C759',
-  successBg: 'rgba(52,199,89,0.12)',
-  successBorder: 'rgba(52,199,89,0.3)',
-  error: '#FF3B30',
-  errorBg: 'rgba(255,59,48,0.12)',
-  errorBorder: 'rgba(255,59,48,0.3)',
+  goldCard: '#111216',
+  white: '#111216',
+  textSecondary: '#4B5563',
+  textMuted: '#6E6E73',
+  success: '#16A34A',
+  successBg: 'rgba(22,163,74,0.10)',
+  successBorder: 'rgba(22,163,74,0.25)',
+  error: '#DC2626',
+  errorBg: 'rgba(220,38,38,0.08)',
+  errorBorder: 'rgba(220,38,38,0.22)',
   // ── Personalization scaling tokens ──
   __textScale: 1.0,
   __density: 1.0,
@@ -162,11 +165,11 @@ C.sp = (n) => Math.round(n * C.__density);
 
 // ── applyThemeTokens — mutates C in-place on pref change ─────────────────────
 export const applyThemeTokens = (prefs, resolvedTheme) => {
-  const appearance = resolvedTheme || prefs.theme || 'Dark';
-  const overrides = appearance === 'Light' ? LIGHT_OVERRIDES : DARK_OVERRIDES;
+  const appearance = resolvedTheme || prefs.theme || 'Light';
+  const overrides = appearance === 'Dark' ? DARK_OVERRIDES : LIGHT_OVERRIDES;
   Object.assign(C, overrides);
 
-  const accent = ACCENT_MAP[prefs.accent] || ACCENT_MAP.Gold;
+  const accent = ACCENT_MAP[prefs.accent] || ACCENT_MAP.Monochrome;
   C.gold = accent.primary;
   C.goldDim = accent.dim;
   C.goldBorder = accent.border;

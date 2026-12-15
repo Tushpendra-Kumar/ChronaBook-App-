@@ -95,7 +95,7 @@ const stackOpts = {
     const isMain = !back;
     return <AppHeader navigation={navigation} title={title} isMain={isMain} back={back} />;
   },
-  contentStyle: { backgroundColor: '#06080D' },
+  contentStyle: { backgroundColor: '#F5F5F7' },
 };
 
 // ─── HOME STACK ──────────────────────────────────────────────────────────────
@@ -229,17 +229,17 @@ const TabIcon = ({ Icon, label, focused }) => (
   <View style={tabStyles.iconWrap}>
     <Icon 
       size={21} 
-      color={focused ? '#F59E0B' : '#718096'} 
-      strokeWidth={focused ? 2.3 : 1.9}
+      color={focused ? '#111216' : '#8E8E93'} 
+      strokeWidth={focused ? 2.4 : 1.9}
     />
     <Text 
       style={[
         tabStyles.label, 
         { 
-          color: focused ? '#F59E0B' : '#718096', 
+          color: focused ? '#111216' : '#8E8E93', 
           fontWeight: focused ? '700' : '500' 
         }
-      ]} 
+      ]}  
       numberOfLines={1}
       ellipsizeMode="clip"
     >
@@ -293,14 +293,14 @@ export default function UserTabNavigator() {
 
 const tabStyles = StyleSheet.create({
   tabBar: {
-    backgroundColor: 'rgba(10, 14, 23, 0.90)',
-    borderTopColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
+    borderTopColor: 'rgba(0, 0, 0, 0.08)',
     borderTopWidth: 0.5,
     paddingTop: 6,
-    elevation: 8,
+    elevation: 10,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.04, // Soft luxury elevation
+    shadowOpacity: 0.06,
     shadowRadius: 16,
     ...(Platform.OS === 'web' ? {
       backdropFilter: 'blur(20px) saturate(180%)',
@@ -317,12 +317,6 @@ const tabStyles = StyleSheet.create({
     backgroundColor: 'transparent' 
   },
   activeIndicatorFocused: {
-    backgroundColor: '#F0A500',
-    shadowColor: '#F0A500',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 4,
-    elevation: 2,
-    ...(Platform.OS === 'web' ? { boxShadow: '0 0 6px rgba(240, 165, 0, 0.6)' } : {}),
+    backgroundColor: '#111216',
   },
 });

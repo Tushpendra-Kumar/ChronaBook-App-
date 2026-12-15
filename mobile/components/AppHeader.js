@@ -51,11 +51,11 @@ export default function AppHeader({ navigation, title, isMain, back }) {
       <View style={s.header}>
         {isMain ? (
           <TouchableOpacity onPress={() => setDrawerVisible(true)} style={s.headerBtn} activeOpacity={0.7}>
-            <Menu size={22} color="#FFFFFF" strokeWidth={2.2} />
+            <Menu size={21} color="#111216" strokeWidth={2.2} />
           </TouchableOpacity>
         ) : back ? (
           <TouchableOpacity onPress={() => navigation.goBack()} style={s.headerBtn} activeOpacity={0.7}>
-            <ChevronLeft size={24} color="#FFFFFF" strokeWidth={2.2} />
+            <ChevronLeft size={23} color="#111216" strokeWidth={2.2} />
           </TouchableOpacity>
         ) : (
           <View style={s.headerBtn} />
@@ -71,7 +71,7 @@ export default function AppHeader({ navigation, title, isMain, back }) {
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           {(isMain || title === 'Profile' || title === 'My Profile') ? (
             <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={s.headerBtn} activeOpacity={0.7}>
-              <Settings size={21} color="#FFFFFF" strokeWidth={2.0} />
+              <Settings size={20} color="#111216" strokeWidth={2.0} />
             </TouchableOpacity>
           ) : (
             <View style={{ width: 42 }} />
@@ -96,9 +96,9 @@ export default function AppHeader({ navigation, title, isMain, back }) {
 
 const s = StyleSheet.create({
   headerWrapper: {
-    backgroundColor: 'rgba(6, 8, 13, 0.92)',
+    backgroundColor: 'rgba(245, 245, 247, 0.94)',
     borderBottomWidth: 0.5,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    borderBottomColor: 'rgba(0, 0, 0, 0.08)',
     ...(Platform.OS === 'web' ? {
       backdropFilter: 'blur(20px) saturate(180%)',
       WebkitBackdropFilter: 'blur(20px) saturate(180%)',
@@ -113,32 +113,34 @@ const s = StyleSheet.create({
     minHeight: 44, // Apple HIG min touch target
   },
   headerBtn: { 
-    width: 44, 
-    height: 44, 
+    width: 42, 
+    height: 42, 
     alignItems: 'center', 
     justifyContent: 'center', 
-    borderRadius: 22, // Apple circular button
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    borderRadius: 21, // Apple circular button
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 0, 0, 0.06)',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 1,
   },
   titleContainer: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { 
     fontSize: 17, // Apple iOS Headline scale
     fontWeight: '700', // Disciplined executive weight
-    color: '#FFFFFF', 
+    color: '#111216', 
     textAlign: 'center', 
     letterSpacing: -0.3,
   },
   headerTitleAccent: { 
-    width: 28, 
-    height: 3, 
+    width: 24, 
+    height: 2.5, 
     borderRadius: 1.5, 
-    backgroundColor: '#F0A500', 
+    backgroundColor: '#111216', 
     marginTop: 3,
-    shadowColor: '#F0A500',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 4,
-    elevation: 2,
   },
   modeToggleBadge: {
     backgroundColor: 'rgba(240, 165, 0, 0.12)',

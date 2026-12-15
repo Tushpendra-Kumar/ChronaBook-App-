@@ -88,7 +88,7 @@ export default function AppUpdatesCard({ style }) {
       <View style={styles.cardHeader}>
         <View style={styles.headerLeft}>
           <View style={styles.iconCircle}>
-            <Feather name="arrow-up-circle" size={20} color="#F0A500" />
+            <Feather name="arrow-up-circle" size={20} color="#111216" />
           </View>
           <View>
             <Text style={styles.title}>App Updates</Text>
@@ -109,12 +109,12 @@ export default function AppUpdatesCard({ style }) {
       >
         {status === 'checking' ? (
           <View style={styles.btnRow}>
-            <ActivityIndicator size="small" color="#F0A500" style={{ marginRight: 8 }} />
+            <ActivityIndicator size="small" color="#FFFFFF" style={{ marginRight: 8 }} />
             <Text style={styles.checkBtnText}>Checking GitHub...</Text>
           </View>
         ) : (
           <View style={styles.btnRow}>
-            <Feather name="refresh-cw" size={16} color="#000000" style={{ marginRight: 8 }} />
+            <Feather name="refresh-cw" size={16} color="#FFFFFF" style={{ marginRight: 8 }} />
             <Text style={styles.checkBtnText}>Check for Updates</Text>
           </View>
         )}
@@ -206,20 +206,16 @@ export default function AppUpdatesCard({ style }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: 'rgba(17, 21, 30, 0.85)',
+    backgroundColor: '#FFFFFF',
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(0, 0, 0, 0.06)',
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.03,
-    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.04,
+    shadowRadius: 12,
     elevation: 2,
-    ...(Platform.OS === 'web' ? {
-      backdropFilter: 'blur(20px) saturate(180%)',
-      WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-    } : {}),
   },
   cardHeader: {
     flexDirection: 'row',
@@ -236,39 +232,37 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(240, 165, 0, 0.12)',
+    backgroundColor: '#F2F2F7',
     borderWidth: 1,
-    borderColor: 'rgba(240, 165, 0, 0.25)',
+    borderColor: 'rgba(0, 0, 0, 0.06)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   title: {
     fontSize: 16.5,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: '#111216',
     letterSpacing: -0.2,
   },
   subtitle: {
     fontSize: 12.5,
-    color: '#636366',
+    color: '#6E6E73',
     marginTop: 2,
     fontWeight: '400',
   },
   versionPill: {
-    backgroundColor: 'rgba(240, 165, 0, 0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(240, 165, 0, 0.35)',
+    backgroundColor: '#111216',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 20,
   },
   versionPillText: {
-    color: '#F0A500',
+    color: '#FFFFFF',
     fontSize: 12,
     fontWeight: '700',
   },
   checkBtn: {
-    backgroundColor: '#F0A500',
+    backgroundColor: '#111216',
     borderRadius: 14,
     paddingVertical: 12,
     minHeight: 44,
@@ -276,14 +270,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkBtnDisabled: {
-    backgroundColor: 'rgba(240, 165, 0, 0.25)',
+    backgroundColor: '#4B5563',
   },
   btnRow: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   checkBtnText: {
-    color: '#000000',
+    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '700',
   },

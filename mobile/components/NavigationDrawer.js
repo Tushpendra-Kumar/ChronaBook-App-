@@ -26,8 +26,8 @@ const ROUTE_MAP = {
   Settings: 'Settings',
 };
 
-function DrawerItem({ icon: Icon, label, onPress, isActive, color = C.gold }) {
-  const iconColor = isActive ? C.gold : color;
+function DrawerItem({ icon: Icon, label, onPress, isActive, color = '#111216' }) {
+  const iconColor = isActive ? '#FFFFFF' : '#111216';
   return (
     <TouchableOpacity
       style={[s.itemCard, isActive && s.itemCardActive]}
@@ -37,8 +37,8 @@ function DrawerItem({ icon: Icon, label, onPress, isActive, color = C.gold }) {
       <View style={[
         s.iconWrap,
         {
-          backgroundColor: isActive ? 'rgba(240, 165, 0, 0.15)' : (color + '14'),
-          borderColor: isActive ? 'rgba(240, 165, 0, 0.38)' : (color + '26'),
+          backgroundColor: isActive ? 'rgba(255, 255, 255, 0.14)' : '#F2F2F7',
+          borderColor: isActive ? 'rgba(255, 255, 255, 0.20)' : 'rgba(0, 0, 0, 0.06)',
         }
       ]}>
         <Icon
@@ -50,7 +50,7 @@ function DrawerItem({ icon: Icon, label, onPress, isActive, color = C.gold }) {
       <Text style={[s.itemLabel, isActive && s.itemLabelActive]}>{label}</Text>
       <ChevronRight
         size={15}
-        color={isActive ? C.gold : 'rgba(255, 255, 255, 0.28)'}
+        color={isActive ? '#FFFFFF' : '#9CA3AF'}
         strokeWidth={2}
         style={s.chevron}
       />
@@ -115,7 +115,7 @@ export default function NavigationDrawer({
   const topInset = Math.max(insets.top || 0, statusBarHeight) + 16;
   const bottomInset = Math.max(insets.bottom || 0, 16);
 
-  const ringColor = 'rgba(240, 165, 0, 0.65)';
+  const ringColor = '#111216';
 
   const backdropOpacity = backdropAnim.interpolate({
     inputRange: [0, 1],
@@ -154,7 +154,7 @@ export default function NavigationDrawer({
                 </View>
               </TouchableOpacity>
               <TouchableOpacity onPress={onClose} style={s.closeBtn} activeOpacity={0.75}>
-                <X size={18} color="rgba(255, 255, 255, 0.70)" strokeWidth={2.2} />
+                <X size={18} color="#111216" strokeWidth={2.2} />
               </TouchableOpacity>
             </View>
 
@@ -195,27 +195,22 @@ const s = StyleSheet.create({
     top: 0,
     bottom: 0,
     width: DRAWER_WIDTH,
-    backgroundColor: 'rgba(10, 14, 23, 0.96)',
+    backgroundColor: '#F5F5F7',
     elevation: 20,
     shadowColor: '#000',
     shadowOffset: { width: 8, height: 0 },
-    shadowOpacity: 0.65,
+    shadowOpacity: 0.18,
     shadowRadius: 20,
     borderRightWidth: 1,
-    borderRightColor: 'rgba(255, 255, 255, 0.08)',
+    borderRightColor: 'rgba(0, 0, 0, 0.08)',
   },
   glowEdge: {
     position: 'absolute',
     right: 0,
     top: 0,
     bottom: 0,
-    width: 1.5,
-    backgroundColor: 'rgba(240, 165, 0, 0.40)',
-    shadowColor: C.gold,
-    shadowOffset: { width: 1, height: 0 },
-    shadowOpacity: 0.35,
-    shadowRadius: 6,
-    elevation: 3,
+    width: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.08)',
   },
   header: {
     flexDirection: 'row',
@@ -238,13 +233,13 @@ const s = StyleSheet.create({
     borderWidth: 2,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(240, 165, 0, 0.12)',
+    backgroundColor: '#111216',
     overflow: 'hidden',
   },
   avatarInitials: {
     fontSize: 18,
     fontWeight: '800',
-    color: C.gold,
+    color: '#FFFFFF',
     letterSpacing: 0.5,
   },
   avatarImage: {
@@ -259,12 +254,12 @@ const s = StyleSheet.create({
   userName: {
     fontSize: 16.5,
     fontWeight: '800',
-    color: C.white,
+    color: '#111216',
     letterSpacing: 0.2,
   },
   userId: {
     fontSize: 12.5,
-    color: '#8E8E93',
+    color: '#6E6E73',
     marginTop: 2,
     fontWeight: '500',
   },
@@ -272,15 +267,15 @@ const s = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(0, 0, 0, 0.08)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   headerDivider: {
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: 'rgba(0, 0, 0, 0.06)',
     marginHorizontal: 16,
     marginBottom: 10,
   },
@@ -299,19 +294,19 @@ const s = StyleSheet.create({
     paddingHorizontal: 13,
     borderRadius: 16,
     minHeight: 44, // Apple HIG min touch target
-    backgroundColor: 'rgba(255, 255, 255, 0.035)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.07)',
+    borderColor: 'rgba(0, 0, 0, 0.06)',
     marginBottom: 8,
   },
   itemCardActive: {
-    backgroundColor: 'rgba(240, 165, 0, 0.10)',
-    borderColor: 'rgba(240, 165, 0, 0.42)',
-    shadowColor: C.gold,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.18,
-    shadowRadius: 6,
-    elevation: 2,
+    backgroundColor: '#111216',
+    borderColor: '#111216',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 3,
   },
   iconWrap: {
     width: 38,
@@ -326,11 +321,11 @@ const s = StyleSheet.create({
     marginLeft: 12,
     fontSize: 14.5,
     fontWeight: '600',
-    color: 'rgba(255, 255, 255, 0.88)',
+    color: '#111216',
     letterSpacing: 0.1,
   },
   itemLabelActive: {
-    color: C.gold,
+    color: '#FFFFFF',
     fontWeight: '700',
   },
   chevron: {

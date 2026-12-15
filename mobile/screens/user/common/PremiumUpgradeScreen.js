@@ -166,7 +166,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
           style={s.backBtn}
           activeOpacity={0.75}
         >
-          <ChevronLeft size={22} color="#FFFFFF" strokeWidth={2.2} />
+          <ChevronLeft size={22} color="#111216" strokeWidth={2.2} />
         </TouchableOpacity>
         <View style={s.topBarTitles}>
           <Text style={s.headerTitle}>Lifetime Premium</Text>
@@ -177,7 +177,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
             <ActivityIndicator size="small" color={C.gold} />
           ) : (
             <>
-              <RefreshCw size={15} color={C.gold} />
+              <RefreshCw size={15} color="#FFFFFF" />
               <Text style={s.restoreBtnText}>Sync</Text>
             </>
           )}
@@ -233,9 +233,9 @@ export default function PremiumUpgradeScreen({ navigation }) {
                 onPress={handleOpenCashfreeCheckout}
                 activeOpacity={0.85}
               >
-                <Lock size={16} color="#000000" />
+                <Lock size={16} color="#FFFFFF" />
                 <Text style={s.payBtnText}>Pay ₹{amount} via Cashfree PG</Text>
-                <ExternalLink size={15} color="#000000" />
+                <ExternalLink size={15} color="#FFFFFF" />
               </TouchableOpacity>
               <View style={s.shieldRow}>
                 <ShieldCheck size={14} color="#34C759" />
@@ -322,106 +322,112 @@ export default function PremiumUpgradeScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
   topBar: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 16, paddingBottom: 12,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: 'rgba(245, 245, 247, 0.96)',
+    borderBottomWidth: 1, borderBottomColor: 'rgba(0,0,0,0.06)',
   },
   backBtn: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1, borderColor: 'rgba(0,0,0,0.06)',
     alignItems: 'center', justifyContent: 'center',
   },
   topBarTitles: { alignItems: 'center' },
-  headerTitle: { color: '#FFFFFF', fontSize: 17, fontWeight: '700' },
-  headerSubtitle: { color: '#636366', fontSize: 12 },
+  headerTitle: { color: '#111216', fontSize: 17, fontWeight: '700' },
+  headerSubtitle: { color: '#6E6E73', fontSize: 12 },
   restoreBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: 'rgba(240,165,0,0.12)', borderWidth: 1, borderColor: 'rgba(240,165,0,0.3)',
-    paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, minHeight: 34,
+    backgroundColor: '#111216',
+    paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, minHeight: 34,
   },
-  restoreBtnText: { color: C.gold, fontSize: 12, fontWeight: '700' },
+  restoreBtnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   scroll: { padding: 16, paddingBottom: 40 },
   activePremCard: {
-    backgroundColor: 'rgba(17, 21, 30, 0.85)', borderRadius: 18, padding: 22, alignItems: 'center',
-    borderWidth: 1, borderColor: 'rgba(52, 199, 89, 0.35)', marginBottom: 18,
+    backgroundColor: '#111216', borderRadius: 18, padding: 22, alignItems: 'center',
+    marginBottom: 18,
   },
   activePremIconWrap: {
-    width: 60, height: 60, borderRadius: 30, backgroundColor: 'rgba(240,165,0,0.14)',
+    width: 60, height: 60, borderRadius: 30, backgroundColor: 'rgba(255,255,255,0.12)',
     alignItems: 'center', justifyContent: 'center', marginBottom: 12,
   },
   activePremTitle: { color: '#FFFFFF', fontSize: 20, fontWeight: '700', marginBottom: 6 },
-  activePremSub: { color: '#D0D0D0', fontSize: 13.5, textAlign: 'center', lineHeight: 20, marginBottom: 14 },
+  activePremSub: { color: '#9CA3AF', fontSize: 13.5, textAlign: 'center', lineHeight: 20, marginBottom: 14 },
   activePremBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: 'rgba(52,199,89,0.15)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.12)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999,
   },
-  activePremBadgeText: { color: '#34C759', fontSize: 11, fontWeight: '700' },
+  activePremBadgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
   heroCard: {
-    backgroundColor: 'rgba(17, 21, 30, 0.85)', borderRadius: 18, padding: 20,
-    borderWidth: 1, borderColor: 'rgba(240, 165, 0, 0.35)', marginBottom: 16, alignItems: 'center',
+    backgroundColor: '#111216', borderRadius: 20, padding: 20,
+    marginBottom: 16, alignItems: 'center',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.14, shadowRadius: 14, elevation: 5,
   },
   heroCrownBadge: {
-    width: 52, height: 52, borderRadius: 16, backgroundColor: 'rgba(240,165,0,0.14)',
+    width: 52, height: 52, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.12)',
     alignItems: 'center', justifyContent: 'center', marginBottom: 10,
   },
-  heroPlanName: { color: '#FFFFFF', fontSize: 20, fontWeight: '700', marginBottom: 8 },
+  heroPlanName: { color: '#FFFFFF', fontSize: 20, fontWeight: '800', marginBottom: 8 },
   priceRow: { flexDirection: 'row', alignItems: 'baseline', marginBottom: 8 },
-  priceSymbol: { color: C.gold, fontSize: 22, fontWeight: '700', marginRight: 2 },
-  priceAmount: { color: '#FFFFFF', fontSize: 38, fontWeight: '700', letterSpacing: -1 },
+  priceSymbol: { color: '#FFFFFF', fontSize: 22, fontWeight: '700', marginRight: 2 },
+  priceAmount: { color: '#FFFFFF', fontSize: 38, fontWeight: '800', letterSpacing: -1 },
   oneTimePill: {
-    backgroundColor: 'rgba(52,199,89,0.16)', borderWidth: 1, borderColor: 'rgba(52,199,89,0.35)',
-    paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, marginLeft: 10,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, marginLeft: 10,
   },
-  oneTimePillText: { color: '#34C759', fontSize: 10.5, fontWeight: '700' },
-  heroTagline: { color: '#8E8E93', fontSize: 13, textAlign: 'center', lineHeight: 19 },
+  oneTimePillText: { color: '#111216', fontSize: 10.5, fontWeight: '800' },
+  heroTagline: { color: '#9CA3AF', fontSize: 13, textAlign: 'center', lineHeight: 19 },
   checkoutCard: {
-    backgroundColor: 'rgba(17, 21, 30, 0.85)', borderRadius: 18, padding: 18,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', marginBottom: 20,
+    backgroundColor: '#FFFFFF', borderRadius: 18, padding: 18,
+    borderWidth: 1, borderColor: 'rgba(0,0,0,0.06)', marginBottom: 20,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.04, shadowRadius: 10, elevation: 2,
   },
-  checkoutTitle: { color: '#FFFFFF', fontSize: 16.5, fontWeight: '700', marginBottom: 4 },
-  checkoutSub: { color: '#636366', fontSize: 12.5, marginBottom: 12 },
+  checkoutTitle: { color: '#111216', fontSize: 16.5, fontWeight: '700', marginBottom: 4 },
+  checkoutSub: { color: '#6E6E73', fontSize: 12.5, marginBottom: 12 },
   phoneInput: {
-    backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 14, borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)', color: '#FFFFFF', fontSize: 14,
+    backgroundColor: '#F2F2F7', borderRadius: 14, borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.08)', color: '#111216', fontSize: 14,
     paddingHorizontal: 14, height: 46, marginBottom: 12,
   },
   payBtn: {
-    backgroundColor: C.gold, borderRadius: 16, minHeight: 48,
+    backgroundColor: '#111216', borderRadius: 16, minHeight: 48,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
   },
-  payBtnText: { color: '#000000', fontSize: 15, fontWeight: '700' },
+  payBtnText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
   shieldRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 12 },
-  shieldText: { color: '#34C759', fontSize: 11.5, fontWeight: '500' },
+  shieldText: { color: '#16A34A', fontSize: 11.5, fontWeight: '600' },
   featuresBlock: { marginBottom: 16 },
-  sectionHeader: { color: '#636366', fontSize: 11, fontWeight: '600', letterSpacing: 0.6, marginBottom: 10, marginLeft: 4 },
+  sectionHeader: { color: '#6E6E73', fontSize: 11, fontWeight: '700', letterSpacing: 0.8, marginBottom: 10, marginLeft: 4 },
   featuresCard: {
-    backgroundColor: 'rgba(17, 21, 30, 0.85)', borderRadius: 18, padding: 16,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', gap: 14,
+    backgroundColor: '#FFFFFF', borderRadius: 18, padding: 16,
+    borderWidth: 1, borderColor: 'rgba(0,0,0,0.06)', gap: 14,
   },
   featureRow: { flexDirection: 'row', alignItems: 'flex-start' },
-  featureTitle: { color: '#FFFFFF', fontSize: 14.5, fontWeight: '600' },
-  featureDesc: { color: '#636366', fontSize: 12.5, marginTop: 2, lineHeight: 17 },
+  featureTitle: { color: '#111216', fontSize: 14.5, fontWeight: '700' },
+  featureDesc: { color: '#6E6E73', fontSize: 12.5, marginTop: 2, lineHeight: 17 },
   invoiceLinkCard: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: 'rgba(17, 21, 30, 0.85)', borderRadius: 18, padding: 16,
-    borderWidth: 1, borderColor: 'rgba(240, 165, 0, 0.3)', minHeight: 56,
+    backgroundColor: '#FFFFFF', borderRadius: 18, padding: 16,
+    borderWidth: 1, borderColor: 'rgba(0, 0, 0, 0.08)', minHeight: 56,
   },
   invoiceIcon: {
-    width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(240,165,0,0.14)',
+    width: 40, height: 40, borderRadius: 12, backgroundColor: '#F2F2F7',
     alignItems: 'center', justifyContent: 'center',
   },
-  invoiceTitle: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
-  invoiceSub: { color: '#636366', fontSize: 12.5, marginTop: 2 },
+  invoiceTitle: { color: '#111216', fontSize: 15, fontWeight: '700' },
+  invoiceSub: { color: '#6E6E73', fontSize: 12.5, marginTop: 2 },
   webHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)',
+    paddingHorizontal: 16, paddingVertical: 12,
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 1, borderBottomColor: 'rgba(0,0,0,0.08)',
   },
-  webTitle: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  webTitle: { color: '#111216', fontSize: 16, fontWeight: '700' },
   webCloseBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.08)',
+    paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: '#F2F2F7',
   },
-  webCloseText: { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
+  webCloseText: { color: '#111216', fontSize: 13, fontWeight: '600' },
 });

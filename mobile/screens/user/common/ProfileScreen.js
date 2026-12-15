@@ -20,7 +20,7 @@ const MenuItemRow = ({ icon: Icon, title, description, color = C.gold, onPress }
       <Text style={s.menuItemTitle}>{title}</Text>
       {description ? <Text style={s.menuItemDesc}>{description}</Text> : null}
     </View>
-    <ChevronRight size={17} color={C.gold} strokeWidth={2.3} />
+    <ChevronRight size={17} color="#111216" strokeWidth={2.3} />
   </TouchableOpacity>
 );
 
@@ -31,7 +31,7 @@ export default function ProfileScreen() {
 
   const userId = user?.user_id;
   const isLady = user?.gender === 'female';
-  const avatarAccent = isLady ? '#F06292' : C.gold;
+  const avatarAccent = '#111216';
 
   const [displayName, setDisplayName] = useState(user?.display_name || user?.full_name || '');
   const [dpUri, setDpUri] = useState(user?.photo || null);
@@ -128,7 +128,7 @@ export default function ProfileScreen() {
                 )}
               </View>
               <View style={s.cameraOverlay}>
-                <Camera size={13} color={C.gold} strokeWidth={2.2} />
+                <Camera size={13} color="#FFFFFF" strokeWidth={2.2} />
               </View>
             </TouchableOpacity>
 
@@ -140,7 +140,7 @@ export default function ProfileScreen() {
                 style={s.editProfileBtn}
                 activeOpacity={0.75}
               >
-                <Edit2 size={13} color={C.gold} strokeWidth={2.2} />
+                <Edit2 size={13} color="#FFFFFF" strokeWidth={2.2} />
                 <Text style={s.editProfileBtnText}>Edit Profile</Text>
               </TouchableOpacity>
             </View>
@@ -149,7 +149,7 @@ export default function ProfileScreen() {
           {/* ── Badges ── */}
           <View style={s.badgesRow}>
             <View style={[s.badge, isLady ? s.badgeLadies : s.badgeGents]}>
-              <Layers size={13} color={isLady ? '#F06292' : '#38BDF8'} strokeWidth={2.2} />
+              <Layers size={13} color="#111216" strokeWidth={2.2} />
               <Text style={[s.badgeText, isLady ? s.badgeTextLadies : s.badgeTextGents]}>
                 {isLady ? 'Ladies Interface' : 'Gents Interface'}
               </Text>
@@ -249,7 +249,7 @@ export default function ProfileScreen() {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
   scroll: { paddingBottom: 32 },
 
   // ── Profile Hero Section ──
@@ -273,16 +273,16 @@ const s = StyleSheet.create({
     height: 90,
     borderRadius: 45,
     borderWidth: 2,
-    borderColor: C.gold,
-    backgroundColor: '#0D0E11',
+    borderColor: '#111216',
+    backgroundColor: '#111216',
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: C.gold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.45,
-    shadowRadius: 16,
-    elevation: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.14,
+    shadowRadius: 12,
+    elevation: 6,
   },
   dpImage: {
     width: '100%',
@@ -293,14 +293,14 @@ const s = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: 45,
-    backgroundColor: 'rgba(240, 165, 0, 0.14)',
+    backgroundColor: '#111216',
     justifyContent: 'center',
     alignItems: 'center',
   },
   avatarText: {
     fontSize: 32,
     fontWeight: '800',
-    color: C.gold,
+    color: '#FFFFFF',
     letterSpacing: 0.5,
   },
   cameraOverlay: {
@@ -310,14 +310,14 @@ const s = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#121318',
+    backgroundColor: '#111216',
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: C.gold,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.45,
+    shadowOpacity: 0.2,
     shadowRadius: 4,
     elevation: 4,
   },
@@ -327,13 +327,13 @@ const s = StyleSheet.create({
   displayName: {
     fontSize: 24,
     fontWeight: '800',
-    color: C.white,
-    letterSpacing: 0.3,
+    color: '#111216',
+    letterSpacing: 0.2,
     marginBottom: 2,
   },
   userId: {
     fontSize: 13.5,
-    color: '#9CA3AF',
+    color: '#6E6E73',
     fontWeight: '500',
     marginBottom: 12,
   },
@@ -341,16 +341,14 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(240, 165, 0, 0.14)',
-    borderWidth: 1.2,
-    borderColor: 'rgba(240, 165, 0, 0.50)',
+    backgroundColor: '#111216',
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
     alignSelf: 'flex-start',
   },
   editProfileBtnText: {
-    color: C.gold,
+    color: '#FFFFFF',
     fontSize: 13,
     fontWeight: '700',
     letterSpacing: 0.2,
@@ -372,31 +370,31 @@ const s = StyleSheet.create({
     borderWidth: 1,
   },
   badgeGents: {
-    backgroundColor: 'rgba(56, 189, 248, 0.10)',
-    borderColor: 'rgba(56, 189, 248, 0.35)',
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(0, 0, 0, 0.08)',
   },
   badgeTextGents: {
-    color: '#38BDF8',
+    color: '#111216',
     fontSize: 12.5,
     fontWeight: '700',
     letterSpacing: 0.2,
   },
   badgeLadies: {
-    backgroundColor: 'rgba(240, 98, 146, 0.10)',
-    borderColor: 'rgba(240, 98, 146, 0.35)',
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(0, 0, 0, 0.08)',
   },
   badgeTextLadies: {
-    color: '#F06292',
+    color: '#111216',
     fontSize: 12.5,
     fontWeight: '700',
     letterSpacing: 0.2,
   },
   badgeRole: {
-    backgroundColor: 'rgba(240, 165, 0, 0.10)',
-    borderColor: 'rgba(240, 165, 0, 0.38)',
+    backgroundColor: '#111216',
+    borderColor: '#111216',
   },
   badgeTextRole: {
-    color: C.gold,
+    color: '#FFFFFF',
     fontSize: 12,
     fontWeight: '800',
     letterSpacing: 0.8,
@@ -418,27 +416,27 @@ const s = StyleSheet.create({
     width: 3,
     height: 14,
     borderRadius: 2,
-    backgroundColor: C.gold,
+    backgroundColor: '#111216',
     marginRight: 8,
   },
   sectionTitle: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#E5E7EB',
+    color: '#4B5563',
     letterSpacing: 2.0,
     textTransform: 'uppercase',
   },
 
   // ── Card Containers ──
   menuCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.035)',
+    backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(0, 0, 0, 0.06)',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.04,
+    shadowRadius: 10,
     elevation: 2,
     overflow: 'hidden',
   },
@@ -463,40 +461,40 @@ const s = StyleSheet.create({
   menuItemTitle: {
     fontSize: 14.5,
     fontWeight: '700',
-    color: C.white,
-    letterSpacing: 0.2,
+    color: '#111216',
+    letterSpacing: 0.1,
     marginBottom: 2,
   },
   menuItemDesc: {
     fontSize: 11.5,
-    color: '#8E8E93',
+    color: '#6E6E73',
     lineHeight: 15,
     fontWeight: '500',
   },
   menuDivider: {
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: 'rgba(0, 0, 0, 0.06)',
     marginHorizontal: 16,
   },
 
   // ── Modal ──
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.82)',
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
     justifyContent: 'flex-end',
   },
   modal: {
-    backgroundColor: '#121317',
+    backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 24,
     paddingBottom: 40,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(0, 0, 0, 0.08)',
     borderBottomWidth: 0,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.12,
     shadowRadius: 16,
     elevation: 10,
   },
@@ -509,30 +507,30 @@ const s = StyleSheet.create({
   modalTitle: {
     fontSize: 20,
     fontWeight: '800',
-    color: C.white,
+    color: '#111216',
     letterSpacing: 0.2,
   },
   modalSub: {
     fontSize: 13,
-    color: '#8E8E93',
+    color: '#6E6E73',
     marginBottom: 20,
     lineHeight: 18,
   },
   label: {
     fontSize: 11,
     fontWeight: '800',
-    color: C.gold,
+    color: '#111216',
     letterSpacing: 1.5,
     marginBottom: 8,
   },
   input: {
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    backgroundColor: '#F2F2F7',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: 'rgba(0, 0, 0, 0.10)',
     borderRadius: 12,
     padding: 14,
     fontSize: 15,
-    color: C.white,
+    color: '#111216',
     outlineStyle: 'none',
   },
   modalBtns: {
@@ -545,29 +543,24 @@ const s = StyleSheet.create({
     padding: 14,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    borderColor: 'rgba(0, 0, 0, 0.10)',
+    backgroundColor: '#F2F2F7',
     alignItems: 'center',
   },
   cancelText: {
-    color: '#D0D0D0',
+    color: '#4B5563',
     fontWeight: '700',
     fontSize: 14,
   },
   saveBtn: {
     flex: 1,
-    backgroundColor: C.gold,
+    backgroundColor: '#111216',
     padding: 14,
     borderRadius: 12,
     alignItems: 'center',
-    shadowColor: C.gold,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 6,
-    elevation: 3,
   },
   saveText: {
-    color: '#000000',
+    color: '#FFFFFF',
     fontWeight: '800',
     fontSize: 14.5,
   },

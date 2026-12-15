@@ -175,8 +175,8 @@ function AppNavigator() {
 
   if (isLoading) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#050505', justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color="#F0A500" />
+      <View style={{ flex: 1, backgroundColor: '#F5F5F7', justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color="#111216" />
       </View>
     );
   }
@@ -185,20 +185,20 @@ function AppNavigator() {
     ...DefaultTheme,
     colors: {
       ...DefaultTheme.colors,
-      background: '#06080D',
+      background: '#F5F5F7',
     },
   };
 
   return (
     <NavigationContainer theme={navTheme}>
-      <StatusBar style="light" translucent backgroundColor="transparent" />
+      <StatusBar style="dark" translucent backgroundColor="transparent" />
       <Stack.Navigator 
         screenOptions={{
-          headerStyle: { backgroundColor: '#06080D' },
-          headerTintColor: '#F0A500',
-          headerTitleStyle: { fontWeight: '700', color: '#FFFFFF', fontSize: 16 },
+          headerStyle: { backgroundColor: '#F5F5F7' },
+          headerTintColor: '#111216',
+          headerTitleStyle: { fontWeight: '700', color: '#111216', fontSize: 16 },
           headerShadowVisible: false,
-                    contentStyle: { backgroundColor: '#06080D' },
+          contentStyle: { backgroundColor: '#F5F5F7' },
         }}
       >
         {user == null ? (
@@ -215,7 +215,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <GlobalErrorBoundary>
-        <View style={{ flex: 1, backgroundColor: '#06080D' }}>
+        <View style={{ flex: 1, backgroundColor: '#F5F5F7' }}>
           <ParticleBackground />
           <AuthProvider>
             <ThemeProvider>

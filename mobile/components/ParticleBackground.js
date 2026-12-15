@@ -108,7 +108,7 @@ export default React.memo(ParticleBackground);
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#06080D',
+    backgroundColor: '#F5F5F7',
     overflow: 'hidden',
     zIndex: -1,
   },
@@ -121,13 +121,13 @@ const styles = StyleSheet.create({
     width: 3,
     height: 3,
     borderRadius: 1.5,
-    backgroundColor: '#F0A500',
-    elevation: 2,
+    backgroundColor: 'rgba(17, 18, 22, 0.12)',
+    elevation: 0,
   },
   orbitalLine: {
     position: 'absolute',
     borderWidth: 1,
-    borderColor: 'rgba(240, 165, 0, 0.15)',
+    borderColor: 'rgba(17, 18, 22, 0.04)',
     borderRadius: 9999,
   },
   orbitalLine1: {
@@ -141,14 +141,14 @@ const styles = StyleSheet.create({
     height: width * 1.5,
     bottom: -width * 0.5,
     right: -width * 0.8,
-    borderColor: 'rgba(240, 165, 0, 0.08)',
+    borderColor: 'rgba(17, 18, 22, 0.03)',
   },
   orbitalLine3: {
     width: width * 2.5,
     height: width * 2.5,
     top: height * 0.2,
     left: width * 0.1,
-    borderColor: 'rgba(10,10,10,0.75)',
+    borderColor: 'rgba(0, 0, 0, 0.025)',
   },
 });
 

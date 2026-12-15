@@ -131,59 +131,22 @@ export default function PublicHomeScreen({ navigation }) {
           </View>
         </View>
 
-        {/* Khata is always accessible to public users */}
+        {/* Khata is always accessible to public users — Apple Obsidian Hero Card */}
         <TouchableOpacity style={s.khataCard} onPress={() => navigation.navigate('KhataBook')} activeOpacity={0.85}>
-          <View style={[StyleSheet.absoluteFill, s.khataCardBg]}>
-            <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none">
-              <Defs>
-                <LinearGradient id="pubKhataBaseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <Stop offset="0%" stopColor="#120D04" stopOpacity="0.98" />
-                  <Stop offset="24%" stopColor="#241805" stopOpacity="0.96" />
-                  <Stop offset="58%" stopColor="#62430A" stopOpacity="0.94" />
-                  <Stop offset="85%" stopColor="#B2831E" stopOpacity="0.92" />
-                  <Stop offset="100%" stopColor="#D6A42E" stopOpacity="0.90" />
-                </LinearGradient>
-                <LinearGradient id="pubWaveSilkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <Stop offset="0%" stopColor="rgba(255, 220, 110, 0.0)" />
-                  <Stop offset="30%" stopColor="rgba(255, 215, 90, 0.15)" />
-                  <Stop offset="70%" stopColor="rgba(255, 215, 90, 0.35)" />
-                  <Stop offset="100%" stopColor="rgba(255, 220, 110, 0.15)" />
-                </LinearGradient>
-              </Defs>
-              <Rect width="100%" height="100%" rx={22} fill="url(#pubKhataBaseGrad)" />
-              <Path
-                d="M 80 140 C 180 135 250 85 360 25 C 385 14 410 5 440 0 L 440 140 Z"
-                fill="url(#pubWaveSilkGrad)"
-              />
-              {[...Array(12)].map((_, i) => {
-                const o = i * 4.5;
-                return (
-                  <Path
-                    key={i}
-                    d={`M ${90 + o * 2.8} 140 C ${190 + o * 2.3} ${135 - o * 0.4} ${260 + o * 1.4} ${85 - o * 0.6} 440 ${20 + o * 1.2}`}
-                    stroke="rgba(255, 235, 140, 0.28)"
-                    strokeWidth="0.85"
-                    fill="none"
-                  />
-                );
-              })}
-            </Svg>
-          </View>
-
           <View style={s.khataIconWrap}>
-            <SolidGoldBookIcon size={32} />
+            <BookOpen size={26} color="#FFFFFF" strokeWidth={2.0} />
           </View>
           <View style={s.khataContent}>
             <Text style={s.khataTitle}>Khata Book</Text>
             <Text style={s.khataSub}>Personal Ledger & Transactions</Text>
           </View>
           <View style={s.khataArrowBadge}>
-            <ChevronRight size={20} color="#FBBF24" strokeWidth={2.6} />
+            <ChevronRight size={18} color="#111216" strokeWidth={2.6} />
           </View>
         </TouchableOpacity>
 
         <View style={[s.searchContainer, isSearchFocused && s.searchContainerFocused]}>
-          <Search size={18} color={isSearchFocused ? C.gold : '#8E8E93'} />
+          <Search size={18} color={isSearchFocused ? '#111216' : '#8E8E93'} />
           <TextInput
             style={s.searchInput}
             placeholder="Search your stuff..."
@@ -217,30 +180,30 @@ export default function PublicHomeScreen({ navigation }) {
                 key={i} 
                 style={[
                   cardStyle,
-                  !isCompactHome && { width: cardWidth, borderColor: m.color + '40', shadowColor: m.color }
+                  !isCompactHome && { width: cardWidth }
                 ]} 
                 onPress={() => navigation.navigate(m.route)} 
                 activeOpacity={0.78}
               >
                 {isCompactHome ? (
                   <>
-                    <View style={[cardIconBgStyle, { backgroundColor: m.color + '18', borderColor: m.color + '45' }]}>
-                      <m.icon size={18} color={m.color} />
+                    <View style={[cardIconBgStyle, { backgroundColor: '#F2F2F7', borderColor: 'rgba(0,0,0,0.06)' }]}>
+                      <m.icon size={18} color="#111216" />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={[s.moduleTitle, { fontSize: Math.round(14 * textScale) }]} numberOfLines={1}>{m.label}</Text>
                       <Text style={[s.moduleSub, { fontSize: Math.round(11 * textScale) }]} numberOfLines={1}>{m.sub}</Text>
                     </View>
-                    <ChevronRight size={16} color="rgba(255, 255, 255, 0.45)" />
+                    <ChevronRight size={16} color="#9CA3AF" />
                   </>
                 ) : (
                   <View style={s.cardInner}>
                     <View style={s.cardTopRow}>
-                      <View style={[cardIconBgStyle, { backgroundColor: m.color + '18', borderColor: m.color + '45' }]}>
-                        <m.icon size={22} color={m.color} strokeWidth={2.0} />
+                      <View style={[cardIconBgStyle, { backgroundColor: '#F2F2F7', borderColor: 'rgba(0,0,0,0.06)' }]}>
+                        <m.icon size={21} color="#111216" strokeWidth={2.0} />
                       </View>
                       <View style={s.chevronBadge}>
-                        <ChevronRight size={14} color="rgba(255, 255, 255, 0.45)" strokeWidth={2.4} />
+                        <ChevronRight size={14} color="#6E6E73" strokeWidth={2.4} />
                       </View>
                     </View>
                     <View style={s.cardBottom}>
@@ -262,7 +225,7 @@ export default function PublicHomeScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
   superAdminCard: {
     marginHorizontal: 16,
     marginBottom: 16,
@@ -302,18 +265,18 @@ const s = StyleSheet.create({
     paddingHorizontal: 20, paddingTop: 20, paddingBottom: 20,
   },
   avatarWrap: {
-    width: 58, height: 58, borderRadius: 29,
-    backgroundColor: 'rgba(66, 165, 245, 0.14)',
-    borderWidth: 2, borderColor: '#42A5F5',
+    width: 56, height: 56, borderRadius: 28,
+    backgroundColor: '#111216',
+    borderWidth: 2, borderColor: '#111216',
     justifyContent: 'center', alignItems: 'center',
-    shadowColor: '#42A5F5', shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.35, shadowRadius: 10, elevation: 4,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.10, shadowRadius: 8, elevation: 3,
   },
-  avatarText: { fontSize: 24, fontWeight: '800', color: '#42A5F5' },
-  dpImage: { width: 58, height: 58, borderRadius: 29, borderWidth: 2, borderColor: '#42A5F5' },
-  greeting: { fontSize: 11, color: '#8E8E93', fontWeight: '700', letterSpacing: 1.4, textTransform: 'uppercase', marginBottom: 2 },
-  name: { fontSize: 22, fontWeight: '800', color: C.white, letterSpacing: 0.2, lineHeight: 28 },
-  sub: { fontSize: 12.5, fontWeight: '500', color: '#8E8E93', marginTop: 1 },
+  avatarText: { fontSize: 22, fontWeight: '800', color: '#FFFFFF' },
+  dpImage: { width: 56, height: 56, borderRadius: 28, borderWidth: 2, borderColor: '#111216' },
+  greeting: { fontSize: 11, color: '#6E6E73', fontWeight: '700', letterSpacing: 1.4, textTransform: 'uppercase', marginBottom: 2 },
+  name: { fontSize: 22, fontWeight: '800', color: '#111216', letterSpacing: -0.2, lineHeight: 28 },
+  sub: { fontSize: 12.5, fontWeight: '500', color: '#6E6E73', marginTop: 1 },
   khataCard: { 
     flexDirection: 'row', 
     alignItems: 'center', 
@@ -322,37 +285,28 @@ const s = StyleSheet.create({
     paddingVertical: 18, 
     paddingHorizontal: 18, 
     borderRadius: 22, 
-    borderWidth: 1.6, 
-    borderColor: '#F6C344', 
-    overflow: 'hidden',
-    position: 'relative',
-    backgroundColor: '#1E1505',
-    shadowColor: '#F6C344',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.75,
-    shadowRadius: 16,
-    elevation: 8,
-    ...(Platform.OS === 'web' ? {
-      boxShadow: '0 0 16px rgba(246, 195, 68, 0.55), 0 0 35px rgba(246, 195, 68, 0.22), 0 8px 24px rgba(0, 0, 0, 0.75)',
-      backgroundImage: 'linear-gradient(115deg, #120D04 0%, #241805 24%, #62430A 58%, #B2831E 85%, #D6A42E 100%)',
-    } : {}),
+    borderWidth: 1, 
+    borderColor: '#111216', 
+    backgroundColor: '#111216',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.16,
+    shadowRadius: 14,
+    elevation: 6,
   },
   khataCardBg: {
     borderRadius: 22,
     overflow: 'hidden',
   },
   khataIconWrap: {
-    width: 58,
-    height: 58,
+    width: 54,
+    height: 54,
     borderRadius: 16,
-    backgroundColor: 'rgba(246, 195, 68, 0.14)',
-    borderWidth: 1.4,
-    borderColor: 'rgba(246, 195, 68, 0.55)',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
-    ...(Platform.OS === 'web' ? {
-      boxShadow: '0 0 14px rgba(246, 195, 68, 0.25), inset 0 0 10px rgba(246, 195, 68, 0.12)',
-    } : {}),
   },
   khataContent: {
     flex: 1,
@@ -361,36 +315,25 @@ const s = StyleSheet.create({
   },
   khataTitle: { 
     fontSize: 20, 
-    fontWeight: '700', 
-    color: '#F7CE46', 
-    letterSpacing: -0.2,
+    fontWeight: '800', 
+    color: '#FFFFFF', 
+    letterSpacing: -0.3,
     marginBottom: 2,
-    textShadowColor: 'rgba(0, 0, 0, 0.8)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
-    ...(Platform.OS === 'web' ? {
-      textShadow: '0 2px 6px rgba(0,0,0,0.85), 0 0 14px rgba(246, 195, 68, 0.35)',
-    } : {}),
   },
   khataSub: { 
-    fontSize: 13.5, 
-    color: '#C5CCD6', 
+    fontSize: 13, 
+    color: '#9CA3AF', 
     marginTop: 2, 
     fontWeight: '500',
     letterSpacing: 0.1,
   },
   khataArrowBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: 'rgba(16, 12, 6, 0.65)',
-    borderWidth: 1.2,
-    borderColor: 'rgba(246, 195, 68, 0.45)',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    ...(Platform.OS === 'web' ? {
-      boxShadow: '0 0 10px rgba(0, 0, 0, 0.5)',
-    } : {}),
   },
   // ── Section Header ──
   sectionHeaderRow: {
@@ -401,7 +344,7 @@ const s = StyleSheet.create({
     marginBottom: 14,
   },
   sectionHeader: { 
-    color: '#8A99AC', 
+    color: '#6E6E73', 
     fontSize: 11, 
     fontWeight: '700', 
     letterSpacing: 1.8, 
@@ -411,31 +354,32 @@ const s = StyleSheet.create({
   sectionLine: {
     flex: 1,
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: 'rgba(0, 0, 0, 0.08)',
   },
   searchContainer: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.035)',
-    marginHorizontal: 16, marginTop: 14, marginBottom: 6,
+    backgroundColor: '#FFFFFF',
+    marginHorizontal: 16, marginTop: 6, marginBottom: 6,
     borderRadius: 14, paddingHorizontal: 16, height: 48,
-    borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1, borderColor: 'rgba(0, 0, 0, 0.06)',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.03, shadowRadius: 6, elevation: 1,
   },
   searchContainerFocused: {
-    borderColor: 'rgba(240, 165, 0, 0.75)',
-    backgroundColor: 'rgba(240, 165, 0, 0.04)',
+    borderColor: '#111216',
+    backgroundColor: '#FFFFFF',
   },
   searchInput: {
-    flex: 1, marginLeft: 12, color: C.white, fontSize: 14, fontWeight: '500',
+    flex: 1, marginLeft: 12, color: '#111216', fontSize: 14, fontWeight: '500',
     outlineStyle: 'none',
   },
   emptyState: {
     alignItems: 'center', justifyContent: 'center',
     paddingVertical: 40, marginHorizontal: 16,
-    backgroundColor: 'rgba(14, 17, 24, 0.94)', borderRadius: 18,
-    borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#FFFFFF', borderRadius: 18,
+    borderWidth: 1, borderColor: 'rgba(0, 0, 0, 0.06)',
   },
-  emptyTitle: { color: C.white, fontSize: 16, fontWeight: '700', marginBottom: 6 },
-  emptySub: { color: '#8E8E93', fontSize: 13, textAlign: 'center', paddingHorizontal: 20 },
+  emptyTitle: { color: '#111216', fontSize: 16, fontWeight: '700', marginBottom: 6 },
+  emptySub: { color: '#6E6E73', fontSize: 13, textAlign: 'center', paddingHorizontal: 20 },
   grid: {
     flexDirection: 'row', flexWrap: 'wrap',
     justifyContent: 'space-between', paddingHorizontal: 16,
@@ -445,13 +389,15 @@ const s = StyleSheet.create({
   card: {
     borderRadius: 18,
     padding: 14,
-    borderWidth: 1.2,
-    backgroundColor: 'rgba(14, 17, 24, 0.94)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 0, 0, 0.06)',
+    backgroundColor: '#FFFFFF',
     overflow: 'hidden',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.05,
     shadowRadius: 10,
-    elevation: 4,
+    elevation: 2,
   },
   cardInner: { flex: 1, justifyContent: 'space-between' },
   cardTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -463,7 +409,7 @@ const s = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: '#F2F2F7',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -471,17 +417,17 @@ const s = StyleSheet.create({
     marginTop: 12,
   },
   moduleTitle: { 
-    color: '#FFFFFF', 
+    color: '#111216', 
     fontSize: 14.5, 
     fontWeight: '700', 
-    letterSpacing: 0.2,
+    letterSpacing: -0.1,
     marginBottom: 2,
     textAlign: 'left',
   },
   moduleSub: { 
-    color: '#8E9BAE', 
+    color: '#6E6E73', 
     fontSize: 11.5, 
-    fontWeight: '400',
+    fontWeight: '500',
     textAlign: 'left',
   },
 });
