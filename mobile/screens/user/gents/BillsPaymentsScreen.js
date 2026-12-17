@@ -99,15 +99,22 @@ export default function BillsPaymentsScreen({ navigation }) {
       notes: notes.trim() 
     };
     
-    if (editingId) {
-      await updateBill(userId, editingId, payload);
-    } else {
-      const saved = await addBill(userId, payload);
-      if (khataData?.enabled) { await handleKhataIntegration(userId, khataData, amt, name.trim(), saved.id, 'Bills & Payments'); }
+    try {
+      if (editingId) {
+        await updateBill(userId, editingId, payload);
+      } else {
+        const saved = await addBill(userId, payload);
+        if (khataData?.enabled && saved?.id) {
+          try {
+            await handleKhataIntegration(userId, khataData, amt, name.trim(), saved.id, 'Bills & Payments');
+          } catch (e) { console.warn('[Bills] Khata link error:', e); }
+        }
+      }
+      setModalVisible(false);
+      await load();
+    } catch (e) {
+      alertMsg('Could not save bill: ' + (e?.message || 'Unknown error'));
     }
-    
-    setModalVisible(false);
-    load();
   };
 
   const markAsPaid = async (bill) => {
@@ -151,7 +158,7 @@ export default function BillsPaymentsScreen({ navigation }) {
   const filteredBills = processedBills.filter(b => {
     if (filter === 'All') return true;
     return b.computedStatus === filter;
-  }).sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+  }).sort((a, b) => String(a.dueDate || '').localeCompare(String(b.dueDate || '')));
 
   const renderItem = ({ item }) => {
     const isPaid = item.computedStatus === 'Paid';
@@ -171,7 +178,7 @@ export default function BillsPaymentsScreen({ navigation }) {
             </View>
           </View>
           <View style={{ alignItems: 'flex-end' }}>
-            <Text style={[s.amount, isPaid && s.textMuted]}>{'₹'}{item.amount.toLocaleString('en-IN')}</Text>
+            <Text style={[s.amount, isPaid && s.textMuted]}>{'₹'}{(Number(item.amount) || 0).toLocaleString('en-IN')}</Text>
             <Text style={[s.statusBadge, 
               isPaid ? { color: '#16A34A' } : isOverdue ? { color: '#DC2626' } : { color: '#111216' }
             ]}>{item.computedStatus}</Text>
@@ -232,7 +239,7 @@ export default function BillsPaymentsScreen({ navigation }) {
 
       <FlatList
         data={filteredBills}
-        keyExtractor={item => item.id}
+        keyExtractor={(item, idx) => String(item?.id || idx)}
         contentContainerStyle={s.list}
         renderItem={renderItem}
         ListEmptyComponent={

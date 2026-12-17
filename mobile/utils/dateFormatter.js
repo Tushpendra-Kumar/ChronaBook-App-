@@ -50,7 +50,20 @@ export const toDisplayDate = (storageDate) => {
 export const formatDateInput = (text) => {
   let digits = text.replace(/\D/g, '');
   if (digits.length > 8) digits = digits.slice(0, 8);
-  
+
+  if (digits.length >= 2) {
+    let day = parseInt(digits.slice(0, 2), 10);
+    if (day === 0) day = 1;
+    if (day > 31) day = 31;
+    digits = String(day).padStart(2, '0') + digits.slice(2);
+  }
+  if (digits.length >= 4) {
+    let month = parseInt(digits.slice(2, 4), 10);
+    if (month === 0) month = 1;
+    if (month > 12) month = 12;
+    digits = digits.slice(0, 2) + String(month).padStart(2, '0') + digits.slice(4);
+  }
+
   let result = '';
   if (digits.length > 0) result += digits.substring(0, 2);
   if (digits.length > 2) result += '/' + digits.substring(2, 4);

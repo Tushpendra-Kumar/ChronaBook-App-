@@ -96,9 +96,16 @@ export const deleteExpense = async (userId, id) => {
 // â”€â”€â”€ SHOPPING LISTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export const getShoppingLists = (userId) => getAll(userId, 'shopping');
 
-export const addShoppingList = async (userId, name) => {
+export const addShoppingList = async (userId, nameOrObj) => {
   const lists = await getShoppingLists(userId);
-  const newList = { id: uuid(), name, items: [], createdAt: new Date().toISOString() };
+  const isObj = nameOrObj && typeof nameOrObj === 'object';
+  const newList = {
+    id: uuid(),
+    name: isObj ? (nameOrObj.name || 'Untitled List') : String(nameOrObj || 'Untitled List'),
+    category: isObj ? (nameOrObj.category || 'Other') : 'Other',
+    items: [],
+    createdAt: new Date().toISOString()
+  };
   await saveAll(userId, 'shopping', [newList, ...lists]);
   return newList;
 };
@@ -113,10 +120,21 @@ export const deleteShoppingList = async (userId, listId) => {
   await saveAll(userId, 'shopping', lists.filter(l => l.id !== listId));
 };
 
-export const addShoppingItem = async (userId, listId, text) => {
+export const addShoppingItem = async (userId, listId, textOrObj) => {
   const lists = await getShoppingLists(userId);
-  const newItem = { id: uuid(), text, purchased: false };
-  const updated = lists.map(l => l.id === listId ? { ...l, items: [...l.items, newItem] } : l);
+  const isObj = textOrObj && typeof textOrObj === 'object';
+  const newItem = isObj
+    ? {
+        id: uuid(),
+        text: textOrObj.name || textOrObj.text || '',
+        quantity: textOrObj.quantity || '',
+        unit: textOrObj.unit || 'pcs',
+        notes: textOrObj.notes || '',
+        priority: textOrObj.priority || 'Medium',
+        purchased: false,
+      }
+    : { id: uuid(), text: String(textOrObj || ''), purchased: false };
+  const updated = lists.map(l => l.id === listId ? { ...l, items: [...(l.items || []), newItem] } : l);
   await saveAll(userId, 'shopping', updated);
 };
 
@@ -131,8 +149,11 @@ export const toggleShoppingItem = async (userId, listId, itemId) => {
 
   export const updateShoppingItem = async (userId, listId, itemId, updates) => {
     const lists = await getShoppingLists(userId);
+    const normalized = updates && typeof updates === 'object' && updates.name && !updates.text
+      ? { ...updates, text: updates.name }
+      : updates;
     const updated = lists.map(l => l.id === listId
-      ? { ...l, items: l.items.map(i => i.id === itemId ? { ...i, ...updates } : i) }
+      ? { ...l, items: (l.items || []).map(i => i.id === itemId ? { ...i, ...normalized } : i) }
       : l);
     await saveAll(userId, 'shopping', updated);
   };
@@ -268,14 +289,26 @@ export const deleteVehicle = async (userId, id) => { const items = await getVehi
 
 // ─── BILLS ────────────────────────────────────────────────────
 export const getBills = async (userId) => { try { const r = await AsyncStorage.getItem(`tushu_${userId}_bills`); return r ? JSON.parse(r) : []; } catch { return []; } };
-export const addBill = async (userId, bill) => { const items = await getBills(userId); const n = { id: _uuid(), isPaid: false, createdAt: new Date().toISOString(), ...bill }; await AsyncStorage.setItem(`tushu_${userId}_bills`, JSON.stringify([n, ...items]));
-  notifService.scheduleExpenseReminders(n);
-  return n; };
-export const updateBill = async (userId, id, updates) => { const items = await getBills(userId); await AsyncStorage.setItem(`tushu_${userId}_bills`, JSON.stringify(items.map(b => b.id === id ? { ...b, ...updates } : b)));
-  const updatedBill = { ...items.find(b => b.id === id), ...updates };
-  notifService.scheduleExpenseReminders(updatedBill); };
-export const deleteBill = async (userId, id) => { const items = await getBills(userId); await AsyncStorage.setItem(`tushu_${userId}_bills`, JSON.stringify(items.filter(b => b.id !== id)));
-  notifService.cancelExpenseReminders(id); };
+export const addBill = async (userId, bill) => {
+  const items = await getBills(userId);
+  const n = { id: _uuid(), isPaid: false, createdAt: new Date().toISOString(), ...bill };
+  await AsyncStorage.setItem(`tushu_${userId}_bills`, JSON.stringify([n, ...items]));
+  try { notifService.scheduleExpenseReminders(n); } catch (e) { console.warn('[Bills] Reminder error:', e); }
+  return n;
+};
+export const updateBill = async (userId, id, updates) => {
+  const items = await getBills(userId);
+  await AsyncStorage.setItem(`tushu_${userId}_bills`, JSON.stringify(items.map(b => b.id === id ? { ...b, ...updates } : b)));
+  try {
+    const updatedBill = { ...items.find(b => b.id === id), ...updates };
+    notifService.scheduleExpenseReminders(updatedBill);
+  } catch (e) { console.warn('[Bills] Reminder update error:', e); }
+};
+export const deleteBill = async (userId, id) => {
+  const items = await getBills(userId);
+  await AsyncStorage.setItem(`tushu_${userId}_bills`, JSON.stringify(items.filter(b => b.id !== id)));
+  try { notifService.cancelExpenseReminders(id); } catch (e) {}
+};
 
 // ─── EMI ──────────────────────────────────────────────────────
 export const getEmis = async (userId) => { try { const r = await AsyncStorage.getItem(`tushu_${userId}_emis`); return r ? JSON.parse(r) : []; } catch { return []; } };
@@ -476,14 +509,16 @@ export const deleteMovieSeries = async (userId, id) => {
 };
 
 // ─── PASSWORD VAULT ─────────────────────────────────────────
+const ENCRYPTION_KEY = 'ChronaBook_Vault_Secret_2025_';
 
 export const getVaultCredentials = async (userId) => {
   const items = await getAll(userId, 'password_vault');
   return items.map(item => {
     try {
-      const bytes = CryptoJS.AES.decrypt(item.password, ENCRYPTION_KEY + userId);
+      if (!item?.password) return item;
+      const bytes = CryptoJS.AES.decrypt(item.password, ENCRYPTION_KEY + (userId || 'default'));
       const decryptedPassword = bytes.toString(CryptoJS.enc.Utf8);
-      return { ...item, password: decryptedPassword };
+      return { ...item, password: decryptedPassword || item.password };
     } catch(e) {
       return item; // Fallback if decryption fails
     }
@@ -491,7 +526,7 @@ export const getVaultCredentials = async (userId) => {
 };
 export const addVaultCredential = async (userId, data) => {
   const items = await getAll(userId, 'password_vault'); // fetch raw encrypted items
-  const encryptedPassword = CryptoJS.AES.encrypt(data.password, ENCRYPTION_KEY + userId).toString();
+  const encryptedPassword = CryptoJS.AES.encrypt(String(data.password || ''), ENCRYPTION_KEY + (userId || 'default')).toString();
   const n = { id: uuid(), createdAt: new Date().toISOString(), ...data, password: encryptedPassword };
   await saveAll(userId, 'password_vault', [n, ...items]);
   return { ...n, password: data.password }; // Return decrypted for state
@@ -502,7 +537,7 @@ export const updateVaultCredential = async (userId, id, updates) => {
     if (e.id === id) {
       const newEntry = { ...e, ...updates };
       if (updates.password !== undefined) {
-        newEntry.password = CryptoJS.AES.encrypt(updates.password, ENCRYPTION_KEY + userId).toString();
+        newEntry.password = CryptoJS.AES.encrypt(String(updates.password || ''), ENCRYPTION_KEY + (userId || 'default')).toString();
       }
       return newEntry;
     }

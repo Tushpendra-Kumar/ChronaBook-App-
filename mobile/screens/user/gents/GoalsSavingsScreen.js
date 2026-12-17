@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useContext } from 'react';
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
-  TextInput, Modal, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, Alert
+  TextInput, Modal, SafeAreaView, Platform, ScrollView, Alert
 } from 'react-native';
+import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { AuthContext } from '../../../context/AuthContext';
 import { isValidDate, toStorageDate, toDisplayDate, formatDateInput } from '../../../utils/dateFormatter';
 import { getGoals, addGoal, updateGoal, deleteGoal } from '../../../services/personalDataService';
@@ -14,6 +15,7 @@ import { Target, Plus, ChevronLeft, Trash2, Edit3, PlusCircle, CheckCircle2 } fr
 export default function GoalsSavingsScreen({ navigation }) {
   const { user } = useContext(AuthContext);
   const userId = user?.user_id || user?.id;
+  const keyboardHeight = useKeyboardHeight();
   
   const [goals, setGoals] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -88,15 +90,17 @@ export default function GoalsSavingsScreen({ navigation }) {
       description: description.trim()
     };
     
-    if (editingId) {
-      // For edits, we might not want them to change savedAmount via main form but UI allows it
-      await updateGoal(userId, editingId, payload);
-    } else {
-      await addGoal(userId, payload);
+    try {
+      if (editingId) {
+        await updateGoal(userId, editingId, payload);
+      } else {
+        await addGoal(userId, payload);
+      }
+      setModalVisible(false);
+      await load();
+    } catch (e) {
+      alertMsg('Could not save goal: ' + (e?.message || 'Unknown error'));
     }
-    
-    setModalVisible(false);
-    load();
   };
 
   const openAddFunds = (g) => {
@@ -146,7 +150,7 @@ export default function GoalsSavingsScreen({ navigation }) {
   const filteredGoals = processedGoals.filter(g => {
     if (filter === 'All') return true;
     return g.computedStatus === filter;
-  }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  }).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
 
   const renderItem = ({ item }) => {
     const isCompleted = item.computedStatus === 'Completed';
@@ -158,8 +162,8 @@ export default function GoalsSavingsScreen({ navigation }) {
             <Text style={s.cardTitle}>{item.name}</Text>
             {item.targetDate ? <Text style={s.dateText}>Target Date: {toDisplayDate(item.targetDate)}</Text> : null}
           </View>
-          <View style={[s.statusBadge, isCompleted ? { backgroundColor: '#81C78422' } : { backgroundColor: C.gold + '22' }]}>
-            <Text style={[s.statusText, isCompleted ? { color: '#81C784' } : { color: C.gold }]}>{item.computedStatus}</Text>
+          <View style={[s.statusBadge, isCompleted ? { backgroundColor: '#DCFCE7' } : { backgroundColor: '#F2F2F7' }]}>
+            <Text style={[s.statusText, isCompleted ? { color: '#16A34A' } : { color: '#111216' }]}>{item.computedStatus}</Text>
           </View>
         </View>
 
@@ -169,7 +173,7 @@ export default function GoalsSavingsScreen({ navigation }) {
 
         <View style={s.progressRow}>
           <View style={s.progressTrack}>
-            <View style={[s.progressFill, { width: `${item.percentage}%`, backgroundColor: isCompleted ? '#81C784' : C.gold }]} />
+            <View style={[s.progressFill, { width: `${item.percentage}%`, backgroundColor: isCompleted ? '#16A34A' : '#111216' }]} />
           </View>
           <Text style={s.percentageText}>{Math.floor(item.percentage)}%</Text>
         </View>
@@ -182,18 +186,18 @@ export default function GoalsSavingsScreen({ navigation }) {
 
         <View style={s.cardActions}>
           {!isCompleted && (
-            <TouchableOpacity onPress={() => openAddFunds(item)} style={[s.actionBtn, { borderColor: C.gold + '55', backgroundColor: C.gold + '11', flex: 1.5 }]}>
-              <PlusCircle size={14} color={C.gold} />
-              <Text style={s.actionText}>Add Savings</Text>
+            <TouchableOpacity onPress={() => openAddFunds(item)} style={[s.actionBtn, { borderColor: '#111216', backgroundColor: '#111216', flex: 1.5 }]}>
+              <PlusCircle size={14} color="#FFFFFF" />
+              <Text style={[s.actionText, { color: '#FFFFFF' }]}>Add Savings</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity onPress={() => openEditModal(item)} style={s.actionBtn}>
-            <Edit3 size={14} color={C.textSecondary} />
-            <Text style={[s.actionText, { color: C.textSecondary }]}>Edit</Text>
+            <Edit3 size={14} color="#111216" />
+            <Text style={[s.actionText, { color: '#111216' }]}>Edit</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => setDeleteId(item.id)} style={[s.actionBtn, { borderColor: C.error + '55', backgroundColor: C.error + '11' }]}>
-            <Trash2 size={14} color={C.error} />
-            <Text style={[s.actionText, { color: C.error }]}>Delete</Text>
+          <TouchableOpacity onPress={() => setDeleteId(item.id)} style={[s.actionBtn, { borderColor: '#FECACA', backgroundColor: '#FEF2F2' }]}>
+            <Trash2 size={14} color="#DC2626" />
+            <Text style={[s.actionText, { color: '#DC2626' }]}>Delete</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -204,12 +208,9 @@ export default function GoalsSavingsScreen({ navigation }) {
     <SafeAreaView style={s.safe}>
       <ParticleBackground />
       
-      {/* Header */}
-      <View style={s.header}>
-        <View style={{ width: 48 }} />
-        <Text style={s.headerTitle}>Goals & Savings</Text>
-        <TouchableOpacity style={s.addBtnTop} onPress={openAddModal}>
-          <Text style={s.addBtnTextTop}>+ Add</Text>
+      <View style={s.topActionRow}>
+        <TouchableOpacity style={s.addBtnTop} onPress={openAddModal} activeOpacity={0.85}>
+          <Text style={s.addBtnTextTop}>+ Add Goal</Text>
         </TouchableOpacity>
       </View>
 
@@ -223,7 +224,7 @@ export default function GoalsSavingsScreen({ navigation }) {
       <View style={s.filters}>
         {['All', 'In Progress', 'Completed'].map(f => (
           <TouchableOpacity key={f} style={[s.filterTab, filter === f && s.filterActive]} onPress={() => setFilter(f)}>
-            <Text style={[s.filterText, filter === f && { color: C.gold }]}>{f}</Text>
+            <Text style={[s.filterText, filter === f && { color: '#FFFFFF' }]}>{f}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -231,7 +232,7 @@ export default function GoalsSavingsScreen({ navigation }) {
       {/* List */}
       <FlatList
         data={filteredGoals}
-        keyExtractor={item => item.id}
+        keyExtractor={(item, idx) => String(item?.id || idx)}
         contentContainerStyle={s.list}
         renderItem={renderItem}
         ListEmptyComponent={
@@ -248,78 +249,73 @@ export default function GoalsSavingsScreen({ navigation }) {
       />
 
       {/* Add / Edit Goal Modal */}
-      <Modal visible={modalVisible} animationType="slide" transparent>
-        <View style={s.overlay}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ width: '100%', maxHeight: '92%' }}>
-            <View style={s.modal}>
-              <View style={s.modalDrag} />
-              <Text style={s.modalTitle}>{editingId ? 'Edit Goal' : 'Add Goal'}</Text>
+      <Modal visible={modalVisible} animationType="slide" transparent statusBarTranslucent onRequestClose={() => setModalVisible(false)}>
+        <View style={[s.overlay, { paddingBottom: keyboardHeight }]}>
+          <View style={s.modal}>
+            <View style={s.modalDrag} />
+            <Text style={s.modalTitle}>{editingId ? 'Edit Goal' : 'Add Goal'}</Text>
+            
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+              <Text style={s.label}>GOAL NAME *</Text>
+              <TextInput style={s.input} value={name} onChangeText={setName} placeholder="e.g. Vacation, New Phone" placeholderTextColor="#8E8E93" />
               
-              <ScrollView showsVerticalScrollIndicator={false}>
-                <Text style={s.label}>GOAL NAME *</Text>
-                <TextInput style={s.input} value={name} onChangeText={setName} placeholder="e.g. Vacation, New Phone" placeholderTextColor={C.textMuted} />
-                
-                <View style={{ flexDirection: 'row', gap: 12 }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.label}>TARGET AMOUNT ({'₹'}) *</Text>
-                    <TextInput style={s.input} value={targetAmount} onChangeText={setTargetAmount} placeholder="e.g. 50000" keyboardType="numeric" placeholderTextColor={C.textMuted} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.label}>INITIAL SAVED ({'₹'})</Text>
-                    <TextInput style={s.input} value={savedAmount} onChangeText={setSavedAmount} placeholder="e.g. 0" keyboardType="numeric" placeholderTextColor={C.textMuted} />
-                  </View>
+              <View style={{ flexDirection: 'row', gap: 12 }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.label}>TARGET AMOUNT ({'₹'}) *</Text>
+                  <TextInput style={s.input} value={targetAmount} onChangeText={setTargetAmount} placeholder="e.g. 50000" keyboardType="numeric" placeholderTextColor="#8E8E93" />
                 </View>
-
-                <Text style={s.label}>TARGET DATE (OPTIONAL)</Text>
-                <TextInput style={s.input} value={targetDate} onChangeText={(t) => setTargetDate(formatDateInput(t))} placeholder="DD/MM/YYYY" placeholderTextColor={C.textMuted} keyboardType="numeric" maxLength={10} />
-
-                <Text style={s.label}>DESCRIPTION (OPTIONAL)</Text>
-                <TextInput style={[s.input, { height: 70, textAlignVertical: 'top' }]} value={description} onChangeText={setDescription} placeholder="Why is this important..." placeholderTextColor={C.textMuted} multiline />
-                
-                <View style={s.modalBtns}>
-                  <TouchableOpacity style={s.cancelBtn} onPress={() => setModalVisible(false)}><Text style={s.cancelText}>Cancel</Text></TouchableOpacity>
-                  <TouchableOpacity style={s.saveBtn} onPress={handleSaveGoal}><Text style={s.saveText}>Save Goal</Text></TouchableOpacity>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.label}>INITIAL SAVED ({'₹'})</Text>
+                  <TextInput style={s.input} value={savedAmount} onChangeText={setSavedAmount} placeholder="e.g. 0" keyboardType="numeric" placeholderTextColor="#8E8E93" />
                 </View>
-                <View style={{ height: 20 }} />
-              </ScrollView>
-            </View>
-          </KeyboardAvoidingView>
+              </View>
+
+              <Text style={s.label}>TARGET DATE (OPTIONAL)</Text>
+              <TextInput style={s.input} value={targetDate} onChangeText={(t) => setTargetDate(formatDateInput(t))} placeholder="DD/MM/YYYY" placeholderTextColor="#8E8E93" keyboardType="numeric" maxLength={10} />
+
+              <Text style={s.label}>DESCRIPTION (OPTIONAL)</Text>
+              <TextInput style={[s.input, { height: 70, textAlignVertical: 'top' }]} value={description} onChangeText={setDescription} placeholder="Why is this important..." placeholderTextColor="#8E8E93" multiline />
+              
+              <View style={s.modalBtns}>
+                <TouchableOpacity style={s.cancelBtn} onPress={() => setModalVisible(false)}><Text style={s.cancelText}>Cancel</Text></TouchableOpacity>
+                <TouchableOpacity style={s.saveBtn} onPress={handleSaveGoal}><Text style={s.saveText}>Save Goal</Text></TouchableOpacity>
+              </View>
+              <View style={{ height: 20 }} />
+            </ScrollView>
+          </View>
         </View>
       </Modal>
 
       {/* Add Funds Modal */}
-      <Modal visible={addFundsVisible} animationType="fade" transparent>
-        <View style={s.alertOverlay}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ width: '100%', alignItems: 'center' }}>
-            <View style={s.alertBox}>
-              <Text style={s.alertTitle}>Add Savings</Text>
-              <Text style={s.alertMessage}>Adding to: <Text style={{ color: C.white, fontWeight: '700' }}>{activeGoal?.name}</Text></Text>
-              
-              <TextInput 
-                style={[s.input, { width: '100%', marginBottom: 24, fontSize: 18, textAlign: 'center' }]} 
-                value={fundsToAdd} 
-                onChangeText={setFundsToAdd} 
-                placeholder="Amount to add (₹)" 
-                keyboardType="numeric" 
-                placeholderTextColor={C.textMuted} 
-                autoFocus
-              />
-              
-              <View style={s.alertBtns}>
-                <TouchableOpacity style={[s.alertCancel, { flex: 1, alignItems: 'center' }]} onPress={() => setAddFundsVisible(false)}>
-                  <Text style={s.alertCancelText}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={[s.saveBtn, { flex: 1, padding: 12, marginTop: 0 }]} onPress={handleAddFunds}>
-                  <Text style={s.saveText}>Add</Text>
-                </TouchableOpacity>
-              </View>
+      <Modal visible={addFundsVisible} animationType="fade" transparent statusBarTranslucent onRequestClose={() => setAddFundsVisible(false)}>
+        <View style={[s.alertOverlay, { paddingBottom: keyboardHeight }]}>
+          <View style={s.alertBox}>
+            <Text style={s.alertTitle}>Add Savings</Text>
+            <Text style={s.alertMessage}>Adding to: <Text style={{ color: '#111216', fontWeight: '700' }}>{activeGoal?.name}</Text></Text>
+            
+            <TextInput 
+              style={[s.input, { width: '100%', marginBottom: 24, fontSize: 18, textAlign: 'center' }]} 
+              value={fundsToAdd} 
+              onChangeText={setFundsToAdd} 
+              placeholder="Amount to add (₹)" 
+              keyboardType="numeric" 
+              placeholderTextColor="#8E8E93" 
+            />
+            
+            <View style={s.alertBtns}>
+              <TouchableOpacity style={[s.alertCancel, { flex: 1, alignItems: 'center' }]} onPress={() => setAddFundsVisible(false)}>
+                <Text style={s.alertCancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[s.saveBtn, { flex: 1, padding: 12, marginTop: 0 }]} onPress={handleAddFunds}>
+                <Text style={s.saveText}>Add</Text>
+              </TouchableOpacity>
             </View>
-          </KeyboardAvoidingView>
+          </View>
         </View>
       </Modal>
 
       {/* Delete Confirmation Modal */}
-      <Modal visible={!!deleteId} animationType="fade" transparent>
+      <Modal visible={!!deleteId} animationType="fade" transparent statusBarTranslucent onRequestClose={() => setDeleteId(null)}>
         <View style={s.alertOverlay}>
           <View style={s.alertBox}>
             <Text style={s.alertTitle}>Delete Goal?</Text>
@@ -341,74 +337,72 @@ export default function GoalsSavingsScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 54, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: C.border },
-  backBtn: { padding: 4, marginRight: 8, flexDirection: 'row', alignItems: 'center' },
-  headerTitle: { flex: 1, fontSize: 18, fontWeight: '800', color: C.white, textAlign: 'center' },
-  addBtnTop: { backgroundColor: C.gold, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 10 },
-  addBtnTextTop: { color: '#000', fontWeight: '700', fontSize: 13 },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
+  topActionRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 },
+  addBtnTop: { backgroundColor: '#111216', paddingHorizontal: 16, paddingVertical: 9, borderRadius: 20 },
+  addBtnTextTop: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
   
-  totalCard: { margin: 16, marginBottom: 0, backgroundColor: C.card, borderRadius: 16, padding: 20, alignItems: 'center', borderWidth: 1, borderColor: C.border },
-  totalLabel: { fontSize: 12, color: C.gold, fontWeight: '600', marginBottom: 6 },
-  totalAmount: { fontSize: 36, fontWeight: '800', color: C.white, letterSpacing: -1 },
+  totalCard: { margin: 16, marginTop: 8, marginBottom: 0, backgroundColor: '#FFFFFF', borderRadius: 16, padding: 20, alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB' },
+  totalLabel: { fontSize: 12, color: '#6B7280', fontWeight: '700', marginBottom: 6, textTransform: 'uppercase', letterSpacing: 1 },
+  totalAmount: { fontSize: 36, fontWeight: '800', color: '#111216', letterSpacing: -1 },
   
   filters: { flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 12, gap: 8 },
-  filterTab: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: C.border },
-  filterActive: { backgroundColor: C.goldDim, borderColor: C.border },
-  filterText: { fontSize: 13, color: C.textMuted, fontWeight: '600' },
+  filterTab: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB' },
+  filterActive: { backgroundColor: '#111216', borderColor: '#111216' },
+  filterText: { fontSize: 13, color: '#6B7280', fontWeight: '600' },
   
   list: { padding: 16, paddingBottom: 100 },
   
-  card: { backgroundColor: C.card, borderRadius: 16, marginBottom: 12, borderWidth: 1, borderColor: C.border, overflow: 'hidden' },
-  cardCompleted: { borderColor: '#81C78455' },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 16, marginBottom: 12, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden' },
+  cardCompleted: { borderColor: '#BBF7D0' },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', padding: 16, paddingBottom: 8 },
-  cardTitle: { fontSize: 18, fontWeight: '800', color: C.white, marginBottom: 4 },
-  dateText: { fontSize: 12, color: C.textMuted },
+  cardTitle: { fontSize: 18, fontWeight: '800', color: '#111216', marginBottom: 4 },
+  dateText: { fontSize: 12, color: '#6B7280' },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
   statusText: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
   
   statsRow: { paddingHorizontal: 16, marginBottom: 12 },
-  savedText: { fontSize: 18, fontWeight: '700', color: C.white },
-  muted: { color: C.textMuted, fontSize: 13, fontWeight: '500' },
-  whiteText: { color: C.white, fontWeight: '700' },
+  savedText: { fontSize: 18, fontWeight: '700', color: '#111216' },
+  muted: { color: '#6B7280', fontSize: 13, fontWeight: '500' },
+  whiteText: { color: '#111216', fontWeight: '700' },
   
   progressRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, marginBottom: 8, gap: 12 },
-  progressTrack: { flex: 1, height: 8, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 4, overflow: 'hidden' },
+  progressTrack: { flex: 1, height: 8, backgroundColor: '#E5E7EB', borderRadius: 4, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: 4 },
-  percentageText: { fontSize: 12, fontWeight: '700', color: C.white, width: 30, textAlign: 'right' },
+  percentageText: { fontSize: 12, fontWeight: '700', color: '#111216', width: 34, textAlign: 'right' },
   
   remainingRow: { paddingHorizontal: 16, paddingBottom: 12 },
-  notesText: { fontSize: 12, color: C.textSecondary, paddingHorizontal: 16, paddingBottom: 12 },
+  notesText: { fontSize: 12, color: '#4B5563', paddingHorizontal: 16, paddingBottom: 12 },
   
-  cardActions: { flexDirection: 'row', padding: 12, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)', backgroundColor: 'rgba(255,255,255,0.02)', gap: 8 },
-  actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: C.border, gap: 6 },
-  actionText: { fontSize: 13, fontWeight: '600' },
+  cardActions: { flexDirection: 'row', padding: 12, borderTopWidth: 1, borderTopColor: '#F2F2F7', backgroundColor: '#FAFAFA', gap: 8 },
+  actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF', gap: 6 },
+  actionText: { fontSize: 13, fontWeight: '700' },
   
   empty: { alignItems: 'center', paddingTop: 60, gap: 12 },
-  emptyText: { fontSize: 18, fontWeight: '800', color: C.white },
-  emptySub: { fontSize: 14, color: C.textMuted, textAlign: 'center' },
+  emptyText: { fontSize: 18, fontWeight: '800', color: '#111216' },
+  emptySub: { fontSize: 14, color: '#6B7280', textAlign: 'center' },
 
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'flex-end' },
-  modal: { backgroundColor: '#111', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 24, paddingBottom: 40, maxHeight: '100%' },
-  modalDrag: { width: 40, height: 4, backgroundColor: C.border, borderRadius: 2, alignSelf: 'center', marginTop: 12, marginBottom: 20 },
-  modalTitle: { fontSize: 20, fontWeight: '800', color: C.white, marginBottom: 8 },
+  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
+  modal: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 24, paddingBottom: 32, maxHeight: '90%' },
+  modalDrag: { width: 40, height: 4, backgroundColor: '#D1D5DB', borderRadius: 2, alignSelf: 'center', marginTop: 12, marginBottom: 16 },
+  modalTitle: { fontSize: 20, fontWeight: '800', color: '#111216', marginBottom: 8 },
   
-  label: { fontSize: 11, fontWeight: '700', color: C.textMuted, letterSpacing: 1.5, marginBottom: 8, marginTop: 16 },
-  input: { backgroundColor: C.input, borderWidth: 1, borderColor: C.border, borderRadius: 12, padding: 14, fontSize: 15, color: C.white, outlineStyle: 'none' },
+  label: { fontSize: 11, fontWeight: '700', color: '#6B7280', letterSpacing: 1.2, marginBottom: 8, marginTop: 14 },
+  input: { backgroundColor: '#F5F5F7', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 14, fontSize: 15, color: '#111216', outlineStyle: 'none' },
   
   modalBtns: { flexDirection: 'row', gap: 12, marginTop: 28 },
-  cancelBtn: { flex: 1, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: C.border, alignItems: 'center' },
-  cancelText: { color: C.textSecondary, fontWeight: '600' },
-  saveBtn: { flex: 1, backgroundColor: C.gold, padding: 14, borderRadius: 12, alignItems: 'center' },
-  saveText: { color: '#000', fontWeight: '800', fontSize: 15 },
+  cancelBtn: { flex: 1, padding: 14, borderRadius: 12, backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center' },
+  cancelText: { color: '#111216', fontWeight: '700', fontSize: 15 },
+  saveBtn: { flex: 1, backgroundColor: '#111216', padding: 14, borderRadius: 12, alignItems: 'center' },
+  saveText: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
   
-  alertOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', alignItems: 'center', padding: 20 },
-  alertBox: { backgroundColor: C.card, borderRadius: 16, padding: 24, width: '100%', maxWidth: 340, borderWidth: 1, borderColor: C.border },
-  alertTitle: { color: C.white, fontSize: 18, fontWeight: '800', marginBottom: 8 },
-  alertMessage: { color: C.textSecondary, fontSize: 14, marginBottom: 24, lineHeight: 20 },
+  alertOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center', padding: 20 },
+  alertBox: { backgroundColor: '#FFFFFF', borderRadius: 20, padding: 24, width: '100%', maxWidth: 340, borderWidth: 1, borderColor: '#E5E7EB' },
+  alertTitle: { color: '#111216', fontSize: 18, fontWeight: '800', marginBottom: 8 },
+  alertMessage: { color: '#6B7280', fontSize: 14, marginBottom: 20, lineHeight: 20 },
   alertBtns: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12 },
-  alertCancel: { paddingHorizontal: 16, paddingVertical: 10 },
-  alertCancelText: { color: C.textMuted, fontWeight: '600', fontSize: 14 },
-  alertDelete: { backgroundColor: C.error, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8 },
-  alertDeleteText: { color: C.white, fontWeight: '700', fontSize: 14 }
+  alertCancel: { paddingHorizontal: 16, paddingVertical: 10, backgroundColor: '#F2F2F7', borderRadius: 10 },
+  alertCancelText: { color: '#111216', fontWeight: '700', fontSize: 14 },
+  alertDelete: { backgroundColor: '#DC2626', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10 },
+  alertDeleteText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 }
 });

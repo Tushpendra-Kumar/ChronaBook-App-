@@ -144,13 +144,18 @@ export default function ShoppingListScreen({ navigation }) {
     setDeleteData({ type, id, name: cleanName, listId });
   };
 
+  const getListName = (l) => (typeof l?.name === 'object' ? (l.name?.name || '') : (l?.name || ''));
+  const getListCategory = (l) => l?.category || (typeof l?.name === 'object' ? l.name?.category : null) || 'Other';
+
   const filteredLists = lists.filter(l => {
-    const matchesSearch = typeof l.name === 'string' ? l.name.toLowerCase().includes(searchQuery.toLowerCase()) : false;
-    const matchesFilter = activeFilter === 'All' || l.category === activeFilter;
+    const listTitle = getListName(l);
+    const listCat = getListCategory(l);
+    const matchesSearch = listTitle.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesFilter = activeFilter === 'All' || listCat === activeFilter;
     return matchesSearch && matchesFilter;
   });
 
-  const availableFilters = ['All', ...new Set(lists.map(l => l.category || 'Other'))];
+  const availableFilters = ['All', ...new Set(lists.map(l => getListCategory(l)))];
 
   // ===================== INDIVIDUAL LIST ITEMS VIEW =====================
   if (selectedList) {
@@ -175,8 +180,8 @@ export default function ShoppingListScreen({ navigation }) {
             <ListIcon size={28} color="#111216" />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={s.listHeaderTitle} numberOfLines={1}>{typeof selectedList.name === 'object' ? selectedList.name.name : selectedList.name}</Text>
-            <Text style={s.listHeaderSub}>{selectedList.category || 'Uncategorized'}</Text>
+            <Text style={s.listHeaderTitle} numberOfLines={1}>{getListName(selectedList)}</Text>
+            <Text style={s.listHeaderSub}>{getListCategory(selectedList)}</Text>
           </View>
         </View>
 
@@ -337,7 +342,9 @@ export default function ShoppingListScreen({ navigation }) {
         renderItem={({ item }) => {
           const done = (item.items || []).filter(i => i.purchased).length;
           const total = (item.items || []).length;
-          const ListIcon = getCategoryIcon(item.category);
+          const listTitle = getListName(item);
+          const listCat = getListCategory(item);
+          const ListIcon = getCategoryIcon(listCat);
           
           return (
             <TouchableOpacity style={s.listCardMain} onPress={() => setSelectedList(item)} activeOpacity={0.8}>
@@ -345,8 +352,8 @@ export default function ShoppingListScreen({ navigation }) {
                 <ListIcon size={24} color="#111216" />
               </View>
               <View style={{ flex: 1, marginLeft: 14 }}>
-                <Text style={s.listNameMain}>{typeof item.name === 'object' ? item.name.name : item.name}</Text>
-                <Text style={s.listCategoryText}>{item.category || 'Uncategorized'}</Text>
+                <Text style={s.listNameMain}>{listTitle}</Text>
+                <Text style={s.listCategoryText}>{listCat}</Text>
                 <View style={s.listMiniProgress}>
                   <Text style={s.listMetaMain}>{done}/{total} items completed</Text>
                   <View style={s.miniBarBg}>

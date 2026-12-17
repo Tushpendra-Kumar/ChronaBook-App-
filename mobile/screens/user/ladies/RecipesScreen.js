@@ -10,6 +10,7 @@ import ParticleBackground from '../../../components/ParticleBackground';
 
 export default function RecipesScreen({ navigation }) {
   const { user } = useContext(AuthContext);
+  const userId = user?.user_id || user?.id;
   const keyboardHeight = useKeyboardHeight();
   const [recipes, setRecipes] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -31,15 +32,15 @@ export default function RecipesScreen({ navigation }) {
   const categories = ['Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Dessert', 'Drinks', 'Other'];
 
   useEffect(() => {
-    if (user) {
+    if (userId) {
       loadRecipes();
     }
-  }, [user]);
+  }, [userId]);
 
   const loadRecipes = async () => {
     try {
-      const data = await getRecipes(user?.user_id);
-      setRecipes(data || []);
+      const data = await getRecipes(userId);
+      setRecipes(Array.isArray(data) ? data : []);
     } catch (e) {
       setRecipes([]);
     }
@@ -69,26 +70,29 @@ export default function RecipesScreen({ navigation }) {
   };
 
   const handleSave = async () => {
-    if (!name.trim()) return Alert.alert('Error', 'Please enter a recipe name');
-    
-    const recipeData = {
-      name,
-      category,
-      cookingTime,
-      ingredients,
-      steps,
-      notes,
-      updatedAt: new Date().toISOString()
-    };
+    if (!name.trim()) return Alert.alert('Validation', 'Please enter a recipe name.');
+    try {
+      const recipeData = {
+        name: name.trim(),
+        category,
+        cookingTime: cookingTime.trim(),
+        ingredients: ingredients.trim(),
+        steps: steps.trim(),
+        notes: notes.trim(),
+        updatedAt: new Date().toISOString()
+      };
 
-    if (editingId) {
-      await updateRecipe(user?.user_id, editingId, recipeData);
-    } else {
-      await addRecipe(user?.user_id, recipeData);
+      if (editingId) {
+        await updateRecipe(userId, editingId, recipeData);
+      } else {
+        await addRecipe(userId, recipeData);
+      }
+
+      setIsModalVisible(false);
+      await loadRecipes();
+    } catch (e) {
+      Alert.alert('Error', 'Could not save recipe. Please try again.');
     }
-    
-    setIsModalVisible(false);
-    loadRecipes();
   };
 
   const handleDelete = (id) => {
@@ -97,10 +101,10 @@ export default function RecipesScreen({ navigation }) {
 
   const confirmDelete = async () => {
     if (!deleteRecipeId) return;
-    await deleteRecipe(user?.user_id, deleteRecipeId);
+    await deleteRecipe(userId, deleteRecipeId);
     setDeleteRecipeId(null);
     setIsDetailModalVisible(false);
-    loadRecipes();
+    await loadRecipes();
   };
 
   const pickRandom = () => {
@@ -110,7 +114,7 @@ export default function RecipesScreen({ navigation }) {
     setIsRandomModalVisible(true);
   };
 
-  const filteredRecipes = recipes.filter(r => r.name.toLowerCase().includes(searchQuery.toLowerCase()));
+  const filteredRecipes = recipes.filter(r => (r.name || '').toLowerCase().includes(searchQuery.toLowerCase()));
 
     const renderRecipeItem = ({ item }) => (
     <TouchableOpacity style={styles.card} onPress={() => { setSelectedRecipe(item); setIsDetailModalVisible(true); }}>
@@ -153,7 +157,7 @@ export default function RecipesScreen({ navigation }) {
       ) : (
         <FlatList
           data={filteredRecipes}
-          keyExtractor={item => item.id}
+          keyExtractor={(item, idx) => item?.id || String(idx)}
           renderItem={renderRecipeItem}
           contentContainerStyle={styles.listContent}
           ListFooterComponent={<SecurityFooter />}
@@ -247,7 +251,7 @@ export default function RecipesScreen({ navigation }) {
       </Modal>
 
       {/* Random Modal */}
-      <Modal visible={isRandomModalVisible} animationType="fade" transparent={true}>
+      <Modal visible={isRandomModalVisible} animationType="fade" transparent={true} statusBarTranslucent onRequestClose={() => setIsRandomModalVisible(false)}>
         <View style={styles.modalOverlayCenter}>
           <View style={styles.randomCard}>
             <Text style={styles.randomHeader}>You should make:</Text>

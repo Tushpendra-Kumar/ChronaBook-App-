@@ -54,7 +54,7 @@ export default function AppHeader({ navigation, title, isMain, back }) {
             <Menu size={21} color="#111216" strokeWidth={2.2} />
           </TouchableOpacity>
         ) : (
-          <View style={s.headerBtn} />
+          <View style={{ width: 42 }} />
         )}
 
         <View style={s.titleContainer}>

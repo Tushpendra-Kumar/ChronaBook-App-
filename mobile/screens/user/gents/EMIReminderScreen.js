@@ -49,7 +49,20 @@ const toDisplayDate = (storageDate) => {
 const formatDateInput = (text) => {
   let digits = text.replace(/\D/g, '');
   if (digits.length > 8) digits = digits.slice(0, 8);
-  
+
+  if (digits.length >= 2) {
+    let day = parseInt(digits.slice(0, 2), 10);
+    if (day === 0) day = 1;
+    if (day > 31) day = 31;
+    digits = String(day).padStart(2, '0') + digits.slice(2);
+  }
+  if (digits.length >= 4) {
+    let month = parseInt(digits.slice(2, 4), 10);
+    if (month === 0) month = 1;
+    if (month > 12) month = 12;
+    digits = digits.slice(0, 2) + String(month).padStart(2, '0') + digits.slice(4);
+  }
+
   let result = '';
   if (digits.length > 0) result += digits.substring(0, 2);
   if (digits.length > 2) result += '-' + digits.substring(2, 4);
@@ -94,7 +107,9 @@ export default function EMIReminderScreen({ navigation }) {
     setEditingId(null);
     setLoanName('');
     setEmiAmount('');
-    setDueDate('');
+    const d = new Date();
+    const todayDDMMYYYY = `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+    setDueDate(todayDDMMYYYY);
     setFrequency('Monthly');
     setNotes('');
     setKhataData(null);
@@ -128,15 +143,22 @@ export default function EMIReminderScreen({ navigation }) {
       notes: notes.trim()
     };
     
-    if (editingId) {
-      await updateEmi(userId, editingId, payload);
-    } else {
-      const saved = await addEmi(userId, payload);
-      if (khataData?.enabled) { await handleKhataIntegration(userId, khataData, amt, loanName, saved.id, 'EMI Reminder'); }
+    try {
+      if (editingId) {
+        await updateEmi(userId, editingId, payload);
+      } else {
+        const saved = await addEmi(userId, payload);
+        if (khataData?.enabled && saved?.id) {
+          try {
+            await handleKhataIntegration(userId, khataData, amt, loanName.trim(), saved.id, 'EMI Reminder');
+          } catch (e) { console.warn('[EMI] Khata link error:', e); }
+        }
+      }
+      setModalVisible(false);
+      await load();
+    } catch (e) {
+      alertMsg('Could not save EMI: ' + (e?.message || 'Unknown error'));
     }
-    
-    setModalVisible(false);
-    load();
   };
 
   const confirmDelete = async () => {
@@ -197,8 +219,8 @@ export default function EMIReminderScreen({ navigation }) {
 
       {/* List */}
       <FlatList
-        data={emis.sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate))}
-        keyExtractor={item => item.id}
+        data={[...emis].sort((a, b) => String(a.dueDate || '').localeCompare(String(b.dueDate || '')))}
+        keyExtractor={(item, idx) => String(item?.id || idx)}
         contentContainerStyle={s.list}
         renderItem={renderItem}
         ListEmptyComponent={

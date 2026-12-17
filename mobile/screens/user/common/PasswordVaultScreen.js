@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, ScrollView, Platform } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, ScrollView, Platform, Alert } from 'react-native';
 import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { AuthContext } from '../../../context/AuthContext';
 import { getVaultCredentials, addVaultCredential, updateVaultCredential, deleteVaultCredential } from '../../../services/personalDataService';
@@ -26,18 +26,32 @@ export default function PasswordVaultScreen() {
   const load = async () => { try { setCredentials(await getVaultCredentials(userId) || []); } catch { setCredentials([]); } };
 
   const handleSave = async () => {
-    if (!form.service.trim() || !form.password.trim()) return;
-    if (editItem) {
-      await updateVaultCredential(userId, editItem.id, form);
-    } else {
-      await addVaultCredential(userId, form);
+    if (!form.service.trim()) return Alert.alert('Validation', 'Please enter a Service/Website Name.');
+    if (!form.password.trim()) return Alert.alert('Validation', 'Please enter a Password.');
+    try {
+      const cleanForm = {
+        service: form.service.trim(),
+        username: (form.username || '').trim(),
+        password: form.password,
+        note: (form.note || '').trim(),
+      };
+      if (editItem) {
+        await updateVaultCredential(userId, editItem.id, cleanForm);
+      } else {
+        await addVaultCredential(userId, cleanForm);
+      }
+      setIsModalVisible(false);
+      setEditItem(null);
+      setForm({ service: '', username: '', password: '', note: '' });
+      await load();
+    } catch (e) {
+      Alert.alert('Error', 'Could not save credential: ' + (e?.message || 'Unknown error'));
     }
-    setIsModalVisible(false); setEditItem(null); setForm({ service: '', username: '', password: '', note: '' }); load();
   };
 
   const toggleVisibility = (id) => setVisiblePasswords(p => ({...p, [id]: !p[id]}));
 
-  const filtered = credentials.filter(n => (n.service+n.username).toLowerCase().includes(search.toLowerCase()));
+  const filtered = credentials.filter(n => ((n.service || '') + (n.username || '')).toLowerCase().includes(search.toLowerCase()));
 
   return (
     <SafeAreaView style={s.container}>
@@ -45,7 +59,7 @@ export default function PasswordVaultScreen() {
       <View style={s.searchWrap}><Search size={20} color={C.textMuted} style={{marginRight:8}} /><TextInput style={s.searchInput} placeholderTextColor={C.textMuted} placeholder="Search services..." value={search} onChangeText={setSearch} /></View>
       <FlatList
         data={filtered}
-        keyExtractor={i => i.id}
+        keyExtractor={(i, idx) => i?.id || String(idx)}
         contentContainerStyle={s.listContent}
         ListFooterComponent={<SecurityFooter style={{marginTop: 24}}/>}
         ListEmptyComponent={<View style={s.empty}><Lock size={48} color={C.textMuted} /><Text style={s.emptyT}>Vault is Empty</Text><Text style={s.emptyS}>Tap '+' to save credentials securely</Text></View>}

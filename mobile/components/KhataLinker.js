@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, TextInput, StyleSheet, FlatList } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, StyleSheet } from 'react-native';
+import { Check } from 'lucide-react-native';
 import { C } from '../constants/theme';
 import { getKhataContacts, addKhataContact, addKhataEntry } from '../services/personalDataService';
 
@@ -51,8 +52,10 @@ export default function KhataLinker({ userId, onChange }) {
 
   return (
     <View style={s.container}>
-      <TouchableOpacity style={s.toggleRow} onPress={() => setEnabled(!enabled)}>
-        <View style={[s.checkbox, enabled && s.checked]} />
+      <TouchableOpacity style={s.toggleRow} onPress={() => setEnabled(!enabled)} activeOpacity={0.8}>
+        <View style={[s.checkbox, enabled && s.checked]}>
+          {enabled && <Check size={14} color="#FFFFFF" strokeWidth={3} />}
+        </View>
         <Text style={s.label}>Link this to Khata Book</Text>
       </TouchableOpacity>
 
@@ -72,7 +75,7 @@ export default function KhataLinker({ userId, onChange }) {
             </View>
           ) : (
             <View style={s.newContactRow}>
-              <TextInput style={s.input} value={newContactName} onChangeText={setNewContactName} placeholder="Enter Person/Vendor Name" placeholderTextColor={C.textMuted} underlineColorAndroid="transparent" />
+              <TextInput style={s.input} value={newContactName} onChangeText={setNewContactName} placeholder="Enter Person/Vendor Name" placeholderTextColor="#8E8E93" underlineColorAndroid="transparent" />
               <TouchableOpacity style={s.addBtn} onPress={createContact}><Text style={s.addBtnText}>Add</Text></TouchableOpacity>
               {contacts.length > 0 && <TouchableOpacity style={s.cancelBtn} onPress={() => setShowNew(false)}><Text style={s.cancelBtnText}>Cancel</Text></TouchableOpacity>}
             </View>
@@ -94,31 +97,31 @@ export default function KhataLinker({ userId, onChange }) {
 }
 
 const s = StyleSheet.create({
-  container: { marginBottom: 16, backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: C.border },
+  container: { marginBottom: 16, backgroundColor: '#FFFFFF', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#E5E7EB' },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  checkbox: { width: 20, height: 20, borderRadius: 6, borderWidth: 1, borderColor: C.textMuted },
-  checked: { backgroundColor: C.gold, borderColor: C.gold },
-  label: { color: C.white, fontWeight: '600', fontSize: 14 },
-  expanded: { marginTop: 16, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 16 },
-  subLabel: { fontSize: 11, fontWeight: '700', color: C.textMuted, letterSpacing: 1.5, marginBottom: 8 },
+  checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: '#9CA3AF', justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF' },
+  checked: { backgroundColor: '#111216', borderColor: '#111216' },
+  label: { color: '#111216', fontWeight: '700', fontSize: 14 },
+  expanded: { marginTop: 14, borderTopWidth: 1, borderTopColor: '#E5E7EB', paddingTop: 14 },
+  subLabel: { fontSize: 11, fontWeight: '700', color: '#6B7280', letterSpacing: 1.2, marginBottom: 8 },
   contactList: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
-  contactBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, backgroundColor: '#222', borderWidth: 1, borderColor: '#333' },
-  contactBtnActive: { borderColor: C.gold, backgroundColor: 'rgba(240, 165, 0, 0.1)' },
-  contactText: { color: C.textSecondary, fontSize: 13, fontWeight: '600' },
-  contactTextActive: { color: C.gold },
-  newBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: C.gold, borderStyle: 'dashed' },
-  newBtnText: { color: C.gold, fontSize: 13, fontWeight: '600' },
+  contactBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: '#F5F5F7', borderWidth: 1, borderColor: '#E5E7EB' },
+  contactBtnActive: { borderColor: '#111216', backgroundColor: '#111216' },
+  contactText: { color: '#4B5563', fontSize: 13, fontWeight: '600' },
+  contactTextActive: { color: '#FFFFFF', fontWeight: '700' },
+  newBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: '#111216', borderStyle: 'dashed', backgroundColor: '#FFFFFF' },
+  newBtnText: { color: '#111216', fontSize: 13, fontWeight: '700' },
   newContactRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
-  input: { flex: 1, backgroundColor: C.input, borderWidth: 1, borderColor: C.border, borderRadius: 8, paddingHorizontal: 12, height: 40, color: C.white, outlineStyle: 'none' },
-  addBtn: { backgroundColor: C.gold, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 8 },
-  addBtnText: { color: '#000', fontWeight: '700' },
-  cancelBtn: { justifyContent: 'center', paddingHorizontal: 8 },
-  cancelBtnText: { color: C.textMuted },
+  input: { flex: 1, backgroundColor: '#F5F5F7', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 10, paddingHorizontal: 12, height: 42, color: '#111216', outlineStyle: 'none' },
+  addBtn: { backgroundColor: '#111216', justifyContent: 'center', paddingHorizontal: 16, borderRadius: 10 },
+  addBtnText: { color: '#FFFFFF', fontWeight: '700' },
+  cancelBtn: { justifyContent: 'center', paddingHorizontal: 10, backgroundColor: '#F2F2F7', borderRadius: 10 },
+  cancelBtnText: { color: '#111216', fontWeight: '700' },
   typeRow: { flexDirection: 'row', gap: 8 },
-  typeBtn: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 8, borderWidth: 1, borderColor: C.border, backgroundColor: '#222' },
-  typeBtnGave: { borderColor: '#E57373', backgroundColor: 'rgba(229, 115, 115, 0.1)' },
-  typeBtnRecv: { borderColor: '#81C784', backgroundColor: 'rgba(129, 199, 132, 0.1)' },
-  typeText: { fontSize: 13, color: C.textMuted, fontWeight: '600' },
-  typeTextGave: { color: '#E57373' },
-  typeTextRecv: { color: '#81C784' }
+  typeBtn: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 10, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F5F5F7' },
+  typeBtnGave: { borderColor: '#DC2626', backgroundColor: '#FEF2F2' },
+  typeBtnRecv: { borderColor: '#16A34A', backgroundColor: '#F0FDF4' },
+  typeText: { fontSize: 12, color: '#6B7280', fontWeight: '600' },
+  typeTextGave: { color: '#DC2626', fontWeight: '700' },
+  typeTextRecv: { color: '#16A34A', fontWeight: '700' }
 });
