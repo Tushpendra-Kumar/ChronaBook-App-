@@ -2,6 +2,7 @@ import React, { createContext, useState, useEffect, useCallback } from 'react';
 import { NativeModules, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_BASE_URL } from '../services/adminApi';
+import { PAYMENT_CONFIG } from '../config/paymentConfig';
 import { createJwtToken, isTokenExpired } from '../utils/jwt';
 import {
   getCachedEntitlement,
@@ -16,8 +17,33 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const syncUserToCloud = useCallback(async (activeUser) => {
+    const email = (activeUser?.email || '').trim().toLowerCase();
+    if (!email || !email.includes('@')) return;
+    try {
+      const controller = new AbortController();
+      const tid = setTimeout(() => controller.abort(), 4500);
+      await fetch(`${PAYMENT_CONFIG.vercelBaseUrl}/api/sync-user`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          fullName: activeUser.full_name || activeUser.name || email.split('@')[0],
+          userId: activeUser.user_id || email.split('@')[0],
+          provider: activeUser.auth_provider || 'email',
+          firebaseUid: activeUser.firebase_uid || null,
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(tid);
+    } catch (e) {
+      console.warn('[AuthContext] Cloud user sync error:', e?.message || e);
+    }
+  }, []);
+
   const syncEntitlementInBackground = useCallback(async (activeUser) => {
     if (!activeUser) return null;
+    syncUserToCloud(activeUser);
     try {
       const synced = await syncEntitlementAndInvoices(activeUser);
       setUser((prev) => {
