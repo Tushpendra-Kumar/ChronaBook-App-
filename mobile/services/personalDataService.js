@@ -509,35 +509,65 @@ export const deleteMovieSeries = async (userId, id) => {
 };
 
 // ─── PASSWORD VAULT ─────────────────────────────────────────
-const ENCRYPTION_KEY = 'ChronaBook_Vault_Secret_2025_';
+const encryptVaultPassword = (plainText, secret) => {
+  try {
+    const key = CryptoJS.SHA256(secret);
+    const ivHex = (
+      Date.now().toString(16) +
+      Math.random().toString(16).slice(2) +
+      Math.random().toString(16).slice(2)
+    ).padEnd(32, '0').slice(0, 32);
+    const iv = CryptoJS.enc.Hex.parse(ivHex);
+    const encrypted = CryptoJS.AES.encrypt(String(plainText || ''), key, { iv });
+    return `v2:${ivHex}:${encrypted.toString()}`;
+  } catch {
+    return String(plainText || '');
+  }
+};
+
+const decryptVaultPassword = (cipherText, secret) => {
+  try {
+    if (!cipherText) return '';
+    if (String(cipherText).startsWith('v2:')) {
+      const parts = String(cipherText).split(':');
+      const ivHex = parts[1];
+      const cipher = parts.slice(2).join(':');
+      const key = CryptoJS.SHA256(secret);
+      const iv = CryptoJS.enc.Hex.parse(ivHex);
+      const bytes = CryptoJS.AES.decrypt(cipher, key, { iv });
+      return bytes.toString(CryptoJS.enc.Utf8) || cipherText;
+    }
+    const bytes = CryptoJS.AES.decrypt(cipherText, secret);
+    return bytes.toString(CryptoJS.enc.Utf8) || cipherText;
+  } catch {
+    return cipherText;
+  }
+};
 
 export const getVaultCredentials = async (userId) => {
   const items = await getAll(userId, 'password_vault');
-  return items.map(item => {
-    try {
-      if (!item?.password) return item;
-      const bytes = CryptoJS.AES.decrypt(item.password, ENCRYPTION_KEY + (userId || 'default'));
-      const decryptedPassword = bytes.toString(CryptoJS.enc.Utf8);
-      return { ...item, password: decryptedPassword || item.password };
-    } catch(e) {
-      return item; // Fallback if decryption fails
-    }
-  });
+  const secret = ENCRYPTION_KEY + (userId || 'default');
+  return items.map(item => ({
+    ...item,
+    password: item?.password ? decryptVaultPassword(item.password, secret) : '',
+  }));
 };
 export const addVaultCredential = async (userId, data) => {
   const items = await getAll(userId, 'password_vault'); // fetch raw encrypted items
-  const encryptedPassword = CryptoJS.AES.encrypt(String(data.password || ''), ENCRYPTION_KEY + (userId || 'default')).toString();
+  const secret = ENCRYPTION_KEY + (userId || 'default');
+  const encryptedPassword = encryptVaultPassword(data.password, secret);
   const n = { id: uuid(), createdAt: new Date().toISOString(), ...data, password: encryptedPassword };
   await saveAll(userId, 'password_vault', [n, ...items]);
   return { ...n, password: data.password }; // Return decrypted for state
 };
 export const updateVaultCredential = async (userId, id, updates) => {
   const items = await getAll(userId, 'password_vault');
+  const secret = ENCRYPTION_KEY + (userId || 'default');
   const updatedItems = items.map(e => {
     if (e.id === id) {
       const newEntry = { ...e, ...updates };
       if (updates.password !== undefined) {
-        newEntry.password = CryptoJS.AES.encrypt(String(updates.password || ''), ENCRYPTION_KEY + (userId || 'default')).toString();
+        newEntry.password = encryptVaultPassword(updates.password, secret);
       }
       return newEntry;
     }
