@@ -104,7 +104,7 @@ function AuthStack() {
     <Stack.Navigator 
       screenOptions={{ 
         headerShown: false, 
-        contentStyle: { backgroundColor: '#06080D' },
+        contentStyle: { backgroundColor: '#F5F5F7' },
         animation: 'slide_from_right'
       }}
     >
@@ -137,23 +137,23 @@ class GlobalErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <View style={{ flex: 1, backgroundColor: '#050505', justifyContent: 'center', alignItems: 'center', padding: 24 }}>
+        <View style={{ flex: 1, backgroundColor: '#F5F5F7', justifyContent: 'center', alignItems: 'center', padding: 24 }}>
           <BrandLogo size={80} style={{ marginBottom: 20 }} />
-          <Text style={{ fontSize: 22, fontWeight: '700', color: '#FFFFFF', marginBottom: 8 }}>ChronaBook</Text>
-          <Text style={{ fontSize: 14, color: '#8E8E93', textAlign: 'center', marginBottom: 24 }}>
+          <Text style={{ fontSize: 22, fontWeight: '700', color: '#111216', marginBottom: 8 }}>ChronaBook</Text>
+          <Text style={{ fontSize: 14, color: '#6B7280', textAlign: 'center', marginBottom: 24 }}>
             Something went wrong while rendering this view.
           </Text>
           <TouchableOpacity
             onPress={this.handleReset}
             activeOpacity={0.85}
             style={{
-              backgroundColor: '#F0A500',
+              backgroundColor: '#111216',
               paddingVertical: 14,
               paddingHorizontal: 28,
               borderRadius: 12,
             }}
           >
-            <Text style={{ color: '#000000', fontWeight: '700', fontSize: 15 }}>Reset Session & Return to Login</Text>
+            <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 15 }}>Reset Session & Return to Login</Text>
           </TouchableOpacity>
         </View>
       );

@@ -24,19 +24,19 @@ import { performSocialAuth } from '../services/socialAuthService';
 const HIGHLIGHTS = [
   {
     icon: BookOpen,
-    color: '#F0A500',
+    color: '#111216',
     title: 'Khata Book & Expense Ledger',
     desc: 'Track party balances, daily spends, budgets & EMIs offline-first.',
   },
   {
     icon: CheckSquare,
-    color: '#34C759',
+    color: '#111216',
     title: 'Daily Planner & Family Hub',
     desc: 'Manage daily tasks, bills, medicines, birthdays & notices.',
   },
   {
     icon: ShieldCheck,
-    color: '#007AFF',
+    color: '#111216',
     title: 'Encrypted Vault & Cloud Sync',
     desc: 'Biometric App Lock, private wallet & instant ₹5 Lifetime Pro sync.',
   },
@@ -116,7 +116,7 @@ export default function WelcomeScreen() {
         <View style={styles.hero}>
           <BrandLogo size={92} isPro={false} style={{ marginBottom: 16 }} />
           <View style={styles.welcomeBadge}>
-            <Sparkles size={13} color={C.gold} />
+            <Sparkles size={13} color="#111216" />
             <Text style={styles.welcomeBadgeText}>WELCOME TO CHRONABOOK</Text>
           </View>
           <Text style={styles.title}>ChronaBook</Text>
@@ -133,7 +133,7 @@ export default function WelcomeScreen() {
               <View
                 style={[
                   styles.featureIconWrap,
-                  { backgroundColor: item.color + '18', borderColor: item.color + '40' },
+                  { backgroundColor: '#F2F2F7', borderColor: '#E5E7EB' },
                 ]}
               >
                 <item.icon size={20} color={item.color} strokeWidth={2.1} />
@@ -156,7 +156,7 @@ export default function WelcomeScreen() {
           >
             <View style={styles.googleBtnContent}>
               {socialLoading ? (
-                <ActivityIndicator size="small" color="#000000" style={{ marginRight: 10 }} />
+                <ActivityIndicator size="small" color="#FFFFFF" style={{ marginRight: 10 }} />
               ) : (
                 <View style={styles.googleIconBox}>
                   <GoogleIcon size={22} />
@@ -181,7 +181,7 @@ export default function WelcomeScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#06080D',
+    backgroundColor: '#F5F5F7',
   },
   container: {
     flexGrow: 1,
@@ -200,13 +200,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 999,
-    backgroundColor: 'rgba(240, 165, 0, 0.14)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(240, 165, 0, 0.35)',
+    borderColor: '#E5E7EB',
     marginBottom: 12,
   },
   welcomeBadgeText: {
-    color: C.gold,
+    color: '#111216',
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 0.8,
@@ -214,21 +214,21 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#111216',
     textAlign: 'center',
     letterSpacing: -0.4,
     marginBottom: 4,
   },
   tagline: {
     fontSize: 15,
-    color: C.gold,
+    color: '#4B5563',
     textAlign: 'center',
     fontWeight: '600',
     marginBottom: 8,
   },
   promoSub: {
     fontSize: 13.5,
-    color: '#D0D0D0',
+    color: '#6B7280',
     textAlign: 'center',
     lineHeight: 20,
     maxWidth: 310,
@@ -241,11 +241,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    backgroundColor: 'rgba(17, 21, 30, 0.85)',
+    backgroundColor: '#FFFFFF',
     borderRadius: 18,
     padding: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: '#E5E7EB',
   },
   featureIconWrap: {
     width: 42,
@@ -256,13 +256,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   featureTitle: {
-    color: '#FFFFFF',
+    color: '#111216',
     fontSize: 14.5,
     fontWeight: '700',
     marginBottom: 2,
   },
   featureDesc: {
-    color: '#8E8E93',
+    color: '#6B7280',
     fontSize: 12.5,
     lineHeight: 17,
   },
@@ -275,12 +275,12 @@ const styles = StyleSheet.create({
     width: '100%',
     minHeight: 54,
     borderRadius: 18,
-    backgroundColor: C.gold,
+    backgroundColor: '#111216',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: C.gold,
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.28,
+    shadowOpacity: 0.16,
     shadowRadius: 12,
     elevation: 5,
     paddingHorizontal: 18,
@@ -300,13 +300,13 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   googleBtnText: {
-    color: '#000000',
+    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '700',
     letterSpacing: -0.2,
   },
   helperCaption: {
-    color: '#8E8E93',
+    color: '#6B7280',
     fontSize: 12,
     textAlign: 'center',
     marginTop: 10,
