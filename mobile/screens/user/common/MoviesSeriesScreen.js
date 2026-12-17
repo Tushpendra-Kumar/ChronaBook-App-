@@ -899,7 +899,7 @@ export default function MoviesSeriesScreen({ navigation }) {
               </View>
             </ScrollView>
           </View>
-        </KeyboardAvoidingView>
+        </View>
       </Modal>
 
       {/* ── DETAIL MODAL ─────────────────────────────────────────────────── */}
