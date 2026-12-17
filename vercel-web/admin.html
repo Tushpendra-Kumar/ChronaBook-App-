@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,53 +9,49 @@
   <script src="/app-config.js"></script>
   <style>
     :root, [data-theme="dark"] {
-      --bg: #06080D;
-      --surface: rgba(17, 21, 30, 0.85);
-      --surface-solid: #11151E;
-      --gold-card: rgba(26, 21, 14, 0.90);
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.14);
+      --bg: #0D0E12;
+      --surface: #16181F;
+      --surface-solid: #16181F;
+      --gold-card: #1C1E26;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
       --text: #FFFFFF;
-      --text-sec: #D0D0D0;
-      --muted: #8E8E93;
-      --gold: #F0A500;
-      --gold-dim: rgba(240, 165, 0, 0.15);
-      --gold-border: rgba(240, 165, 0, 0.35);
+      --text-sec: #D1D5DB;
+      --muted: #9CA3AF;
+      --gold: #FFFFFF;
+      --gold-dim: rgba(255, 255, 255, 0.12);
+      --gold-border: rgba(255, 255, 255, 0.25);
       --green: #34C759;
       --red: #FF3B30;
       --blue: #007AFF;
       --orange: #FF9F0A;
-      --input-bg: rgba(255, 255, 255, 0.05);
+      --input-bg: rgba(255, 255, 255, 0.06);
       --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
     }
     [data-theme="light"] {
-      --bg: #F2F2F7;
-      --surface: rgba(255, 255, 255, 0.85);
+      --bg: #F5F5F7;
+      --surface: #FFFFFF;
       --surface-solid: #FFFFFF;
-      --gold-card: rgba(255, 251, 235, 0.95);
-      --border: rgba(0, 0, 0, 0.06);
-      --border-strong: rgba(0, 0, 0, 0.12);
-      --text: #1C1C1E;
-      --text-sec: #3A3A3C;
-      --muted: #636366;
-      --gold: #D98E00;
-      --gold-dim: rgba(240, 165, 0, 0.15);
-      --gold-border: rgba(240, 165, 0, 0.35);
+      --gold-card: #FFFFFF;
+      --border: #E5E7EB;
+      --border-strong: #D1D5DB;
+      --text: #111216;
+      --text-sec: #4B5563;
+      --muted: #6B7280;
+      --gold: #111216;
+      --gold-dim: #F2F2F7;
+      --gold-border: #D1D5DB;
       --green: #16A34A;
       --red: #DC2626;
-      --blue: #007AFF;
+      --blue: #2563EB;
       --orange: #EA580C;
-      --input-bg: rgba(0, 0, 0, 0.04);
-      --shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+      --input-bg: #F5F5F7;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     a { color: inherit; text-decoration: none; }
     body {
       background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at top right, rgba(240, 165, 0, 0.09), transparent 46%),
-        radial-gradient(circle at bottom left, rgba(0, 122, 255, 0.06), transparent 42%);
-      background-attachment: fixed;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
       font-size: 14px;
@@ -79,8 +75,10 @@
       font-family: inherit; text-decoration: none; white-space: nowrap; transition: border-color 0.16s ease, transform 0.12s ease;
     }
     .btn:hover { border-color: var(--gold); transform: translateY(-1px); }
-    .btn-gold { background: #F0A500; color: #000000; border-color: #F0A500; font-weight: 700; box-shadow: 0 6px 18px rgba(240, 165, 0, 0.22); }
-    .btn-gold:hover { background: #FFB71A; border-color: #FFB71A; }
+    .btn-gold { background: #111216; color: #FFFFFF; border-color: #111216; font-weight: 700; box-shadow: 0 6px 18px rgba(17, 18, 22, 0.15); }
+    .btn-gold:hover { background: #27272A; border-color: #27272A; }
+    [data-theme="dark"] .btn-gold { background: #FFFFFF; color: #111216; border-color: #FFFFFF; }
+    [data-theme="dark"] .btn-gold:hover { background: #E5E7EB; border-color: #E5E7EB; }
     .btn-green { background: rgba(52,199,89,0.14); color: var(--green); border-color: rgba(52,199,89,0.32); }
     .btn-red { background: rgba(255,59,48,0.12); color: var(--red); border-color: rgba(255,59,48,0.32); }
     .btn-blue { background: rgba(10,132,255,0.14); color: var(--blue); border-color: rgba(10,132,255,0.32); }
@@ -150,7 +148,7 @@
     .day-bar-wrap { height: 115px; display: flex; align-items: flex-end; justify-content: center; width: 100%; }
     .day-bar {
       width: 24px; border-radius: 8px 8px 4px 4px;
-      background: linear-gradient(180deg, var(--gold), rgba(240, 165, 0, 0.45));
+      background: linear-gradient(180deg, var(--gold), var(--muted));
       transition: height 0.25s ease;
     }
     .day-bar.empty { height: 3px !important; width: 18px; background: var(--border-strong); opacity: 0.6; border-radius: 999px; }
@@ -173,7 +171,8 @@
       padding: 8px 13px; border-radius: 10px; border: 1px solid transparent; background: transparent;
       color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit;
     }
-    .tab-btn.active { background: var(--gold-dim); color: var(--gold); border-color: rgba(240,165,0,0.35); }
+    .tab-btn.active { background: #111216; color: #FFFFFF; border-color: #111216; }
+    [data-theme="dark"] .tab-btn.active { background: #FFFFFF; color: #111216; border-color: #FFFFFF; }
     .search-input {
       min-width: 240px; height: 38px; padding: 0 12px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13px; outline: none;
@@ -187,7 +186,7 @@
       color: var(--muted); border-bottom: 1px solid var(--border);
     }
     td { padding: 12px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    tr:hover td { background: rgba(240,165,0,0.04); }
+    tr:hover td { background: var(--gold-dim); }
     .status-pill {
       display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
     }
@@ -228,6 +227,19 @@
     .msg-ADMIN { background: rgba(240,165,0,0.10); border-color: rgba(240,165,0,0.28); align-self: flex-end; max-width: 88%; }
     .msg-USER { background: var(--input-bg); align-self: flex-start; max-width: 88%; }
     .ws-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .sub-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    @media (max-width: 720px) { .sub-grid { grid-template-columns: 1fr; } }
+    .sub-box {
+      padding: 16px; border-radius: 14px; background: var(--input-bg); border: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .sub-box-num { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+    .sub-split-track {
+      height: 10px; border-radius: 999px; background: var(--input-bg); border: 1px solid var(--border);
+      overflow: hidden; display: flex; margin-top: 14px;
+    }
+    .sub-split-pro { height: 100%; background: var(--green); transition: width 0.3s ease; }
+    .sub-split-free { height: 100%; background: var(--muted); opacity: 0.45; transition: width 0.3s ease; }
   </style>
 </head>
 <body>
@@ -348,6 +360,47 @@
       </div>
     </section>
 
+    <!-- Active Email Users: Subscription Breakdown -->
+    <section id="userSubscriptionPanel" class="glass" style="padding:20px;margin-bottom:18px;">
+      <div class="chart-head" style="margin-bottom:4px;">
+        <div>
+          <div class="chart-title">Active Email Users — Subscription Breakdown</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">Live count of app users signed in with Email ID: With Subscription vs Without Subscription</div>
+        </div>
+        <div class="chart-meta" id="subBreakdownBadge">0 Email Users</div>
+      </div>
+      <div class="sub-grid">
+        <div class="sub-box">
+          <div>
+            <div class="kpi-label">Total Email Users</div>
+            <div class="sub-box-num" id="subTotalUsers">0</div>
+            <div class="kpi-sub">Registered via Email ID</div>
+          </div>
+          <button type="button" class="btn" style="min-height:36px;font-size:12px;" onclick="window.__selectUserTab('USERS')">View All Users →</button>
+        </div>
+        <div class="sub-box" style="border-color:rgba(22,163,74,0.3);">
+          <div>
+            <div class="kpi-label">Active With Subscription (Pro)</div>
+            <div class="sub-box-num" id="subProUsers" style="color:var(--green);">0</div>
+            <div class="kpi-sub" id="subProPct">0% of email users</div>
+          </div>
+          <button type="button" class="btn btn-green" style="min-height:36px;font-size:12px;" onclick="window.__selectUserTab('USERS_PRO')">View Subscribed →</button>
+        </div>
+        <div class="sub-box">
+          <div>
+            <div class="kpi-label">Active Without Subscription (Free)</div>
+            <div class="sub-box-num" id="subFreeUsers">0</div>
+            <div class="kpi-sub" id="subFreePct">0% of email users</div>
+          </div>
+          <button type="button" class="btn" style="min-height:36px;font-size:12px;" onclick="window.__selectUserTab('USERS_FREE')">View Free Users →</button>
+        </div>
+      </div>
+      <div class="sub-split-track" title="Subscribed vs Free Email Users">
+        <div id="subSplitPro" class="sub-split-pro" style="width:0%;"></div>
+        <div id="subSplitFree" class="sub-split-free" style="width:0%;"></div>
+      </div>
+    </section>
+
     <!-- Filter Tabs & Search -->
     <section class="glass toolbar">
       <div class="tabs" id="filterTabs">
@@ -358,6 +411,8 @@
         <button class="tab-btn" data-tab="REFUNDED">Refunded</button>
         <button class="tab-btn" data-tab="REFUND_REQUESTS">Refund Requests</button>
         <button class="tab-btn" data-tab="USERS">App Users</button>
+        <button class="tab-btn" data-tab="USERS_PRO">Subscribed (Pro)</button>
+        <button class="tab-btn" data-tab="USERS_FREE">Without Subscription</button>
       </div>
       <input id="searchInput" class="search-input" type="search" placeholder="Search email, order ID, name, plan..." />
     </section>
@@ -450,8 +505,8 @@
     let activeTab = 'ALL';
     let selectedOrderId = null;
 
-    // Theme Toggle
-    const savedTheme = localStorage.getItem('td_admin_theme') || 'dark';
+    // Theme Toggle (Defaults to Apple Monochrome Light)
+    const savedTheme = localStorage.getItem('td_admin_theme') || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
     document.getElementById('themeToggleBtn').onclick = () => {
       const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -608,13 +663,51 @@
       if (selectedOrderId) populateWorkspace(selectedOrderId);
     }
 
+    function getEmailUsersWithStatus() {
+      const byEmail = new Map();
+      for (const u of usersList) {
+        const email = String(u.email || '').toLowerCase().trim();
+        const key = email || u.uid || u.id;
+        if (!key) continue;
+        const ent = email ? entitlementsList.find((e) => String(e.id || '').toLowerCase() === email || String(e.email || '').toLowerCase() === email) : null;
+        const isPro = Boolean(ent?.isPro || ent?.is_premium || u.isPro || u.is_premium);
+        byEmail.set(key, { ...u, email: email || u.email || '', isPro });
+      }
+      for (const e of entitlementsList) {
+        const email = String(e.email || e.id || '').toLowerCase().trim();
+        if (!email || !email.includes('@') || byEmail.has(email)) continue;
+        const isPro = Boolean(e.isPro || e.is_premium);
+        byEmail.set(email, { id: email, email, full_name: e.customerName || 'App User', isPro, updatedAt: e.updatedAt || e.grantedAt || '' });
+      }
+      return Array.from(byEmail.values());
+    }
+
+    window.__selectUserTab = (tabName) => {
+      activeTab = tabName;
+      document.querySelectorAll('#filterTabs .tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === tabName);
+      });
+      renderTable();
+      document.getElementById('filterTabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
     function renderTabCounts() {
       const pen = orders.filter((o) => String(o.status || 'PENDING').toUpperCase() === 'PENDING').length;
       const openReqs = refundRequests.filter((r) => ['REQUESTED', 'ACCEPTED_24H'].includes(String(r.status || '').toUpperCase())).length;
+      const allUsers = getEmailUsersWithStatus();
+      const proCount = allUsers.filter((u) => u.isPro).length;
+      const freeCount = allUsers.length - proCount;
+
       const penBtn = document.querySelector('#filterTabs [data-tab="PENDING"]');
       const reqBtn = document.querySelector('#filterTabs [data-tab="REFUND_REQUESTS"]');
+      const usrBtn = document.querySelector('#filterTabs [data-tab="USERS"]');
+      const proBtn = document.querySelector('#filterTabs [data-tab="USERS_PRO"]');
+      const freeBtn = document.querySelector('#filterTabs [data-tab="USERS_FREE"]');
       if (penBtn) penBtn.textContent = pen > 0 ? `Pending (${pen})` : 'Pending';
       if (reqBtn) reqBtn.textContent = openReqs > 0 ? `Refund Requests (${openReqs})` : 'Refund Requests';
+      if (usrBtn) usrBtn.textContent = `App Users (${allUsers.length})`;
+      if (proBtn) proBtn.textContent = `Subscribed (${proCount})`;
+      if (freeBtn) freeBtn.textContent = `Without Subscription (${freeCount})`;
     }
 
     function renderKpis() {
@@ -700,6 +793,23 @@
           </div>
         `;
       }).join('');
+
+      // Panel 3: Active Email Users Subscription Breakdown
+      const allEmailUsers = getEmailUsersWithStatus();
+      const totalEmailUsers = allEmailUsers.length;
+      const proEmailUsers = allEmailUsers.filter((u) => u.isPro).length;
+      const freeEmailUsers = totalEmailUsers - proEmailUsers;
+      const proPct = totalEmailUsers > 0 ? Math.round((proEmailUsers / totalEmailUsers) * 100) : 0;
+      const freePct = totalEmailUsers > 0 ? 100 - proPct : 0;
+
+      document.getElementById('subBreakdownBadge').textContent = `${totalEmailUsers} Email User${totalEmailUsers === 1 ? '' : 's'}`;
+      document.getElementById('subTotalUsers').textContent = totalEmailUsers;
+      document.getElementById('subProUsers').textContent = proEmailUsers;
+      document.getElementById('subFreeUsers').textContent = freeEmailUsers;
+      document.getElementById('subProPct').textContent = `${proPct}% of email users`;
+      document.getElementById('subFreePct').textContent = `${freePct}% of email users`;
+      document.getElementById('subSplitPro').style.width = `${proPct}%`;
+      document.getElementById('subSplitFree').style.width = `${freePct}%`;
     }
 
     function formatMethodLabel(o) {
@@ -716,8 +826,13 @@
 
     function getFilteredRows() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      if (activeTab === 'USERS') {
-        return usersList.filter((u) => !q || JSON.stringify(u).toLowerCase().includes(q));
+      if (activeTab === 'USERS' || activeTab === 'USERS_PRO' || activeTab === 'USERS_FREE') {
+        const allUsers = getEmailUsersWithStatus();
+        return allUsers.filter((u) => {
+          if (activeTab === 'USERS_PRO' && !u.isPro) return false;
+          if (activeTab === 'USERS_FREE' && u.isPro) return false;
+          return !q || JSON.stringify(u).toLowerCase().includes(q);
+        });
       }
       if (activeTab === 'REFUND_REQUESTS') {
         return refundRequests.filter((r) => !q || JSON.stringify(r).toLowerCase().includes(q));
@@ -737,17 +852,16 @@
       const body = document.getElementById('tableBody');
       const rows = getFilteredRows();
 
-      if (activeTab === 'USERS') {
-        head.innerHTML = '<tr><th>User</th><th>Email</th><th>Phone</th><th>VIP Entitlement</th><th>Updated</th></tr>';
+      if (activeTab === 'USERS' || activeTab === 'USERS_PRO' || activeTab === 'USERS_FREE') {
+        head.innerHTML = '<tr><th>User</th><th>Email</th><th>Phone</th><th>Subscription Status</th><th>Updated</th></tr>';
         body.innerHTML = rows.length ? rows.map((u) => {
-          const email = (u.email || '').toLowerCase();
-          const ent = entitlementsList.find((e) => e.id === email || e.email === email);
-          const isPro = ent?.isPro ? 'LIFETIME VIP' : 'FREE';
+          const isPro = Boolean(u.isPro);
+          const badgeLabel = isPro ? 'SUBSCRIBED (PRO)' : 'FREE (NO SUBSCRIPTION)';
           return `<tr>
             <td><strong>${esc(u.full_name || u.displayName || 'User')}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(u.uid || u.id)}</span></td>
             <td>${esc(u.email || '—')}</td>
             <td>${esc(u.phone || '—')}</td>
-            <td><span class="status-pill ${ent?.isPro ? 'st-PAID' : 'st-PENDING'}">${isPro}</span></td>
+            <td><span class="status-pill ${isPro ? 'st-PAID' : 'st-PENDING'}">${badgeLabel}</span></td>
             <td style="font-size:12px;color:var(--muted)">${fmtDate(u.updatedAt || u.createdAt)}</td>
           </tr>`;
         }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">No app users found.</td></tr>';

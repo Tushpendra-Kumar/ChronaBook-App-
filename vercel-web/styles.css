@@ -1,29 +1,29 @@
-/* ChronaBook — Unified Apple HIG Obsidian & Gold Glass Design System (Synced with Mobile App & Admin Portal) */
+/* ChronaBook — Unified Apple Monochrome Design System (Synced with Mobile App & Admin Portal) */
 :root {
-  --bg: #06080D;
-  --surface: rgba(17, 21, 30, 0.85);
-  --surface-solid: #11151E;
-  --gold-card: rgba(26, 21, 14, 0.90);
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
-  --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
-  --shadow-hover: 0 14px 36px rgba(0, 0, 0, 0.60);
-  --gold: #F0A500;
-  --gold-hover: #FFB71A;
-  --gold-dim: rgba(240, 165, 0, 0.15);
-  --gold-border: rgba(240, 165, 0, 0.35);
-  --emerald: #34C759;
-  --emerald-bg: rgba(52, 199, 89, 0.14);
-  --emerald-border: rgba(52, 199, 89, 0.32);
-  --error: #FF3B30;
-  --error-bg: rgba(255, 59, 48, 0.12);
-  --error-border: rgba(255, 59, 48, 0.32);
-  --blue: #007AFF;
-  --text: #FFFFFF;
-  --text-secondary: #D0D0D0;
-  --text-muted: #8E8E93;
-  --input-bg: rgba(255, 255, 255, 0.05);
-  --input-border: rgba(255, 255, 255, 0.10);
+  --bg: #F5F5F7;
+  --surface: #FFFFFF;
+  --surface-solid: #FFFFFF;
+  --gold-card: #FFFFFF;
+  --border: #E5E7EB;
+  --border-strong: #D1D5DB;
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+  --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.09);
+  --gold: #111216;
+  --gold-hover: #27272A;
+  --gold-dim: #F2F2F7;
+  --gold-border: #D1D5DB;
+  --emerald: #16A34A;
+  --emerald-bg: #F0FDF4;
+  --emerald-border: #BBF7D0;
+  --error: #DC2626;
+  --error-bg: #FEF2F2;
+  --error-border: #FECACA;
+  --blue: #2563EB;
+  --text: #111216;
+  --text-secondary: #4B5563;
+  --text-muted: #6B7280;
+  --input-bg: #F5F5F7;
+  --input-border: #E5E7EB;
   --radius-card: 18px;
   --radius-pill: 999px;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
@@ -38,15 +38,11 @@
 
 html {
   scroll-behavior: smooth;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
   background-color: var(--bg);
-  background-image:
-    radial-gradient(circle at top right, rgba(240, 165, 0, 0.09), transparent 46%),
-    radial-gradient(circle at bottom left, rgba(0, 122, 255, 0.06), transparent 42%);
-  background-attachment: fixed;
   color: var(--text);
   font-family: var(--font);
   font-size: 14px;
@@ -72,7 +68,7 @@ a {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(6, 8, 13, 0.86);
+  background: rgba(245, 245, 247, 0.88);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   border-bottom: 1px solid var(--border);
@@ -136,14 +132,14 @@ a {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--gold);
-  color: #000000;
+  background: #111216;
+  color: #FFFFFF;
   font-size: 13.5px;
   font-weight: 700;
   padding: 10px 18px;
   min-height: 44px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--gold);
+  border: 1px solid #111216;
   cursor: pointer;
   white-space: nowrap;
   text-decoration: none;
@@ -219,15 +215,15 @@ a {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--gold);
-  color: #000000;
+  background: #111216;
+  color: #FFFFFF;
   font-weight: 700;
   font-size: 14.5px;
   padding: 13px 26px;
   min-height: 46px;
   border-radius: 14px;
-  border: 1px solid var(--gold);
-  box-shadow: 0 6px 20px rgba(240, 165, 0, 0.25);
+  border: 1px solid #111216;
+  box-shadow: 0 6px 18px rgba(17, 18, 22, 0.16);
   cursor: pointer;
   text-decoration: none;
   transition: background 0.18s ease, transform 0.12s ease;
@@ -369,8 +365,8 @@ a {
 
 .pricing-card.featured {
   background: var(--gold-card);
-  border-color: var(--gold-border);
-  box-shadow: 0 10px 32px rgba(240, 165, 0, 0.12);
+  border: 2px solid #111216;
+  box-shadow: 0 10px 30px rgba(17, 18, 22, 0.08);
 }
 
 .price-row {
@@ -419,7 +415,7 @@ a {
   margin-top: 18px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
+  background: #F5F5F7;
   border: 1px solid var(--border);
   font-size: 12.5px;
   color: var(--text-secondary);
@@ -432,7 +428,7 @@ a {
 
 .cf-info-box code {
   color: var(--text);
-  background: rgba(255, 255, 255, 0.07);
+  background: #E5E7EB;
   padding: 2px 6px;
   border-radius: 6px;
   font-size: 11.5px;
@@ -497,14 +493,14 @@ a {
 }
 
 .form-input:focus {
-  border-color: var(--gold);
-  background: rgba(255, 255, 255, 0.08);
+  border-color: #111216;
+  background: #FFFFFF;
 }
 
 .submit-btn {
   width: 100%;
-  background: var(--gold);
-  color: #000000;
+  background: #111216;
+  color: #FFFFFF;
   font-weight: 700;
   font-size: 15px;
   padding: 14px 18px;
@@ -514,7 +510,7 @@ a {
   min-height: 50px;
   margin-top: 6px;
   font-family: inherit;
-  box-shadow: 0 6px 20px rgba(240, 165, 0, 0.22);
+  box-shadow: 0 6px 18px rgba(17, 18, 22, 0.16);
   transition: background 0.18s ease, transform 0.12s ease;
 }
 
@@ -655,7 +651,7 @@ a {
 .info-row {
   padding: 16px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
+  background: #F5F5F7;
   border: 1px solid var(--border);
   margin-bottom: 12px;
 }
