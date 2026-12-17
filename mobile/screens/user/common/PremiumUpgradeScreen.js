@@ -73,6 +73,16 @@ export default function PremiumUpgradeScreen({ navigation }) {
   };
 
   const handleOpenCashfreeCheckout = () => {
+    const cleanEmail = String(user?.email || '').trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      Alert.alert('Account Required', 'Please sign in with a valid email account before upgrading.');
+      return;
+    }
+    const cleanPhone = String(phone || '').replace(/\D/g, '');
+    if (cleanPhone.length > 0 && cleanPhone.length < 10) {
+      Alert.alert('Invalid Mobile Number', 'Please enter a valid 10-digit mobile number or leave it blank.');
+      return;
+    }
     const url = buildCheckoutUrl();
     if (Platform.OS === 'web' || !NativeWebView) {
       Linking.openURL(url).catch(() => {
@@ -174,7 +184,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
         </View>
         <TouchableOpacity style={s.restoreBtn} onPress={handleRestore} disabled={loading} activeOpacity={0.75}>
           {loading ? (
-            <ActivityIndicator size="small" color={C.gold} />
+            <ActivityIndicator size="small" color="#FFFFFF" />
           ) : (
             <>
               <RefreshCw size={15} color="#FFFFFF" />
@@ -184,7 +194,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
         </TouchableOpacity>
       </View>
 
-      <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {isAlreadyPremium ? (
           <View style={s.activePremCard}>
             <BrandLogo size={64} isPro style={{ marginBottom: 12 }} />
@@ -285,7 +295,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
         animationType="slide"
         onRequestClose={() => setCheckoutUrl(null)}
       >
-        <View style={{ flex: 1, backgroundColor: '#06080D' }}>
+        <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
           <View style={[s.webHeader, { paddingTop: topInset + 10 }]}>
             <Text style={s.webTitle}>Cashfree Secure Checkout</Text>
             <TouchableOpacity
@@ -295,7 +305,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
               }}
               style={s.webCloseBtn}
             >
-              <X size={18} color="#FFFFFF" />
+              <X size={18} color="#111216" />
               <Text style={s.webCloseText}>Close</Text>
             </TouchableOpacity>
           </View>
@@ -312,7 +322,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
               mixedContentMode="compatibility"
               onShouldStartLoadWithRequest={handleWebViewNavigation}
               onMessage={handleWebViewMessage}
-              style={{ flex: 1, backgroundColor: '#06080D' }}
+              style={{ flex: 1, backgroundColor: '#FFFFFF' }}
             />
           )}
         </View>
