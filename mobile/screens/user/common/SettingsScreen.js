@@ -47,46 +47,20 @@ const SettingToggle = ({ title, desc, value, onValueChange }) => (
   </View>
 );
 
-const REMINDER_TIMINGS = [
-  { key: '1h', label: '1 Hour' },
-  { key: '24h', label: '24 Hours' },
-  { key: '1w', label: '1 Week' },
-];
+const AUTO_REMINDER_TIMINGS = ['1w', '24h', '1h'];
 
-const ReminderSettingRow = ({ title, desc, value, onValueChange, timing = '24h', onTimingChange }) => (
-  <View>
-    <View style={s.row}>
-      <View style={s.rowContent}>
-        <Text style={s.rowTitle}>{title}</Text>
-        {desc ? <Text style={s.rowDesc}>{desc}</Text> : null}
-      </View>
-      <Switch
-        value={value}
-        onValueChange={onValueChange}
-        trackColor={{ false: '#D1D5DB', true: '#111216' }}
-        thumbColor="#FFFFFF"
-      />
+const ReminderSettingRow = ({ title, desc, value, onValueChange }) => (
+  <View style={s.row}>
+    <View style={s.rowContent}>
+      <Text style={s.rowTitle}>{title}</Text>
+      {desc ? <Text style={s.rowDesc}>{desc}</Text> : null}
     </View>
-    {value && (
-      <View style={s.timingRow}>
-        <Clock size={12} color="#111216" style={{ marginRight: 4 }} />
-        {REMINDER_TIMINGS.map((opt) => {
-          const active = timing === opt.key;
-          return (
-            <TouchableOpacity
-              key={opt.key}
-              style={[s.timingChip, active && s.timingChipActive]}
-              onPress={() => onTimingChange(opt.key)}
-              activeOpacity={0.75}
-            >
-              <Text style={[s.timingChipText, active && s.timingChipTextActive]}>
-                {opt.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-    )}
+    <Switch
+      value={value}
+      onValueChange={onValueChange}
+      trackColor={{ false: '#D1D5DB', true: '#111216' }}
+      thumbColor="#FFFFFF"
+    />
   </View>
 );
 
@@ -98,27 +72,25 @@ export default function SettingsScreen({ navigation }) {
 
   const [toggles, setToggles] = useState({
     taskReminders: true,
-    taskRemindersTiming: '1h',
     bdayReminders: true,
-    bdayRemindersTiming: '24h',
     expenseReminders: false,
-    expenseRemindersTiming: '24h',
     khataReminders: true,
-    khataRemindersTiming: '1w',
+    reminderTimings: AUTO_REMINDER_TIMINGS,
   });
 
   useEffect(() => {
     if (user?.user_id) {
       AsyncStorage.getItem(`tushu_${user.user_id}_notif_settings`).then(saved => {
-        if (saved) setToggles(prev => ({ ...prev, ...JSON.parse(saved) }));
+        if (saved) setToggles(prev => ({ ...prev, ...JSON.parse(saved), reminderTimings: AUTO_REMINDER_TIMINGS }));
       }).catch(() => {});
     }
   }, [user?.user_id]);
 
   const persistNotifSettings = async (newToggles) => {
-    setToggles(newToggles);
+    const payload = { ...newToggles, reminderTimings: AUTO_REMINDER_TIMINGS };
+    setToggles(payload);
     if (user?.user_id) {
-      await AsyncStorage.setItem(`tushu_${user.user_id}_notif_settings`, JSON.stringify(newToggles));
+      await AsyncStorage.setItem(`tushu_${user.user_id}_notif_settings`, JSON.stringify(payload));
       if (Platform.OS !== 'web') {
         notifService.initializeNotifications(user.user_id, dataService);
       }
@@ -127,10 +99,6 @@ export default function SettingsScreen({ navigation }) {
 
   const handleToggle = (key) => {
     persistNotifSettings({ ...toggles, [key]: !toggles[key] });
-  };
-
-  const handleTimingChange = (key, timing) => {
-    persistNotifSettings({ ...toggles, [`${key}Timing`]: timing });
   };
 
   const navTo = (route) => navigation.navigate(route);
@@ -165,30 +133,26 @@ export default function SettingsScreen({ navigation }) {
           />
         </View>
 
-        {/* 3. NOTIFICATIONS & REMINDERS (3-way timing: 1 Hour, 24 Hours, 1 Week) */}
+        {/* 3. NOTIFICATIONS & REMINDERS (ON/OFF automatically schedules 1w, 24h, 1h) */}
         <SectionTitle title="NOTIFICATIONS & REMINDERS" />
         <View style={s.card}>
           <ReminderSettingRow
             title="Task Reminders"
-            desc="Get reminded before daily tasks"
+            desc="Auto-notifies 1 week, 24 hours & 1 hour before"
             value={toggles.taskReminders}
             onValueChange={() => handleToggle('taskReminders')}
-            timing={toggles.taskRemindersTiming}
-            onTimingChange={(t) => handleTimingChange('taskReminders', t)}
           />
           <Divider full />
           <ReminderSettingRow
             title="Birthday Reminders"
-            desc="Get reminded before birthdays"
+            desc="Auto-notifies 1 week, 24 hours & 1 hour before"
             value={toggles.bdayReminders}
             onValueChange={() => handleToggle('bdayReminders')}
-            timing={toggles.bdayRemindersTiming}
-            onTimingChange={(t) => handleTimingChange('bdayReminders', t)}
           />
           <Divider full />
           <ReminderSettingRow
             title={hasKhata ? 'Expense & Khata Reminders' : 'Expense Reminders'}
-            desc={hasKhata ? 'Reminders for pending bills & Khata dues' : 'Reminders for pending bills'}
+            desc={hasKhata ? 'Auto-notifies 1 week, 24h & 1h before dues' : 'Auto-notifies 1 week, 24h & 1h before bills'}
             value={hasKhata ? (toggles.expenseReminders || toggles.khataReminders) : toggles.expenseReminders}
             onValueChange={() => {
               const nextVal = !(hasKhata ? (toggles.expenseReminders || toggles.khataReminders) : toggles.expenseReminders);
@@ -196,14 +160,6 @@ export default function SettingsScreen({ navigation }) {
                 ...toggles,
                 expenseReminders: nextVal,
                 ...(hasKhata ? { khataReminders: nextVal } : {}),
-              });
-            }}
-            timing={toggles.expenseRemindersTiming}
-            onTimingChange={(t) => {
-              persistNotifSettings({
-                ...toggles,
-                expenseRemindersTiming: t,
-                ...(hasKhata ? { khataRemindersTiming: t } : {}),
               });
             }}
           />

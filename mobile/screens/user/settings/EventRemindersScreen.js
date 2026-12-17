@@ -38,8 +38,8 @@ export default function EventRemindersScreen({ navigation }) {
       <Switch
         value={settings[key]}
         onValueChange={() => toggleSwitch(key)}
-        trackColor={{ false: '#333', true: C.gold }}
-        thumbColor={settings[key] ? '#000' : '#f4f3f4'}
+        trackColor={{ false: '#D1D5DB', true: '#111216' }}
+        thumbColor="#FFFFFF"
       />
     </View>
   );
@@ -64,11 +64,11 @@ export default function EventRemindersScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#06080D' },
+  safeArea: { flex: 1, backgroundColor: '#F5F5F7' },
   container: { padding: 20 },
-  sectionHeader: { color: '#9CA3AF', fontSize: 12, fontWeight: '700', marginBottom: 10, marginLeft: 4, letterSpacing: 1.2 },
-  card: { backgroundColor: 'rgba(17, 21, 30, 0.85)', borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)', overflow: 'hidden' },
+  sectionHeader: { color: '#6E6E73', fontSize: 12, fontWeight: '700', marginBottom: 10, marginLeft: 4, letterSpacing: 1.2 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: 'rgba(0, 0, 0, 0.06)', overflow: 'hidden' },
   item: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
-  itemTitle: { color: C.white, fontSize: 15.5, fontWeight: '600' },
-  divider: { height: 1, backgroundColor: 'rgba(255, 255, 255, 0.06)', marginLeft: 16 }
+  itemTitle: { color: '#111216', fontSize: 15.5, fontWeight: '600' },
+  divider: { height: 1, backgroundColor: 'rgba(0, 0, 0, 0.06)', marginLeft: 16 }
 });

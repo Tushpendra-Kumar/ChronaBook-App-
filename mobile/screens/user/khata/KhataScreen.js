@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useCallback } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, Modal, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, Alert, FlatList } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { AuthContext } from '../../../context/AuthContext';
 import { getKhataContacts, addKhataContact, deleteKhataContact, getKhataBalance } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -17,11 +18,7 @@ export default function KhataScreen({ navigation }) {
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    load();
-  }, [activeUserId]);
-
-  const load = async () => {
+  const load = useCallback(async () => {
     try {
       const data = await getKhataContacts(activeUserId);
       setContacts(Array.isArray(data) ? data : []);
@@ -29,7 +26,17 @@ export default function KhataScreen({ navigation }) {
       console.warn('[KhataScreen] load error:', e);
       setContacts([]);
     }
-  };
+  }, [activeUserId]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load])
+  );
 
   const handleAdd = async () => {
     const trimmed = (name || '').trim();
@@ -121,7 +128,7 @@ export default function KhataScreen({ navigation }) {
           onPress={() => setModalVisible(true)}
           activeOpacity={0.82}
         >
-          <UserPlus size={15} color="#000000" strokeWidth={2.4} style={{ marginRight: 6 }} />
+          <UserPlus size={15} color="#FFFFFF" strokeWidth={2.4} style={{ marginRight: 6 }} />
           <Text style={s.addBtnText}>Add Person</Text>
         </TouchableOpacity>
       </View>
@@ -130,16 +137,16 @@ export default function KhataScreen({ navigation }) {
         {/* Total Net Balance Hero Card */}
         <View style={s.totalCard}>
           <Text style={s.totalLabel}>NET BALANCE</Text>
-          <Text style={[s.totalAmount, { color: totalBalance === 0 ? C.textSecondary : totalBalance > 0 ? C.success : C.error }]}>
+          <Text style={[s.totalAmount, { color: totalBalance === 0 ? '#FFFFFF' : totalBalance > 0 ? '#4ADE80' : '#F87171' }]}>
             {totalBalance === 0 ? '' : (totalBalance > 0 ? '+' : '-')}₹{Math.abs(totalBalance).toLocaleString('en-IN')}
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
             {totalBalance === 0 ? (
-              <CheckCircle2 size={16} color={C.textSecondary} style={{ marginRight: 6 }} />
+              <CheckCircle2 size={16} color="#9CA3AF" style={{ marginRight: 6 }} />
             ) : totalBalance > 0 ? (
-              <ArrowDownLeft size={16} color={C.success} style={{ marginRight: 6 }} />
+              <ArrowDownLeft size={16} color="#4ADE80" style={{ marginRight: 6 }} />
             ) : (
-              <ArrowUpRight size={16} color={C.error} style={{ marginRight: 6 }} />
+              <ArrowUpRight size={16} color="#F87171" style={{ marginRight: 6 }} />
             )}
             <Text style={s.totalSub}>
               {totalBalance === 0 ? 'All accounts fully settled' : totalBalance > 0 ? 'Overall you will receive' : 'Overall you will give'}
@@ -256,137 +263,128 @@ export default function KhataScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
   actionBar: { 
     flexDirection: 'row', 
     alignItems: 'center', 
     justifyContent: 'space-between',
     paddingHorizontal: 20, 
     paddingVertical: 14, 
-    backgroundColor: '#0A0E17',
+    backgroundColor: '#FFFFFF',
     borderBottomWidth: 1, 
-    borderBottomColor: 'rgba(255, 255, 255, 0.06)' 
+    borderBottomColor: 'rgba(0, 0, 0, 0.06)' 
   },
-  actionTitle: { color: '#FFFFFF', fontSize: 18, fontWeight: '800', letterSpacing: 0.2 },
-  actionSub: { color: C.textSecondary, fontSize: 12, marginTop: 2 },
+  actionTitle: { color: '#111216', fontSize: 18, fontWeight: '800', letterSpacing: -0.2 },
+  actionSub: { color: '#6E6E73', fontSize: 12, marginTop: 2 },
   addBtn: { 
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: C.gold, 
+    backgroundColor: '#111216', 
     paddingHorizontal: 16, 
     paddingVertical: 9, 
-    borderRadius: 12, 
-    shadowColor: C.gold,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.35,
-    shadowRadius: 6,
-    elevation: 3,
+    borderRadius: 20, 
   },
-  addBtnText: { color: '#000000', fontWeight: '800', fontSize: 13 },
+  addBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
   scrollContent: { paddingBottom: 100 },
   totalCard: { 
     margin: 16, 
     padding: 22, 
     borderRadius: 20, 
-    backgroundColor: 'rgba(20, 16, 10, 0.94)', 
-    borderWidth: 1.5, 
-    borderColor: 'rgba(240, 165, 0, 0.45)', 
-    shadowColor: C.gold, 
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2, 
-    shadowRadius: 10, 
-    elevation: 4,
+    backgroundColor: '#111216', 
+    shadowColor: '#000', 
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.14,
+    shadowRadius: 14,
+    elevation: 5,
     alignItems: 'center' 
   },
-  totalLabel: { color: '#8E8E93', fontSize: 11, letterSpacing: 1.8, fontWeight: '800', textTransform: 'uppercase', marginBottom: 8 },
-  totalAmount: { fontSize: 32, fontWeight: '700', letterSpacing: -0.5 },
-  totalSub: { color: 'rgba(255, 255, 255, 0.75)', fontSize: 13, fontWeight: '500' },
+  totalLabel: { color: '#9CA3AF', fontSize: 11, letterSpacing: 1.8, fontWeight: '800', textTransform: 'uppercase', marginBottom: 8 },
+  totalAmount: { fontSize: 32, fontWeight: '800', letterSpacing: -0.5 },
+  totalSub: { color: '#D1D5DB', fontSize: 13, fontWeight: '500' },
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, paddingHorizontal: 4 },
-  sectionTitle: { color: '#8E8E93', fontSize: 11, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 1.8 },
-  badgePill: { backgroundColor: 'rgba(255, 255, 255, 0.08)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
-  badgePillText: { color: '#8E8E93', fontSize: 11, fontWeight: '700' },
+  sectionTitle: { color: '#6E6E73', fontSize: 11, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 1.8 },
+  badgePill: { backgroundColor: '#E5E7EB', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
+  badgePillText: { color: '#111216', fontSize: 11, fontWeight: '700' },
   card: { 
     flexDirection: 'row', 
     alignItems: 'center', 
-    backgroundColor: 'rgba(18, 22, 34, 0.85)', 
+    backgroundColor: '#FFFFFF', 
     padding: 14, 
     borderRadius: 16, 
     marginBottom: 10, 
     borderWidth: 1, 
-    borderColor: 'rgba(255, 255, 255, 0.07)',
+    borderColor: 'rgba(0, 0, 0, 0.06)',
     shadowColor: '#000', 
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2, 
-    shadowRadius: 6, 
+    shadowOpacity: 0.04, 
+    shadowRadius: 8, 
     elevation: 2,
   },
   contactAvatar: { 
     width: 44, 
     height: 44, 
     borderRadius: 13, 
-    backgroundColor: 'rgba(240, 165, 0, 0.15)', 
-    borderWidth: 1, 
-    borderColor: 'rgba(240, 165, 0, 0.35)', 
+    backgroundColor: '#111216', 
     alignItems: 'center', 
     justifyContent: 'center' 
   },
-  contactInitial: { color: C.gold, fontSize: 18, fontWeight: '800' },
-  contactName: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
-  entryCount: { color: C.textMuted, fontSize: 12, marginTop: 2 },
+  contactInitial: { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },
+  contactName: { color: '#111216', fontSize: 16, fontWeight: '700' },
+  entryCount: { color: '#6E6E73', fontSize: 12, marginTop: 2 },
   balance: { fontSize: 15, fontWeight: '800' },
-  balanceLabel: { color: C.textSecondary, fontSize: 11, marginTop: 2 },
+  balanceLabel: { color: '#6E6E73', fontSize: 11, marginTop: 2 },
   deleteBtn: { padding: 8, marginLeft: 2 },
   emptyContainer: { 
     alignItems: 'center', 
     justifyContent: 'center', 
     paddingVertical: 48,
-    backgroundColor: 'rgba(255, 255, 255, 0.02)',
+    backgroundColor: '#FFFFFF',
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
+    borderColor: 'rgba(0, 0, 0, 0.06)',
     marginTop: 8,
   },
   emptyIconCircle: {
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: 'rgba(240, 165, 0, 0.12)',
+    backgroundColor: '#F2F2F7',
     borderWidth: 1,
-    borderColor: 'rgba(240, 165, 0, 0.3)',
+    borderColor: 'rgba(0, 0, 0, 0.06)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
   },
-  emptyText: { color: '#FFFFFF', fontSize: 17, fontWeight: '700', marginBottom: 6 },
-  emptySub: { color: C.textMuted, fontSize: 13, textAlign: 'center', paddingHorizontal: 32, lineHeight: 18 },
+  emptyText: { color: '#111216', fontSize: 17, fontWeight: '700', marginBottom: 6 },
+  emptySub: { color: '#6E6E73', fontSize: 13, textAlign: 'center', paddingHorizontal: 32, lineHeight: 18 },
   modalOverlay: { 
     flex: 1, 
-    backgroundColor: 'rgba(0,0,0,0.75)', 
+    backgroundColor: 'rgba(0,0,0,0.45)', 
     justifyContent: 'center',
     paddingHorizontal: 20,
   },
   modalContent: { 
-    backgroundColor: '#0E131F', 
+    backgroundColor: '#FFFFFF', 
     padding: 24, 
     borderRadius: 22, 
     borderWidth: 1, 
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: 'rgba(0, 0, 0, 0.08)',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.45,
+    shadowOpacity: 0.16,
     shadowRadius: 16,
     elevation: 8,
   },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-  modalIconWrap: { width: 32, height: 32, borderRadius: 9, backgroundColor: 'rgba(240, 165, 0, 0.15)', alignItems: 'center', justifyContent: 'center', marginRight: 10 },
-  modalTitle: { color: '#FFFFFF', fontSize: 19, fontWeight: '800' },
-  label: { color: '#8E8E93', marginBottom: 8, fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
+  modalIconWrap: { width: 32, height: 32, borderRadius: 9, backgroundColor: '#F2F2F7', alignItems: 'center', justifyContent: 'center', marginRight: 10 },
+  modalTitle: { color: '#111216', fontSize: 19, fontWeight: '800' },
+  label: { color: '#4B5563', marginBottom: 8, fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
   input: { 
-    backgroundColor: 'rgba(255, 255, 255, 0.06)', 
+    backgroundColor: '#F2F2F7', 
     borderWidth: 1, 
-    borderColor: 'rgba(255, 255, 255, 0.12)', 
+    borderColor: 'rgba(0, 0, 0, 0.08)', 
     borderRadius: 14, 
-    color: '#FFFFFF', 
+    color: '#111216', 
     paddingHorizontal: 16, 
     paddingVertical: 14,
     fontSize: 15,
@@ -395,31 +393,26 @@ const s = StyleSheet.create({
     outlineStyle: 'none' 
   },
   saveBtn: { 
-    backgroundColor: C.gold, 
+    backgroundColor: '#111216', 
     paddingVertical: 15, 
     borderRadius: 14, 
     alignItems: 'center', 
-    shadowColor: C.gold,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.35,
-    shadowRadius: 6,
-    elevation: 3,
   },
-  saveBtnText: { color: '#000000', fontWeight: '800', fontSize: 15 },
-  alertOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.8)', justifyContent: 'center', alignItems: 'center', padding: 24 },
+  saveBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
+  alertOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', alignItems: 'center', padding: 24 },
   alertBox: { 
-    backgroundColor: '#0E131F', 
+    backgroundColor: '#FFFFFF', 
     width: '100%', 
     borderRadius: 22, 
     padding: 24, 
     borderWidth: 1, 
-    borderColor: 'rgba(255, 255, 255, 0.12)' 
+    borderColor: 'rgba(0, 0, 0, 0.08)' 
   },
-  alertTitle: { fontSize: 19, fontWeight: '800', color: '#FFFFFF', marginBottom: 10 },
-  alertMessage: { fontSize: 14, color: C.textSecondary, marginBottom: 22, lineHeight: 22 },
+  alertTitle: { fontSize: 19, fontWeight: '800', color: '#111216', marginBottom: 10 },
+  alertMessage: { fontSize: 14, color: '#4B5563', marginBottom: 22, lineHeight: 22 },
   alertBtns: { flexDirection: 'row', gap: 12 },
-  alertCancel: { flex: 1, paddingVertical: 13, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.15)', alignItems: 'center' },
-  alertCancelText: { color: '#FFFFFF', fontWeight: '700' },
-  alertDelete: { flex: 1, backgroundColor: C.error, paddingVertical: 13, borderRadius: 12, alignItems: 'center' },
+  alertCancel: { flex: 1, paddingVertical: 13, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(0, 0, 0, 0.12)', alignItems: 'center', backgroundColor: '#F2F2F7' },
+  alertCancelText: { color: '#111216', fontWeight: '700' },
+  alertDelete: { flex: 1, backgroundColor: '#DC2626', paddingVertical: 13, borderRadius: 12, alignItems: 'center' },
   alertDeleteText: { color: '#FFFFFF', fontWeight: '700' }
 });
