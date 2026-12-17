@@ -6,6 +6,7 @@ import { getKhataContacts, addKhataContact, deleteKhataContact, getKhataBalance 
 import SecurityFooter from '../../../components/SecurityFooter';
 import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
+import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { BookOpen, Users, CheckCircle2, Trash2, Plus, X, UserPlus, ArrowUpRight, ArrowDownLeft, ChevronRight } from 'lucide-react-native';
 
 export default function KhataScreen({ navigation }) {
@@ -17,6 +18,7 @@ export default function KhataScreen({ navigation }) {
   const [modalVisible, setModalVisible] = useState(false);
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
+  const keyboardHeight = useKeyboardHeight();
 
   const load = useCallback(async () => {
     try {
@@ -184,10 +186,11 @@ export default function KhataScreen({ navigation }) {
         visible={modalVisible} 
         animationType="fade" 
         transparent 
+        statusBarTranslucent
         onRequestClose={() => { if (!saving) setModalVisible(false); }}
       >
         <KeyboardAvoidingView 
-          style={s.modalOverlay} 
+          style={[s.modalOverlay, Platform.OS === 'android' && keyboardHeight > 0 && { paddingBottom: keyboardHeight }]} 
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           <TouchableOpacity 
@@ -199,7 +202,7 @@ export default function KhataScreen({ navigation }) {
             <View style={s.modalHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <View style={s.modalIconWrap}>
-                  <UserPlus size={18} color={C.gold} />
+                  <UserPlus size={18} color="#111216" />
                 </View>
                 <Text style={s.modalTitle}>Add Contact</Text>
               </View>

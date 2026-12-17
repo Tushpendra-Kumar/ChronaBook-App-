@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, ScrollView, Platform } from 'react-native';
+import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { AuthContext } from '../../../context/AuthContext';
 import { getMusic, addMusic, updateMusic, deleteMusic } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -10,6 +11,7 @@ import { Music, Search, Trash2, Plus, X } from 'lucide-react-native';
 export default function MyMusicScreen() {
   const { user } = useContext(AuthContext);
   const userId = user?.user_id || user?.id;
+  const keyboardHeight = useKeyboardHeight();
   const [songs, setSongs] = useState([]);
   const [search, setSearch] = useState('');
   
@@ -61,31 +63,33 @@ export default function MyMusicScreen() {
           </View>
         )}
       />
-      <TouchableOpacity style={s.fab} onPress={() => {setEditItem(null); setForm({name:'', artist:'', album:'', category:'', note:''}); setIsModalVisible(true);}}>
-        <Plus size={24} color="#000" />
+      <TouchableOpacity style={s.fab} onPress={() => {setEditItem(null); setForm({name:'', artist:'', album:'', category:'', note:''}); setIsModalVisible(true);}} activeOpacity={0.85}>
+        <Plus size={26} color="#FFFFFF" strokeWidth={2.5} />
       </TouchableOpacity>
       
-      <Modal visible={isModalVisible} animationType="slide" transparent>
-        <KeyboardAvoidingView style={s.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <Modal visible={isModalVisible} animationType="slide" transparent statusBarTranslucent onRequestClose={() => setIsModalVisible(false)}>
+        <View style={[s.modalOverlay, { paddingBottom: keyboardHeight }]}>
           <View style={s.modalContent}>
             <View style={s.modalHeader}>
               <Text style={s.modalTitle}>{editItem ? 'Edit Song' : 'Add Song'}</Text>
-              <TouchableOpacity onPress={() => setIsModalVisible(false)}><X size={24} color={C.textSecondary}/></TouchableOpacity>
+              <TouchableOpacity onPress={() => setIsModalVisible(false)}><X size={24} color="#6B7280"/></TouchableOpacity>
             </View>
-            <TextInput style={s.input} placeholderTextColor={C.textMuted} placeholder="Song Name *" value={form.name} onChangeText={t => setForm({...form, name: t})} />
-            <TextInput style={s.input} placeholderTextColor={C.textMuted} placeholder="Artist / Singer" value={form.artist} onChangeText={t => setForm({...form, artist: t})} />
-            <View style={{flexDirection:'row', gap: 10}}>
-              <TextInput style={[s.input, {flex: 1}]} placeholderTextColor={C.textMuted} placeholder="Album" value={form.album} onChangeText={t => setForm({...form, album: t})} />
-              <TextInput style={[s.input, {flex: 1}]} placeholderTextColor={C.textMuted} placeholder="Category" value={form.category} onChangeText={t => setForm({...form, category: t})} />
-            </View>
-            <TextInput style={s.input} placeholderTextColor={C.textMuted} placeholder="Personal Note" value={form.note} onChangeText={t => setForm({...form, note: t})} />
-            <TouchableOpacity style={[s.saveBtn, !form.name && {opacity:0.5}]} onPress={handleSave}><Text style={s.saveBtnText}>Save</Text></TouchableOpacity>
-            <View style={{height: 20}} />
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+              <TextInput style={s.input} placeholderTextColor="#8E8E93" placeholder="Song Name *" value={form.name} onChangeText={t => setForm({...form, name: t})} />
+              <TextInput style={s.input} placeholderTextColor="#8E8E93" placeholder="Artist / Singer" value={form.artist} onChangeText={t => setForm({...form, artist: t})} />
+              <View style={{flexDirection:'row', gap: 10}}>
+                <TextInput style={[s.input, {flex: 1}]} placeholderTextColor="#8E8E93" placeholder="Album" value={form.album} onChangeText={t => setForm({...form, album: t})} />
+                <TextInput style={[s.input, {flex: 1}]} placeholderTextColor="#8E8E93" placeholder="Category" value={form.category} onChangeText={t => setForm({...form, category: t})} />
+              </View>
+              <TextInput style={s.input} placeholderTextColor="#8E8E93" placeholder="Personal Note" value={form.note} onChangeText={t => setForm({...form, note: t})} />
+              <TouchableOpacity style={[s.saveBtn, !form.name && {opacity:0.5}]} onPress={handleSave}><Text style={s.saveBtnText}>Save</Text></TouchableOpacity>
+              <View style={{height: 16}} />
+            </ScrollView>
           </View>
-        </KeyboardAvoidingView>
+        </View>
       </Modal>
 
-      <Modal visible={!!deleteItemId} animationType="fade" transparent>
+      <Modal visible={!!deleteItemId} animationType="fade" transparent statusBarTranslucent onRequestClose={() => setDeleteItemId(null)}>
         <View style={s.alertOverlay}>
           <View style={s.alertBox}>
             <Text style={s.alertTitle}>Delete Song</Text>
@@ -101,28 +105,28 @@ export default function MyMusicScreen() {
   );
 }
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: C.bg },
-  searchWrap: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.input, margin: 16, borderRadius: 12, borderWidth: 1, borderColor: C.border, paddingHorizontal: 12 },
-  searchInput: { flex: 1, color: C.white, paddingVertical: 12, outlineStyle: 'none' },
+  container: { flex: 1, backgroundColor: '#F5F5F7' },
+  searchWrap: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', margin: 16, borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', paddingHorizontal: 12 },
+  searchInput: { flex: 1, color: '#111216', paddingVertical: 12, fontSize: 15, outlineStyle: 'none' },
   listContent: { padding: 16, paddingBottom: 100 },
-  empty: { alignItems: 'center', marginTop: 80 }, emptyT: { color: C.white, fontSize: 18, fontWeight: '800', marginVertical: 8 }, emptyS: { color: C.textMuted },
-  card: { backgroundColor: C.goldDim, borderRadius: 14, borderWidth: 1, borderColor: C.border, padding: 16, marginBottom: 12, flexDirection: 'row', alignItems: 'center' },
-  title: { color: C.white, fontSize: 16, fontWeight: 'bold' },
-  artist: { color: C.textSecondary, fontSize: 13, marginTop: 4 },
-  badge: { color: C.gold, fontSize: 11, fontWeight: 'bold', backgroundColor: 'rgba(240, 165, 0, 0.1)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
-  badge2: { color: '#AB47BC', fontSize: 11, fontWeight: 'bold', backgroundColor: 'rgba(171,71,188,0.1)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
-  note: { color: C.textMuted, fontSize: 12, marginTop: 8, fontStyle: 'italic' },
+  empty: { alignItems: 'center', marginTop: 80 }, emptyT: { color: '#111216', fontSize: 18, fontWeight: '800', marginVertical: 8 }, emptyS: { color: '#6B7280' },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', padding: 16, marginBottom: 12, flexDirection: 'row', alignItems: 'center' },
+  title: { color: '#111216', fontSize: 16, fontWeight: '700' },
+  artist: { color: '#6B7280', fontSize: 13, marginTop: 4 },
+  badge: { color: '#111216', fontSize: 11, fontWeight: '700', backgroundColor: '#F2F2F7', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, overflow: 'hidden' },
+  badge2: { color: '#4B5563', fontSize: 11, fontWeight: '700', backgroundColor: '#F5F5F7', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, overflow: 'hidden' },
+  note: { color: '#6B7280', fontSize: 12, marginTop: 8, fontStyle: 'italic' },
   actions: { flexDirection: 'row', marginLeft: 10 },
-  actionBtn: { padding: 10, marginLeft: 5, backgroundColor: 'rgba(0,0,0,0.2)', borderRadius: 8 },
-  fab: { position: 'absolute', bottom: 24, right: 24, backgroundColor: C.gold, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', elevation: 8, boxShadow: '0px 4px 15px rgba(240, 165, 0, 0.4)' },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.8)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: '#111', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, borderWidth: 1, borderColor: C.border },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }, modalTitle: { color: C.white, fontSize: 20, fontWeight: '800' },
-  input: { backgroundColor: C.input, borderWidth: 1, borderColor: C.border, borderRadius: 12, color: C.white, padding: 16, fontSize: 16, marginBottom: 12, outlineStyle: 'none' },
-  saveBtn: { padding: 16, borderRadius: 12, backgroundColor: C.gold, alignItems: 'center', marginTop: 10 }, saveBtnText: { color: '#000', fontWeight: '800', fontSize: 16 },
-  alertOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', alignItems: 'center', padding: 20 },
-  alertBox: { backgroundColor: '#111', width: '100%', borderRadius: 20, padding: 24, borderWidth: 1, borderColor: C.border },
-  alertTitle: { fontSize: 20, fontWeight: '800', color: C.white, marginBottom: 12 }, alertMessage: { fontSize: 14, color: C.textSecondary, marginBottom: 20, lineHeight: 22 },
-  alertBtns: { flexDirection: 'row', gap: 12 }, alertCancel: { flex: 1, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: C.border, alignItems: 'center' }, alertCancelText: { color: C.textSecondary, fontWeight: '600' },
-  alertDelete: { flex: 1, backgroundColor: C.error, padding: 14, borderRadius: 12, alignItems: 'center' }, alertDeleteText: { color: '#FFF', fontWeight: '800' }
+  actionBtn: { padding: 10, marginLeft: 5, backgroundColor: '#FEF2F2', borderRadius: 8 },
+  fab: { position: 'absolute', bottom: 24, right: 24, backgroundColor: '#111216', width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', elevation: 6, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8 },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
+  modalContent: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 32, maxHeight: '90%' },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }, modalTitle: { color: '#111216', fontSize: 20, fontWeight: '800' },
+  input: { backgroundColor: '#F5F5F7', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, color: '#111216', padding: 14, fontSize: 15, marginBottom: 12, outlineStyle: 'none' },
+  saveBtn: { padding: 16, borderRadius: 12, backgroundColor: '#111216', alignItems: 'center', marginTop: 10 }, saveBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 16 },
+  alertOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center', padding: 20 },
+  alertBox: { backgroundColor: '#FFFFFF', width: '100%', maxWidth: 340, borderRadius: 20, padding: 24, borderWidth: 1, borderColor: '#E5E7EB' },
+  alertTitle: { fontSize: 18, fontWeight: '800', color: '#111216', marginBottom: 10 }, alertMessage: { fontSize: 14, color: '#6B7280', marginBottom: 20, lineHeight: 20 },
+  alertBtns: { flexDirection: 'row', gap: 12 }, alertCancel: { flex: 1, padding: 14, borderRadius: 12, backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center' }, alertCancelText: { color: '#111216', fontWeight: '700' },
+  alertDelete: { flex: 1, backgroundColor: '#DC2626', padding: 14, borderRadius: 12, alignItems: 'center' }, alertDeleteText: { color: '#FFFFFF', fontWeight: '800' }
 });

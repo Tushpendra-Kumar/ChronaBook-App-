@@ -1,5 +1,6 @@
 ﻿import React, { useState, useEffect, useContext } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, Alert, Platform, ScrollView } from 'react-native';
+import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { AuthContext } from '../../../context/AuthContext';
 import { getBudget, saveBudget } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -10,6 +11,7 @@ import ParticleBackground from '../../../components/ParticleBackground';
 export default function MonthlyBudgetScreen({ navigation }) {
   const formatCurrency = (val) => '₹' + (Number(val) || 0).toLocaleString('en-IN');
   const { user } = useContext(AuthContext);
+  const keyboardHeight = useKeyboardHeight();
   const [currentMonth, setCurrentMonth] = useState('');
   const [budgetData, setBudgetData] = useState({ budget: 0, expenses: [] });
   const [isBudgetModalVisible, setIsBudgetModalVisible] = useState(false);
@@ -133,13 +135,7 @@ export default function MonthlyBudgetScreen({ navigation }) {
     
     return (
       <View style={styles.monthNav}>
-        <TouchableOpacity onPress={handlePrevMonth}>
-          <ChevronLeft size={24} style={styles.navBtn} />
-        </TouchableOpacity>
         <Text style={styles.monthTitle}>{formatted}</Text>
-        <TouchableOpacity onPress={handleNextMonth}>
-          <ChevronRight size={24} style={styles.navBtn} />
-        </TouchableOpacity>
       </View>
     );
   };
@@ -184,8 +180,8 @@ export default function MonthlyBudgetScreen({ navigation }) {
 
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionTitle}>Expenses</Text>
-            <TouchableOpacity onPress={() => setIsExpenseModalVisible(true)}>
-              <View style={{flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(240, 165, 0, 0.1)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20}}><Plus size={16} color={C.gold} /><Text style={{color: C.gold, fontWeight: '700', marginLeft: 4}}>Add</Text></View>
+            <TouchableOpacity onPress={() => setIsExpenseModalVisible(true)} activeOpacity={0.85}>
+              <View style={{flexDirection: 'row', alignItems: 'center', backgroundColor: '#111216', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20}}><Plus size={16} color="#FFFFFF" /><Text style={{color: '#FFFFFF', fontWeight: '700', marginLeft: 4}}>Add</Text></View>
             </TouchableOpacity>
           </View>
 
@@ -216,7 +212,7 @@ export default function MonthlyBudgetScreen({ navigation }) {
               <View style={styles.cardRight}>
                 <Text style={styles.cardAmt}>{formatCurrency(item.amount)}</Text>
                 <TouchableOpacity onPress={() => handleDeleteExpense(item.id)} style={styles.deleteBtn}>
-                  <Text style={styles.deleteText}>Ã—</Text>
+                  <Trash2 size={16} color="#DC2626" />
                 </TouchableOpacity>
               </View>
             </View>
@@ -226,87 +222,91 @@ export default function MonthlyBudgetScreen({ navigation }) {
       )}
 
       {/* Set Budget Modal */}
-      <Modal visible={isBudgetModalVisible} animationType="slide" transparent={true}>
-        <KeyboardAvoidingView style={styles.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <Modal visible={isBudgetModalVisible} animationType="slide" transparent={true} statusBarTranslucent onRequestClose={() => setIsBudgetModalVisible(false)}>
+        <View style={[styles.modalOverlay, { paddingBottom: keyboardHeight }]}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Set Monthly Budget</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Amount (e.g. 15000)"
-              placeholderTextColor={C.textMuted}
-              keyboardType="numeric"
-              value={budgetAmount}
-              onChangeText={setBudgetAmount}
-            />
-            <View style={styles.modalActions}>
-              <TouchableOpacity style={styles.cancelBtn} onPress={() => setIsBudgetModalVisible(false)}>
-                <Text style={styles.cancelBtnText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.saveBtn} onPress={handleSaveBudget}>
-                <Text style={styles.saveBtnText}>Save</Text>
-              </TouchableOpacity>
-            </View>
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+              <Text style={styles.modalTitle}>Set Monthly Budget</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Amount (e.g. 15000)"
+                placeholderTextColor="#8E8E93"
+                keyboardType="numeric"
+                value={budgetAmount}
+                onChangeText={setBudgetAmount}
+              />
+              <View style={styles.modalActions}>
+                <TouchableOpacity style={styles.cancelBtn} onPress={() => setIsBudgetModalVisible(false)}>
+                  <Text style={styles.cancelBtnText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.saveBtn} onPress={handleSaveBudget}>
+                  <Text style={styles.saveBtnText}>Save</Text>
+                </TouchableOpacity>
+              </View>
+            </ScrollView>
           </View>
-        </KeyboardAvoidingView>
+        </View>
       </Modal>
 
       {/* Add Expense Modal */}
-      <Modal visible={isExpenseModalVisible} animationType="slide" transparent={true}>
-        <KeyboardAvoidingView style={styles.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <Modal visible={isExpenseModalVisible} animationType="slide" transparent={true} statusBarTranslucent onRequestClose={() => setIsExpenseModalVisible(false)}>
+        <View style={[styles.modalOverlay, { paddingBottom: keyboardHeight }]}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Add Expense</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Amount"
-              placeholderTextColor={C.textMuted}
-              keyboardType="numeric"
-              value={amount}
-              onChangeText={setAmount}
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="Description"
-              placeholderTextColor={C.textMuted}
-              value={description}
-              onChangeText={setDescription}
-            />
-            <Text style={styles.label}>Category</Text>
-            <View style={styles.catWrap}>
-              {categories.map(cat => (
-                <TouchableOpacity 
-                  key={cat} 
-                  style={[styles.catBtn, category === cat && styles.catBtnActive]}
-                  onPress={() => setCategory(cat)}
-                >
-                  <Text style={[styles.catBtnText, category === cat && styles.catBtnTextActive]}>{cat}</Text>
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+              <Text style={styles.modalTitle}>Add Expense</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Amount"
+                placeholderTextColor="#8E8E93"
+                keyboardType="numeric"
+                value={amount}
+                onChangeText={setAmount}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder="Description"
+                placeholderTextColor="#8E8E93"
+                value={description}
+                onChangeText={setDescription}
+              />
+              <Text style={styles.label}>Category</Text>
+              <View style={styles.catWrap}>
+                {categories.map(cat => (
+                  <TouchableOpacity 
+                    key={cat} 
+                    style={[styles.catBtn, category === cat && styles.catBtnActive]}
+                    onPress={() => setCategory(cat)}
+                  >
+                    <Text style={[styles.catBtnText, category === cat && styles.catBtnTextActive]}>{cat}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <View style={styles.modalActions}>
+                <TouchableOpacity style={styles.cancelBtn} onPress={() => setIsExpenseModalVisible(false)}>
+                  <Text style={styles.cancelBtnText}>Cancel</Text>
                 </TouchableOpacity>
-              ))}
-            </View>
-            <View style={styles.modalActions}>
-              <TouchableOpacity style={styles.cancelBtn} onPress={() => setIsExpenseModalVisible(false)}>
-                <Text style={styles.cancelBtnText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.saveBtn} onPress={handleAddExpense}>
-                <Text style={styles.saveBtnText}>Save</Text>
-              </TouchableOpacity>
-            </View>
+                <TouchableOpacity style={styles.saveBtn} onPress={handleAddExpense}>
+                  <Text style={styles.saveBtnText}>Save</Text>
+                </TouchableOpacity>
+              </View>
+            </ScrollView>
           </View>
-        </KeyboardAvoidingView>
+        </View>
       </Modal>
       
       <SecurityFooter />
     
-      <Modal visible={!!deleteExpenseId} animationType="fade" transparent>
-        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', alignItems: 'center', padding: 20 }}>
-          <View style={{ backgroundColor: '#111', width: '100%', borderRadius: 20, padding: 24, borderWidth: 1, borderColor: C.border }}>
-            <Text style={{ fontSize: 20, fontWeight: '800', color: C.white, marginBottom: 12 }}>Delete Expense</Text>
-            <Text style={{ fontSize: 14, color: C.textSecondary, marginBottom: 20, lineHeight: 22 }}>Are you sure you want to delete this expense?</Text>
+      <Modal visible={!!deleteExpenseId} animationType="fade" transparent statusBarTranslucent onRequestClose={() => setDeleteExpenseId(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center', padding: 20 }}>
+          <View style={{ backgroundColor: '#FFFFFF', width: '100%', maxWidth: 340, borderRadius: 20, padding: 24, borderWidth: 1, borderColor: '#E5E7EB' }}>
+            <Text style={{ fontSize: 18, fontWeight: '800', color: '#111216', marginBottom: 10 }}>Delete Expense</Text>
+            <Text style={{ fontSize: 14, color: '#6B7280', marginBottom: 20, lineHeight: 20 }}>Are you sure you want to delete this expense?</Text>
             <View style={{ flexDirection: 'row', gap: 12 }}>
-              <TouchableOpacity style={{ flex: 1, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: C.border, alignItems: 'center' }} onPress={() => setDeleteExpenseId(null)}>
-                <Text style={{ color: C.textSecondary, fontWeight: '600' }}>Cancel</Text>
+              <TouchableOpacity style={{ flex: 1, padding: 14, borderRadius: 12, backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center' }} onPress={() => setDeleteExpenseId(null)}>
+                <Text style={{ color: '#111216', fontWeight: '700' }}>Cancel</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={{ flex: 1, backgroundColor: C.error, padding: 14, borderRadius: 12, alignItems: 'center' }} onPress={confirmDeleteExpense}>
-                <Text style={{ color: '#FFF', fontWeight: '800' }}>Delete</Text>
+              <TouchableOpacity style={{ flex: 1, backgroundColor: '#DC2626', padding: 14, borderRadius: 12, alignItems: 'center' }} onPress={confirmDeleteExpense}>
+                <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>Delete</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -318,57 +318,52 @@ export default function MonthlyBudgetScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#06080D' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, borderBottomWidth: 1, borderBottomColor: C.border },
-  backBtn: { color: C.gold, fontSize: 16 },
-  title: { color: C.white, fontSize: 18, fontWeight: 'bold' },
-  monthNav: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, backgroundColor: 'rgba(255,255,255,0.02)' },
-  navBtn: { color: C.gold, fontSize: 16 },
-  monthTitle: { color: C.white, fontSize: 18, fontWeight: 'bold' },
+  container: { flex: 1, backgroundColor: '#F5F5F7' },
+  monthNav: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
+  monthTitle: { color: '#111216', fontSize: 18, fontWeight: '800' },
   emptyContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
-  emptyText: { color: C.textMuted, fontSize: 16, marginBottom: 20 },
-  addBtn: { backgroundColor: C.gold, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 },
-  addBtnText: { color: '#000', fontWeight: 'bold', fontSize: 16 },
+  emptyText: { color: '#6B7280', fontSize: 16, marginBottom: 20 },
+  addBtn: { backgroundColor: '#111216', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12 },
+  addBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 16 },
   content: { flex: 1, padding: 16 },
   summaryContainer: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
-  summaryCard: { flex: 1, backgroundColor: C.card, borderRadius: 14, borderWidth: 1, borderColor: C.border, padding: 12, marginHorizontal: 4, alignItems: 'center' },
-  summaryLabel: { color: C.textSecondary, fontSize: 12, marginBottom: 4 },
-  summaryValue: { color: C.white, fontSize: 16, fontWeight: 'bold' },
+  summaryCard: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#E5E7EB', padding: 12, marginHorizontal: 4, alignItems: 'center' },
+  summaryLabel: { color: '#6B7280', fontSize: 12, marginBottom: 4, fontWeight: '600' },
+  summaryValue: { color: '#111216', fontSize: 16, fontWeight: '800' },
   progressContainer: { marginBottom: 24 },
-  progressBarBg: { height: 10, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 5, overflow: 'hidden' },
+  progressBarBg: { height: 10, backgroundColor: '#E5E7EB', borderRadius: 5, overflow: 'hidden' },
   progressBarFill: { height: '100%', borderRadius: 5 },
-  progressText: { color: C.textSecondary, fontSize: 12, marginTop: 8, textAlign: 'right' },
+  progressText: { color: '#6B7280', fontSize: 12, marginTop: 8, textAlign: 'right', fontWeight: '600' },
   sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  sectionTitle: { color: C.white, fontSize: 18, fontWeight: 'bold' },
-  breakdownContainer: { marginBottom: 20, backgroundColor: 'rgba(255,255,255,0.02)', padding: 12, borderRadius: 8 },
-  breakdownTitle: { color: C.textSecondary, fontSize: 14, marginBottom: 8 },
+  sectionTitle: { color: '#111216', fontSize: 18, fontWeight: '800' },
+  breakdownContainer: { marginBottom: 20, backgroundColor: '#FFFFFF', padding: 14, borderRadius: 14, borderWidth: 1, borderColor: '#E5E7EB' },
+  breakdownTitle: { color: '#6B7280', fontSize: 13, fontWeight: '700', marginBottom: 8 },
   breakdownTags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  breakdownTag: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.05)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4, alignItems: 'center' },
-  breakdownCat: { color: C.textSecondary, fontSize: 12, marginRight: 6 },
-  breakdownAmt: { color: C.white, fontSize: 12, fontWeight: 'bold' },
-  card: { backgroundColor: C.card, borderRadius: 14, borderWidth: 1, borderColor: C.border, padding: 16, marginBottom: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  breakdownTag: { flexDirection: 'row', backgroundColor: '#F5F5F7', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB' },
+  breakdownCat: { color: '#4B5563', fontSize: 12, marginRight: 6, fontWeight: '500' },
+  breakdownAmt: { color: '#111216', fontSize: 12, fontWeight: '700' },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#E5E7EB', padding: 16, marginBottom: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   cardMain: { flex: 1 },
-  cardDesc: { color: C.white, fontSize: 16, marginBottom: 4 },
-  cardCat: { color: C.textSecondary, fontSize: 12 },
+  cardDesc: { color: '#111216', fontSize: 16, fontWeight: '600', marginBottom: 4 },
+  cardCat: { color: '#6B7280', fontSize: 12 },
   cardRight: { flexDirection: 'row', alignItems: 'center' },
-  cardAmt: { color: C.white, fontSize: 16, fontWeight: 'bold', marginRight: 12 },
-  deleteBtn: { padding: 4, backgroundColor: C.errorBg, borderRadius: 4 },
-  deleteText: { color: C.error, fontSize: 16, fontWeight: 'bold' },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: '#111', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, borderWidth: 1, borderColor: C.border },
-  modalTitle: { color: C.white, fontSize: 20, fontWeight: 'bold', marginBottom: 20 },
-  input: { backgroundColor: C.input, borderWidth: 1, borderColor: C.inputBorder, borderRadius: 8, color: C.white, padding: 12, marginBottom: 16, outlineStyle: 'none' },
-  label: { color: C.textSecondary, marginBottom: 8 },
+  cardAmt: { color: '#111216', fontSize: 16, fontWeight: '800', marginRight: 12 },
+  deleteBtn: { padding: 6, backgroundColor: '#FEE2E2', borderRadius: 8 },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
+  modalContent: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 32, maxHeight: '90%' },
+  modalTitle: { color: '#111216', fontSize: 20, fontWeight: '800', marginBottom: 16 },
+  input: { backgroundColor: '#F5F5F7', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, color: '#111216', padding: 14, marginBottom: 14, fontSize: 15, outlineStyle: 'none' },
+  label: { color: '#6B7280', fontSize: 12, fontWeight: '700', marginBottom: 8 },
   catWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
-  catBtn: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, borderWidth: 1, borderColor: C.border, backgroundColor: 'rgba(255,255,255,0.05)' },
-  catBtnActive: { backgroundColor: C.goldDim, borderColor: C.border },
-  catBtnText: { color: C.textSecondary, fontSize: 12 },
-  catBtnTextActive: { color: C.gold, fontWeight: 'bold' },
+  catBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F5F5F7' },
+  catBtnActive: { backgroundColor: '#111216', borderColor: '#111216' },
+  catBtnText: { color: '#6B7280', fontSize: 12, fontWeight: '600' },
+  catBtnTextActive: { color: '#FFFFFF', fontWeight: '700' },
   modalActions: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginTop: 10 },
-  cancelBtn: { flex: 1, padding: 14, borderRadius: 8, backgroundColor: 'transparent', borderWidth: 1, borderColor: C.border, alignItems: 'center' },
-  cancelBtnText: { color: C.white, fontWeight: 'bold' },
-  saveBtn: { flex: 1, padding: 14, borderRadius: 8, backgroundColor: C.gold, alignItems: 'center' },
-  saveBtnText: { color: '#000', fontWeight: 'bold' },
+  cancelBtn: { flex: 1, padding: 14, borderRadius: 12, backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center' },
+  cancelBtnText: { color: '#111216', fontWeight: '700', fontSize: 15 },
+  saveBtn: { flex: 1, padding: 14, borderRadius: 12, backgroundColor: '#111216', alignItems: 'center' },
+  saveBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
 });
 
 

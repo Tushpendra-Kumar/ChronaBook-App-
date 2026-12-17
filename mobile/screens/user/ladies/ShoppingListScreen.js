@@ -1,5 +1,6 @@
 ﻿import React, { useState, useEffect, useContext } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, KeyboardAvoidingView, Platform, Alert, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, Platform, Alert, ScrollView } from 'react-native';
+import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { AuthContext } from '../../../context/AuthContext';
 import { getShoppingLists, addShoppingList, deleteShoppingList, addShoppingItem, toggleShoppingItem, deleteShoppingItem, updateShoppingItem } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -30,6 +31,7 @@ const PRIORITY_COLORS = { 'Low': '#66BB6A', 'Medium': '#FFA726', 'High': '#EF535
 export default function ShoppingListScreen({ navigation }) {
   const { user } = useContext(AuthContext);
   const userId = user?.user_id;
+  const keyboardHeight = useKeyboardHeight();
   
   const [lists, setLists] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -164,14 +166,13 @@ export default function ShoppingListScreen({ navigation }) {
         
         <View style={s.subHeader}>
           <TouchableOpacity onPress={() => setSelectedList(null)} style={s.subBackBtn}>
-            <ArrowLeft size={18} color={C.gold} />
             <Text style={s.subBackText}>All Lists</Text>
           </TouchableOpacity>
         </View>
 
         <View style={s.listHeaderInfo}>
           <View style={s.listHeaderIconWrap}>
-            <ListIcon size={28} color={C.gold} />
+            <ListIcon size={28} color="#111216" />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={s.listHeaderTitle} numberOfLines={1}>{typeof selectedList.name === 'object' ? selectedList.name.name : selectedList.name}</Text>
@@ -214,7 +215,7 @@ export default function ShoppingListScreen({ navigation }) {
               </View>
               <View style={s.itemActions}>
                 <TouchableOpacity onPress={() => openEditItem(item)} style={s.actionBtn}>
-                  <Edit2 size={16} color={item.purchased ? C.textMuted : C.gold} />
+                  <Edit2 size={16} color={item.purchased ? '#9CA3AF' : '#111216'} />
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => handleDeleteRequest('item', item.id, item.text, selectedList.id)} style={s.actionBtn}>
                   <Trash2 size={16} color={C.error} />
@@ -232,77 +233,74 @@ export default function ShoppingListScreen({ navigation }) {
           ListFooterComponent={<SecurityFooter style={{ marginTop: 24 }} />}
         />
 
-        <TouchableOpacity style={s.fab} onPress={openAddItem}>
-          <Plus size={24} color="#000" />
+        <TouchableOpacity style={s.fab} onPress={openAddItem} activeOpacity={0.85}>
+          <Plus size={26} color="#FFFFFF" strokeWidth={2.5} />
         </TouchableOpacity>
 
         {/* Delete Confirmation Modal */}
-        <Modal visible={!!deleteData} animationType="fade" transparent>
+        <Modal visible={!!deleteData} animationType="fade" transparent statusBarTranslucent onRequestClose={() => setDeleteData(null)}>
           <View style={s.overlayCenter}>
             <View style={s.alertBox}>
               <Text style={s.modalTitle}>{deleteData?.type === 'list' ? 'Delete List' : 'Delete Item'}</Text>
-              <Text style={{ fontSize: 14, color: C.textSecondary, marginBottom: 20, lineHeight: 22 }}>
+              <Text style={{ fontSize: 14, color: '#6B7280', marginBottom: 20, marginTop: 8, lineHeight: 22 }}>
                 Are you sure you want to delete "{deleteData?.name}"?
               </Text>
               <View style={s.modalBtns}>
                 <TouchableOpacity style={s.cancelBtn} onPress={() => setDeleteData(null)}><Text style={s.cancelText}>Cancel</Text></TouchableOpacity>
-                <TouchableOpacity style={[s.saveBtn, { backgroundColor: C.error }]} onPress={confirmDelete}><Text style={[s.saveText, { color: '#FFF' }]}>Delete</Text></TouchableOpacity>
+                <TouchableOpacity style={[s.saveBtn, { backgroundColor: '#DC2626' }]} onPress={confirmDelete}><Text style={[s.saveText, { color: '#FFFFFF' }]}>Delete</Text></TouchableOpacity>
               </View>
             </View>
           </View>
         </Modal>
 
         {/* Add/Edit Item Modal */}
-        <Modal visible={itemModalVisible} animationType="slide" transparent>
-          <View style={s.overlay}>
-            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ width: '100%' }}>
-              <View style={s.modal}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-                  <Text style={s.modalTitle}>{editingItem ? 'Edit Item' : 'Add Item'}</Text>
-                  <TouchableOpacity onPress={() => setItemModalVisible(false)}><X size={24} color={C.textMuted}/></TouchableOpacity>
-                </View>
-                <ScrollView showsVerticalScrollIndicator={false}>
-                  <Text style={s.label}>ITEM NAME *</Text>
-                  <TextInput style={s.input} value={itemName} onChangeText={setItemName} placeholder="e.g. Basmati Rice" placeholderTextColor={C.textMuted} />
-                  
-                  <View style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={s.label}>QUANTITY</Text>
-                      <TextInput style={s.input} value={itemQty} onChangeText={setItemQty} placeholder="e.g. 5" placeholderTextColor={C.textMuted} keyboardType="numeric" />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={s.label}>UNIT</Text>
-                      <View style={[s.input, { padding: 0 }]}>
-                        {/* Native select simulation for simplicity or horizontal scroll for units */}
-                        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 10, alignItems: 'center' }}>
-                          {UNITS.map(u => (
-                            <TouchableOpacity key={u} style={[s.unitChip, itemUnit === u && s.unitChipActive]} onPress={() => setItemUnit(u)}>
-                              <Text style={[s.unitText, itemUnit === u && s.unitTextActive]}>{u}</Text>
-                            </TouchableOpacity>
-                          ))}
-                        </ScrollView>
-                      </View>
-                    </View>
-                  </View>
-
-                  <Text style={s.label}>PRIORITY</Text>
-                  <View style={s.priorityRow}>
-                    {PRIORITIES.map(p => (
-                      <TouchableOpacity key={p} style={[s.priorityBtn, itemPriority === p && { backgroundColor: PRIORITY_COLORS[p] + '30', borderColor: PRIORITY_COLORS[p] }]} onPress={() => setItemPriority(p)}>
-                        <Text style={[s.priorityBtnText, itemPriority === p && { color: PRIORITY_COLORS[p] }]}>{p.toUpperCase()}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-
-                  <Text style={s.label}>NOTES (OPTIONAL)</Text>
-                  <TextInput style={[s.input, { minHeight: 70, textAlignVertical: 'top' }]} value={itemNotes} onChangeText={setItemNotes} multiline placeholder="Any specific brand or detail..." placeholderTextColor={C.textMuted} />
-
-                  <TouchableOpacity style={[s.saveBtn, { marginTop: 24 }]} onPress={handleSaveItem}>
-                    <Text style={s.saveText}>{editingItem ? 'Update Item' : 'Add Item'}</Text>
-                  </TouchableOpacity>
-                </ScrollView>
+        <Modal visible={itemModalVisible} animationType="slide" transparent statusBarTranslucent onRequestClose={() => setItemModalVisible(false)}>
+          <View style={[s.overlay, { paddingBottom: keyboardHeight }]}>
+            <View style={s.modal}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <Text style={s.modalTitle}>{editingItem ? 'Edit Item' : 'Add Item'}</Text>
+                <TouchableOpacity onPress={() => setItemModalVisible(false)}><X size={24} color="#6B7280"/></TouchableOpacity>
               </View>
-            </KeyboardAvoidingView>
+              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+                <Text style={s.label}>ITEM NAME *</Text>
+                <TextInput style={s.input} value={itemName} onChangeText={setItemName} placeholder="e.g. Basmati Rice" placeholderTextColor="#8E8E93" />
+                
+                <View style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.label}>QUANTITY</Text>
+                    <TextInput style={s.input} value={itemQty} onChangeText={setItemQty} placeholder="e.g. 5" placeholderTextColor="#8E8E93" keyboardType="numeric" />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.label}>UNIT</Text>
+                    <View style={[s.input, { padding: 0 }]}>
+                      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 10, alignItems: 'center' }}>
+                        {UNITS.map(u => (
+                          <TouchableOpacity key={u} style={[s.unitChip, itemUnit === u && s.unitChipActive]} onPress={() => setItemUnit(u)}>
+                            <Text style={[s.unitText, itemUnit === u && s.unitTextActive]}>{u}</Text>
+                          </TouchableOpacity>
+                        ))}
+                      </ScrollView>
+                    </View>
+                  </View>
+                </View>
+
+                <Text style={s.label}>PRIORITY</Text>
+                <View style={s.priorityRow}>
+                  {PRIORITIES.map(p => (
+                    <TouchableOpacity key={p} style={[s.priorityBtn, itemPriority === p && { backgroundColor: '#111216', borderColor: '#111216' }]} onPress={() => setItemPriority(p)}>
+                      <Text style={[s.priorityBtnText, itemPriority === p && { color: '#FFFFFF' }]}>{p.toUpperCase()}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <Text style={s.label}>NOTES (OPTIONAL)</Text>
+                <TextInput style={[s.input, { minHeight: 70, height: 'auto', textAlignVertical: 'top' }]} value={itemNotes} onChangeText={setItemNotes} multiline placeholder="Any specific brand or detail..." placeholderTextColor="#8E8E93" />
+
+                <TouchableOpacity style={[s.saveBtn, { marginTop: 24, flex: 0 }]} onPress={handleSaveItem}>
+                  <Text style={s.saveText}>{editingItem ? 'Update Item' : 'Add Item'}</Text>
+                </TouchableOpacity>
+              </ScrollView>
+            </View>
           </View>
         </Modal>
 
@@ -344,7 +342,7 @@ export default function ShoppingListScreen({ navigation }) {
           return (
             <TouchableOpacity style={s.listCardMain} onPress={() => setSelectedList(item)} activeOpacity={0.8}>
               <View style={s.listIconMain}>
-                <ListIcon size={24} color={C.gold} />
+                <ListIcon size={24} color="#111216" />
               </View>
               <View style={{ flex: 1, marginLeft: 14 }}>
                 <Text style={s.listNameMain}>{typeof item.name === 'object' ? item.name.name : item.name}</Text>
@@ -364,7 +362,7 @@ export default function ShoppingListScreen({ navigation }) {
         }}
         ListEmptyComponent={
           <View style={s.emptyMain}>
-            <ShoppingCart size={64} color={C.gold} style={{ marginBottom: 16, opacity: 0.9 }} />
+            <ShoppingCart size={64} color="#111216" style={{ marginBottom: 16, opacity: 0.85 }} />
             <Text style={s.emptyTextMain}>No shopping lists yet</Text>
             <Text style={s.emptySubMain}>Create your first shopping list to get started.</Text>
           </View>
@@ -373,28 +371,28 @@ export default function ShoppingListScreen({ navigation }) {
       />
 
       {/* Delete Confirmation Modal */}
-      <Modal visible={!!deleteData} animationType="fade" transparent>
+      <Modal visible={!!deleteData} animationType="fade" transparent statusBarTranslucent onRequestClose={() => setDeleteData(null)}>
         <View style={s.overlayCenter}>
           <View style={s.alertBox}>
             <Text style={s.modalTitle}>{deleteData?.type === 'list' ? 'Delete List' : 'Delete Item'}</Text>
-            <Text style={{ fontSize: 14, color: C.textSecondary, marginBottom: 20, lineHeight: 22 }}>
+            <Text style={{ fontSize: 14, color: '#6B7280', marginBottom: 20, marginTop: 8, lineHeight: 22 }}>
               Are you sure you want to delete "{deleteData?.name}"?
             </Text>
             <View style={s.modalBtns}>
               <TouchableOpacity style={s.cancelBtn} onPress={() => setDeleteData(null)}><Text style={s.cancelText}>Cancel</Text></TouchableOpacity>
-              <TouchableOpacity style={[s.saveBtn, { backgroundColor: C.error }]} onPress={confirmDelete}><Text style={[s.saveText, { color: '#FFF' }]}>Delete</Text></TouchableOpacity>
+              <TouchableOpacity style={[s.saveBtn, { backgroundColor: '#DC2626' }]} onPress={confirmDelete}><Text style={[s.saveText, { color: '#FFFFFF' }]}>Delete</Text></TouchableOpacity>
             </View>
           </View>
         </View>
       </Modal>
 
       {/* CATEGORY SELECTION MODAL */}
-      <Modal visible={catModalVisible} animationType="slide" transparent>
+      <Modal visible={catModalVisible} animationType="slide" transparent statusBarTranslucent onRequestClose={() => setCatModalVisible(false)}>
         <View style={s.overlay}>
           <View style={[s.modal, { height: '85%' }]}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
               <Text style={s.modalTitle}>Create Shopping List</Text>
-              <TouchableOpacity onPress={() => setCatModalVisible(false)}><X size={24} color={C.textMuted}/></TouchableOpacity>
+              <TouchableOpacity onPress={() => setCatModalVisible(false)}><X size={24} color="#6B7280"/></TouchableOpacity>
             </View>
             <Text style={s.modalSub}>What are you shopping for?</Text>
             
@@ -409,7 +407,7 @@ export default function ShoppingListScreen({ navigation }) {
                 const IconComp = item.icon;
                 return (
                   <TouchableOpacity style={s.catCard} onPress={() => handleSelectCategory(item)}>
-                    <View style={s.catIconWrap}><IconComp size={24} color={C.gold} /></View>
+                    <View style={s.catIconWrap}><IconComp size={24} color="#111216" /></View>
                     <Text style={s.catName}>{item.name}</Text>
                     <Text style={s.catDesc} numberOfLines={2}>{item.desc}</Text>
                   </TouchableOpacity>
@@ -421,114 +419,112 @@ export default function ShoppingListScreen({ navigation }) {
       </Modal>
 
       {/* NAME INPUT MODAL */}
-      <Modal visible={nameModalVisible} animationType="fade" transparent>
-        <View style={s.overlayCenter}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ width: '100%' }}>
-            <View style={s.alertBox}>
-              <Text style={s.modalTitle}>Name Your List</Text>
-              <View style={s.selectedCatBadge}>
-                {selectedCat && <selectedCat.icon size={16} color={C.gold} />}
-                <Text style={s.selectedCatText}>{selectedCat?.name}</Text>
-              </View>
-              <TextInput style={[s.input, { marginTop: 16 }]} value={listName} onChangeText={setListName} placeholder="e.g. Monthly Grocery, Winter Clothes" placeholderTextColor={C.textMuted} autoFocus />
-              <View style={s.modalBtns}>
-                <TouchableOpacity style={s.cancelBtn} onPress={() => setNameModalVisible(false)}><Text style={s.cancelText}>Cancel</Text></TouchableOpacity>
-                <TouchableOpacity style={s.saveBtn} onPress={handleCreateList}><Text style={s.saveText}>Create List</Text></TouchableOpacity>
-              </View>
+      <Modal visible={nameModalVisible} animationType="fade" transparent statusBarTranslucent onRequestClose={() => setNameModalVisible(false)}>
+        <View style={[s.overlayCenter, { paddingBottom: keyboardHeight }]}>
+          <View style={s.alertBox}>
+            <Text style={s.modalTitle}>Name Your List</Text>
+            <View style={s.selectedCatBadge}>
+              {selectedCat && <selectedCat.icon size={16} color="#111216" />}
+              <Text style={s.selectedCatText}>{selectedCat?.name}</Text>
             </View>
-          </KeyboardAvoidingView>
+            <TextInput style={[s.input, { marginTop: 16 }]} value={listName} onChangeText={setListName} placeholder="e.g. Monthly Grocery, Winter Clothes" placeholderTextColor="#8E8E93" />
+            <View style={s.modalBtns}>
+              <TouchableOpacity style={s.cancelBtn} onPress={() => setNameModalVisible(false)}><Text style={s.cancelText}>Cancel</Text></TouchableOpacity>
+              <TouchableOpacity style={s.saveBtn} onPress={handleCreateList}><Text style={s.saveText}>Create List</Text></TouchableOpacity>
+            </View>
+          </View>
         </View>
       </Modal>
 
-      <TouchableOpacity style={s.fab} onPress={startCreateList}>
-        <Plus size={24} color="#000" />
+      <TouchableOpacity style={s.fab} onPress={startCreateList} activeOpacity={0.85}>
+        <Plus size={26} color="#FFFFFF" strokeWidth={2.5} />
       </TouchableOpacity>
     </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: C.bg },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
   // Common
-  fab: { position: 'absolute', bottom: 24, right: 24, backgroundColor: C.gold, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', elevation: 8, boxShadow: '0px 4px 15px rgba(240, 165, 0, 0.4)' },
+  fab: { position: 'absolute', bottom: 24, right: 24, backgroundColor: '#111216', width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', elevation: 6, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8 },
   list: { padding: 16, paddingBottom: 100 },
   actionBtn: { padding: 8 },
-  label: { fontSize: 10, fontWeight: '700', color: C.textMuted, letterSpacing: 1.5, marginBottom: 6, marginTop: 12 },
-  input: { backgroundColor: C.input, borderWidth: 1, borderColor: C.border, borderRadius: 12, padding: 14, fontSize: 15, color: C.white, outlineStyle: 'none', height: 50, justifyContent: 'center' },
+  label: { fontSize: 10, fontWeight: '700', color: '#6B7280', letterSpacing: 1.2, marginBottom: 6, marginTop: 12 },
+  input: { backgroundColor: '#F5F5F7', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 14, fontSize: 15, color: '#111216', outlineStyle: 'none', height: 50, justifyContent: 'center' },
   
   // Modals
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.78)', justifyContent: 'flex-end' },
-  overlayCenter: { flex: 1, backgroundColor: 'rgba(0,0,0,0.78)', justifyContent: 'center', alignItems: 'center', padding: 20 },
-  modal: { backgroundColor: '#111', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40 },
-  alertBox: { backgroundColor: '#111', width: '100%', borderRadius: 20, padding: 24, borderWidth: 1, borderColor: C.border },
-  modalTitle: { fontSize: 20, fontWeight: '800', color: C.white },
-  modalSub: { fontSize: 14, color: C.textMuted, marginBottom: 12 },
+  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
+  overlayCenter: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center', padding: 20 },
+  modal: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 32, maxHeight: '90%' },
+  alertBox: { backgroundColor: '#FFFFFF', width: '100%', maxWidth: 380, borderRadius: 20, padding: 24, borderWidth: 1, borderColor: '#E5E7EB' },
+  modalTitle: { fontSize: 20, fontWeight: '800', color: '#111216' },
+  modalSub: { fontSize: 14, color: '#6B7280', marginBottom: 12 },
   modalBtns: { flexDirection: 'row', gap: 12, marginTop: 24 },
-  cancelBtn: { flex: 1, padding: 15, borderRadius: 12, borderWidth: 1, borderColor: C.border, alignItems: 'center' },
-  cancelText: { color: C.textSecondary, fontWeight: '600' },
-  saveBtn: { flex: 1, backgroundColor: C.gold, padding: 15, borderRadius: 12, alignItems: 'center' },
-  saveText: { color: '#000', fontWeight: '800', fontSize: 15 },
+  cancelBtn: { flex: 1, padding: 15, borderRadius: 12, backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center' },
+  cancelText: { color: '#111216', fontWeight: '700', fontSize: 15 },
+  saveBtn: { flex: 1, backgroundColor: '#111216', padding: 15, borderRadius: 12, alignItems: 'center' },
+  saveText: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
   
   // Main View
   searchContainer: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
-  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 12, paddingHorizontal: 14, height: 46 },
-  searchInput: { flex: 1, marginLeft: 10, fontSize: 15, color: C.white, outlineStyle: 'none' },
+  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, paddingHorizontal: 14, height: 46 },
+  searchInput: { flex: 1, marginLeft: 10, fontSize: 15, color: '#111216', outlineStyle: 'none' },
   filters: { paddingHorizontal: 16, paddingVertical: 10, gap: 10 },
-  filterTab: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: C.border },
-  filterTabActive: { backgroundColor: C.goldDim, borderColor: C.border },
-  filterText: { fontSize: 13, color: C.textMuted, fontWeight: '600' },
-  filterTextActive: { color: C.gold },
-  listCardMain: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.card, borderRadius: 16, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: C.border },
-  listIconMain: { width: 50, height: 50, borderRadius: 25, backgroundColor: 'rgba(240, 165, 0, 0.1)', justifyContent: 'center', alignItems: 'center' },
-  listNameMain: { fontSize: 17, fontWeight: '700', color: C.white },
-  listCategoryText: { fontSize: 12, color: C.textMuted, marginTop: 2 },
+  filterTab: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB' },
+  filterTabActive: { backgroundColor: '#111216', borderColor: '#111216' },
+  filterText: { fontSize: 13, color: '#6B7280', fontWeight: '600' },
+  filterTextActive: { color: '#FFFFFF' },
+  listCardMain: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: '#E5E7EB' },
+  listIconMain: { width: 50, height: 50, borderRadius: 25, backgroundColor: '#F2F2F7', justifyContent: 'center', alignItems: 'center' },
+  listNameMain: { fontSize: 17, fontWeight: '700', color: '#111216' },
+  listCategoryText: { fontSize: 12, color: '#6B7280', marginTop: 2 },
   listMiniProgress: { marginTop: 8 },
-  listMetaMain: { fontSize: 11, color: C.textSecondary, marginBottom: 4 },
-  miniBarBg: { height: 4, backgroundColor: C.border, borderRadius: 2, overflow: 'hidden' },
-  miniBarFill: { height: '100%', backgroundColor: C.gold },
+  listMetaMain: { fontSize: 11, color: '#6B7280', marginBottom: 4 },
+  miniBarBg: { height: 4, backgroundColor: '#E5E7EB', borderRadius: 2, overflow: 'hidden' },
+  miniBarFill: { height: '100%', backgroundColor: '#111216' },
   emptyMain: { alignItems: 'center', paddingTop: 80, paddingHorizontal: 40 },
-  emptyTextMain: { fontSize: 20, fontWeight: '800', color: C.white, marginBottom: 8, textAlign: 'center' },
-  emptySubMain: { fontSize: 14, color: C.textMuted, textAlign: 'center', lineHeight: 20 },
+  emptyTextMain: { fontSize: 20, fontWeight: '800', color: '#111216', marginBottom: 8, textAlign: 'center' },
+  emptySubMain: { fontSize: 14, color: '#6B7280', textAlign: 'center', lineHeight: 20 },
 
   // Category Selection
-  catCard: { flex: 1, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 16, padding: 16, marginBottom: 12, alignItems: 'center', textAlign: 'center' },
-  catIconWrap: { width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(240, 165, 0, 0.1)', justifyContent: 'center', alignItems: 'center', marginBottom: 12 },
-  catName: { fontSize: 14, fontWeight: '700', color: C.white, marginBottom: 4, textAlign: 'center' },
-  catDesc: { fontSize: 11, color: C.textMuted, textAlign: 'center', lineHeight: 16 },
-  selectedCatBadge: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: 'rgba(240, 165, 0, 0.1)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, gap: 6, marginTop: 12 },
-  selectedCatText: { color: C.gold, fontSize: 12, fontWeight: '600' },
+  catCard: { flex: 1, backgroundColor: '#F5F5F7', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 16, padding: 16, marginBottom: 12, alignItems: 'center', textAlign: 'center' },
+  catIconWrap: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#FFFFFF', justifyContent: 'center', alignItems: 'center', marginBottom: 12, borderWidth: 1, borderColor: '#E5E7EB' },
+  catName: { fontSize: 14, fontWeight: '700', color: '#111216', marginBottom: 4, textAlign: 'center' },
+  catDesc: { fontSize: 11, color: '#6B7280', textAlign: 'center', lineHeight: 16 },
+  selectedCatBadge: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#F2F2F7', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, gap: 6, marginTop: 12 },
+  selectedCatText: { color: '#111216', fontSize: 12, fontWeight: '700' },
 
   // Items View
-  subHeader: { paddingHorizontal: 16, paddingTop: 16 },
-  subBackBtn: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, gap: 6, alignSelf: 'flex-start' },
-  subBackText: { color: C.gold, fontSize: 14, fontWeight: '700' },
+  subHeader: { paddingHorizontal: 16, paddingTop: 12 },
+  subBackBtn: { flexDirection: 'row', alignItems: 'center', paddingVertical: 6, paddingHorizontal: 14, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB', alignSelf: 'flex-start' },
+  subBackText: { color: '#111216', fontSize: 13, fontWeight: '700' },
   listHeaderInfo: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, marginTop: 12, marginBottom: 20 },
-  listHeaderIconWrap: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(240, 165, 0, 0.1)', justifyContent: 'center', alignItems: 'center', marginRight: 16 },
-  listHeaderTitle: { fontSize: 24, fontWeight: '800', color: C.white },
-  listHeaderSub: { fontSize: 14, color: C.textMuted, marginTop: 4 },
+  listHeaderIconWrap: { width: 56, height: 56, borderRadius: 28, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB', justifyContent: 'center', alignItems: 'center', marginRight: 16 },
+  listHeaderTitle: { fontSize: 24, fontWeight: '800', color: '#111216' },
+  listHeaderSub: { fontSize: 14, color: '#6B7280', marginTop: 4 },
   progressContainer: { paddingHorizontal: 16, marginBottom: 20 },
   progressRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
-  progressText: { fontSize: 13, color: C.textSecondary },
-  progressPercent: { fontSize: 13, fontWeight: '700', color: C.gold },
-  progressBarBg: { height: 6, backgroundColor: C.border, borderRadius: 3, overflow: 'hidden' },
-  progressBarFill: { height: '100%', backgroundColor: C.gold },
+  progressText: { fontSize: 13, color: '#6B7280' },
+  progressPercent: { fontSize: 13, fontWeight: '700', color: '#111216' },
+  progressBarBg: { height: 6, backgroundColor: '#E5E7EB', borderRadius: 3, overflow: 'hidden' },
+  progressBarFill: { height: '100%', backgroundColor: '#111216' },
   
-  itemCard: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: C.card, borderRadius: 14, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: C.border },
+  itemCard: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: '#FFFFFF', borderRadius: 14, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: '#E5E7EB' },
   itemCardCompleted: { opacity: 0.6 },
   checkbox: { padding: 4, paddingTop: 0 },
-  itemName: { fontSize: 16, color: C.white, fontWeight: '700' },
+  itemName: { fontSize: 16, color: '#111216', fontWeight: '700' },
   itemMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
-  itemMeta: { fontSize: 13, color: C.textMuted },
-  itemNotes: { fontSize: 12, color: C.textSecondary, marginTop: 8, fontStyle: 'italic' },
+  itemMeta: { fontSize: 13, color: '#6B7280' },
+  itemNotes: { fontSize: 12, color: '#6B7280', marginTop: 8, fontStyle: 'italic' },
   itemActions: { flexDirection: 'row', gap: 4 },
-  strikethrough: { textDecorationLine: 'line-through', textDecorationStyle: 'solid', color: C.textMuted },
+  strikethrough: { textDecorationLine: 'line-through', textDecorationStyle: 'solid', color: '#9CA3AF' },
   priorityRow: { flexDirection: 'row', gap: 10 },
-  priorityBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: C.border, alignItems: 'center' },
-  priorityBtnText: { fontSize: 12, fontWeight: '700', color: C.textMuted },
+  priorityBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F5F5F7', alignItems: 'center' },
+  priorityBtnText: { fontSize: 12, fontWeight: '700', color: '#6B7280' },
   priorityBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
   priorityText: { fontSize: 9, fontWeight: '800' },
-  unitChip: { paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center', borderRightWidth: 1, borderRightColor: C.border, height: '100%' },
-  unitChipActive: { backgroundColor: 'rgba(240, 165, 0, 0.1)' },
-  unitText: { fontSize: 14, color: C.textMuted, fontWeight: '500' },
-  unitTextActive: { color: C.gold, fontWeight: '700' }
+  unitChip: { paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center', borderRightWidth: 1, borderRightColor: '#E5E7EB', height: '100%' },
+  unitChipActive: { backgroundColor: '#111216' },
+  unitText: { fontSize: 14, color: '#6B7280', fontWeight: '500' },
+  unitTextActive: { color: '#FFFFFF', fontWeight: '700' }
 });

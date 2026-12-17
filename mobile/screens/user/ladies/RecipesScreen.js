@@ -1,5 +1,6 @@
 ﻿import React, { useState, useEffect, useContext } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, Alert, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, Alert, ScrollView, Platform } from 'react-native';
+import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { AuthContext } from '../../../context/AuthContext';
 import { getRecipes, addRecipe, updateRecipe, deleteRecipe } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -9,6 +10,7 @@ import ParticleBackground from '../../../components/ParticleBackground';
 
 export default function RecipesScreen({ navigation }) {
   const { user } = useContext(AuthContext);
+  const keyboardHeight = useKeyboardHeight();
   const [recipes, setRecipes] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -131,13 +133,13 @@ export default function RecipesScreen({ navigation }) {
       
 
       <View style={styles.topActions}>
-        <TouchableOpacity style={[styles.randomBtn, {flexDirection: 'row', alignItems: 'center', justifyContent: 'center'}]} onPress={pickRandom}>
-          <ChefHat size={20} color={'#000'} style={{marginRight: 8}}/><Text style={styles.randomBtnText}>Aaj Kya Banaye?</Text>
+        <TouchableOpacity style={[styles.randomBtn, {flexDirection: 'row', alignItems: 'center', justifyContent: 'center'}]} onPress={pickRandom} activeOpacity={0.85}>
+          <ChefHat size={20} color="#FFFFFF" style={{marginRight: 8}}/><Text style={styles.randomBtnText}>Aaj Kya Banaye?</Text>
         </TouchableOpacity>
         <TextInput
           style={styles.searchBar}
           placeholder="Search recipes..."
-          placeholderTextColor={C.textMuted}
+          placeholderTextColor="#8E8E93"
           value={searchQuery}
           onChangeText={setSearchQuery}
         />
@@ -159,17 +161,17 @@ export default function RecipesScreen({ navigation }) {
       )}
 
       {/* Add/Edit Modal */}
-      <Modal visible={isModalVisible} animationType="slide" transparent={true}>
-        <KeyboardAvoidingView style={styles.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <Modal visible={isModalVisible} animationType="slide" transparent={true} statusBarTranslucent onRequestClose={() => setIsModalVisible(false)}>
+        <View style={[styles.modalOverlay, { paddingBottom: keyboardHeight }]}>
           <View style={styles.modalContentFullscreen}>
             <View style={styles.modalHeader}>
-              <TouchableOpacity onPress={() => setIsModalVisible(false)}><Text style={{color: C.textSecondary}}>Cancel</Text></TouchableOpacity>
+              <TouchableOpacity onPress={() => setIsModalVisible(false)} style={styles.modalHeaderCancel}><Text style={{color: '#111216', fontWeight: '700'}}>Cancel</Text></TouchableOpacity>
               <Text style={styles.modalTitle}>{editingId ? 'Edit Recipe' : 'Add Recipe'}</Text>
-              <TouchableOpacity onPress={handleSave}><Text style={{color: C.gold, fontWeight:'bold'}}>Save</Text></TouchableOpacity>
+              <TouchableOpacity onPress={handleSave} style={styles.modalHeaderSave}><Text style={{color: '#FFFFFF', fontWeight:'700'}}>Save</Text></TouchableOpacity>
             </View>
-            <ScrollView style={styles.modalScroll}>
+            <ScrollView style={styles.modalScroll} keyboardShouldPersistTaps="handled">
               <Text style={styles.label}>Recipe Name</Text>
-              <TextInput style={styles.input} placeholder="e.g. Paneer Butter Masala" placeholderTextColor={C.textMuted} value={name} onChangeText={setName} />
+              <TextInput style={styles.input} placeholder="e.g. Paneer Butter Masala" placeholderTextColor="#8E8E93" value={name} onChangeText={setName} />
               
               <Text style={styles.label}>Category</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.catScroll}>
@@ -181,31 +183,31 @@ export default function RecipesScreen({ navigation }) {
               </ScrollView>
               
               <Text style={styles.label}>Cooking Time</Text>
-              <TextInput style={styles.input} placeholder="e.g. 45 mins" placeholderTextColor={C.textMuted} value={cookingTime} onChangeText={setCookingTime} />
+              <TextInput style={styles.input} placeholder="e.g. 45 mins" placeholderTextColor="#8E8E93" value={cookingTime} onChangeText={setCookingTime} />
               
               <Text style={styles.label}>Ingredients (comma separated or new lines)</Text>
-              <TextInput style={[styles.input, styles.textArea]} placeholder="Ingredients..." placeholderTextColor={C.textMuted} multiline value={ingredients} onChangeText={setIngredients} />
+              <TextInput style={[styles.input, styles.textArea]} placeholder="Ingredients..." placeholderTextColor="#8E8E93" multiline value={ingredients} onChangeText={setIngredients} />
               
               <Text style={styles.label}>Steps</Text>
-              <TextInput style={[styles.input, styles.textArea]} placeholder="Cooking steps..." placeholderTextColor={C.textMuted} multiline value={steps} onChangeText={setSteps} />
+              <TextInput style={[styles.input, styles.textArea]} placeholder="Cooking steps..." placeholderTextColor="#8E8E93" multiline value={steps} onChangeText={setSteps} />
               
               <Text style={styles.label}>Notes</Text>
-              <TextInput style={styles.input} placeholder="Any tips?" placeholderTextColor={C.textMuted} value={notes} onChangeText={setNotes} />
+              <TextInput style={styles.input} placeholder="Any tips?" placeholderTextColor="#8E8E93" value={notes} onChangeText={setNotes} />
               <View style={{height: 50}} />
             </ScrollView>
           </View>
-        </KeyboardAvoidingView>
+        </View>
       </Modal>
 
       {/* Detail Modal */}
-      <Modal visible={isDetailModalVisible} animationType="fade" transparent={true}>
-        <View style={styles.modalOverlay}>
+      <Modal visible={isDetailModalVisible} animationType="fade" transparent={true} statusBarTranslucent onRequestClose={() => setIsDetailModalVisible(false)}>
+        <View style={styles.modalOverlayCenter}>
           <View style={styles.detailCard}>
             {selectedRecipe && (
               <ScrollView>
                 <View style={styles.detailHeader}>
                   <Text style={styles.detailTitle}>{selectedRecipe.name}</Text>
-                  <TouchableOpacity onPress={() => setIsDetailModalVisible(false)}><Text style={{color: C.textSecondary, fontSize: 24}}>Ã—</Text></TouchableOpacity>
+                  <TouchableOpacity onPress={() => setIsDetailModalVisible(false)}><Text style={{color: '#6B7280', fontSize: 24, fontWeight: '700'}}>×</Text></TouchableOpacity>
                 </View>
                 <Text style={styles.detailMeta}>{selectedRecipe.category} {selectedRecipe.cookingTime ? `â€¢ â±ï¸ ${selectedRecipe.cookingTime}` : ''}</Text>
                 
@@ -267,22 +269,22 @@ export default function RecipesScreen({ navigation }) {
         </View>
       </Modal>
 
-      <TouchableOpacity style={{ position: 'absolute', bottom: 24, right: 24, backgroundColor: C.gold, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', elevation: 8, boxShadow: '0px 4px 15px rgba(240, 165, 0, 0.4)' }} onPress={openAddModal}>
-        <Plus size={24} color="#000" />
+      <TouchableOpacity style={{ position: 'absolute', bottom: 24, right: 24, backgroundColor: '#111216', width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', elevation: 6, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8 }} onPress={openAddModal} activeOpacity={0.85}>
+        <Plus size={26} color="#FFFFFF" strokeWidth={2.5} />
       </TouchableOpacity>
     
       {/* Delete Confirmation Modal */}
-      <Modal visible={!!deleteRecipeId} animationType="fade" transparent>
-        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', alignItems: 'center', padding: 20 }}>
-          <View style={{ backgroundColor: '#111', width: '100%', borderRadius: 20, padding: 24, borderWidth: 1, borderColor: C.border }}>
-            <Text style={{ fontSize: 20, fontWeight: '800', color: C.white, marginBottom: 12 }}>Delete Recipe</Text>
-            <Text style={{ fontSize: 14, color: C.textSecondary, marginBottom: 20, lineHeight: 22 }}>Are you sure you want to delete this recipe?</Text>
+      <Modal visible={!!deleteRecipeId} animationType="fade" transparent statusBarTranslucent onRequestClose={() => setDeleteRecipeId(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center', padding: 20 }}>
+          <View style={{ backgroundColor: '#FFFFFF', width: '100%', maxWidth: 340, borderRadius: 20, padding: 24, borderWidth: 1, borderColor: '#E5E7EB' }}>
+            <Text style={{ fontSize: 18, fontWeight: '800', color: '#111216', marginBottom: 10 }}>Delete Recipe</Text>
+            <Text style={{ fontSize: 14, color: '#6B7280', marginBottom: 20, lineHeight: 20 }}>Are you sure you want to delete this recipe?</Text>
             <View style={{ flexDirection: 'row', gap: 12 }}>
-              <TouchableOpacity style={{ flex: 1, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: C.border, alignItems: 'center' }} onPress={() => setDeleteRecipeId(null)}>
-                <Text style={{ color: C.textSecondary, fontWeight: '600' }}>Cancel</Text>
+              <TouchableOpacity style={{ flex: 1, padding: 14, borderRadius: 12, backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center' }} onPress={() => setDeleteRecipeId(null)}>
+                <Text style={{ color: '#111216', fontWeight: '700' }}>Cancel</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={{ flex: 1, backgroundColor: C.error, padding: 14, borderRadius: 12, alignItems: 'center' }} onPress={confirmDelete}>
-                <Text style={{ color: '#FFF', fontWeight: '800' }}>Delete</Text>
+              <TouchableOpacity style={{ flex: 1, backgroundColor: '#DC2626', padding: 14, borderRadius: 12, alignItems: 'center' }} onPress={confirmDelete}>
+                <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>Delete</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -294,57 +296,56 @@ export default function RecipesScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#06080D' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, borderBottomWidth: 1, borderBottomColor: C.border },
-  backBtn: { color: C.gold, fontSize: 16 },
-  title: { color: C.white, fontSize: 18, fontWeight: 'bold' },
+  container: { flex: 1, backgroundColor: '#F5F5F7' },
   topActions: { padding: 16, gap: 12 },
-  randomBtn: { backgroundColor: C.goldDim, borderWidth: 1, borderColor: C.border, padding: 12, borderRadius: 8, alignItems: 'center' },
-  randomBtnText: { color: C.gold, fontWeight: 'bold', fontSize: 16 },
-  searchBar: { backgroundColor: C.input, borderWidth: 1, borderColor: C.inputBorder, borderRadius: 8, color: C.white, padding: 10, outlineStyle: 'none' },
-  listContent: { padding: 16, gap: 12 },
-  emptyContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  emptyIcon: { fontSize: 48, marginBottom: 16 },
-  emptyText: { color: C.textMuted, fontSize: 16 },
-  card: { backgroundColor: C.card, borderRadius: 14, borderWidth: 1, borderColor: C.border, padding: 16 },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  cardTitle: { color: C.white, fontSize: 16, fontWeight: 'bold', flex: 1 },
-  cardCategory: { color: C.gold, fontSize: 12, backgroundColor: C.goldDim, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4, overflow: 'hidden' },
-  cardTime: { color: C.textSecondary, fontSize: 12 },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.8)', justifyContent: 'flex-end' },
-  modalOverlayCenter: { flex: 1, backgroundColor: 'rgba(0,0,0,0.8)', justifyContent: 'center', alignItems: 'center', padding: 20 },
-  modalContentFullscreen: { backgroundColor: '#111', flex: 1, marginTop: 40, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderWidth: 1, borderColor: C.border },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: C.border },
-  modalTitle: { color: C.white, fontSize: 18, fontWeight: 'bold' },
+  randomBtn: { backgroundColor: '#111216', padding: 14, borderRadius: 14, alignItems: 'center' },
+  randomBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 16 },
+  searchBar: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, color: '#111216', padding: 12, fontSize: 15, outlineStyle: 'none' },
+  listContent: { padding: 16, gap: 12, paddingBottom: 100 },
+  emptyContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 60 },
+  emptyText: { color: '#111216', fontSize: 16, fontWeight: '700' },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', padding: 16 },
+  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
+  cardActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  cardTitle: { color: '#111216', fontSize: 16, fontWeight: '700', flex: 1 },
+  cardCat: { color: '#111216', fontSize: 12, fontWeight: '600', backgroundColor: '#F2F2F7', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, overflow: 'hidden' },
+  cardTime: { color: '#6B7280', fontSize: 12 },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
+  modalOverlayCenter: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center', padding: 20 },
+  modalContentFullscreen: { backgroundColor: '#FFFFFF', flex: 1, marginTop: 40, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderColor: '#E5E7EB' },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
+  modalHeaderCancel: { backgroundColor: '#F2F2F7', paddingHorizontal: 14, paddingVertical: 7, borderRadius: 10 },
+  modalHeaderSave: { backgroundColor: '#111216', paddingHorizontal: 16, paddingVertical: 7, borderRadius: 10 },
+  modalTitle: { color: '#111216', fontSize: 18, fontWeight: '800' },
   modalScroll: { padding: 16 },
-  label: { color: C.textSecondary, marginBottom: 8, marginTop: 12 },
-  input: { backgroundColor: C.input, borderWidth: 1, borderColor: C.inputBorder, borderRadius: 8, color: C.white, padding: 12, outlineStyle: 'none' },
+  label: { color: '#6B7280', marginBottom: 8, marginTop: 12, fontSize: 12, fontWeight: '700' },
+  input: { backgroundColor: '#F5F5F7', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, color: '#111216', padding: 12, fontSize: 15, outlineStyle: 'none' },
   textArea: { height: 100, textAlignVertical: 'top' },
   catScroll: { flexDirection: 'row', marginBottom: 8 },
-  catBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: C.border, backgroundColor: 'rgba(255,255,255,0.05)', marginRight: 8 },
-  catBtnActive: { backgroundColor: C.goldDim, borderColor: C.border },
-  catBtnText: { color: C.textSecondary, fontSize: 14 },
-  catBtnTextActive: { color: C.gold, fontWeight: 'bold' },
-  detailCard: { backgroundColor: '#111', margin: 20, borderRadius: 14, borderWidth: 1, borderColor: C.border, padding: 20, maxHeight: '80%' },
+  catBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F5F5F7', marginRight: 8 },
+  catBtnActive: { backgroundColor: '#111216', borderColor: '#111216' },
+  catBtnText: { color: '#6B7280', fontSize: 14, fontWeight: '600' },
+  catBtnTextActive: { color: '#FFFFFF', fontWeight: '700' },
+  detailCard: { backgroundColor: '#FFFFFF', width: '100%', borderRadius: 20, borderWidth: 1, borderColor: '#E5E7EB', padding: 22, maxHeight: '80%' },
   detailHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  detailTitle: { color: C.white, fontSize: 24, fontWeight: 'bold', flex: 1, marginRight: 16 },
-  detailMeta: { color: C.gold, fontSize: 14, marginBottom: 20, marginTop: 4 },
-  sectionTitle: { color: C.textSecondary, fontSize: 12, textTransform: 'uppercase', marginBottom: 8, marginTop: 16 },
-  detailText: { color: C.white, fontSize: 15, lineHeight: 22 },
-  detailActions: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 30, gap: 12 },
-  editBtn: { flex: 1, backgroundColor: C.goldDim, borderWidth: 1, borderColor: C.border, padding: 12, borderRadius: 8, alignItems: 'center' },
-  editBtnText: { color: C.gold, fontWeight: 'bold' },
-  deleteBtn: { flex: 1, backgroundColor: C.errorBg, borderWidth: 1, borderColor: C.errorBorder, padding: 12, borderRadius: 8, alignItems: 'center' },
-  deleteBtnText: { color: C.error, fontWeight: 'bold' },
-  randomCard: { backgroundColor: '#111', borderRadius: 14, borderWidth: 1, borderColor: C.border, padding: 30, width: '100%', alignItems: 'center' },
-  randomHeader: { color: C.textSecondary, fontSize: 16, marginBottom: 16 },
-  randomTitle: { color: C.gold, fontSize: 28, fontWeight: 'bold', textAlign: 'center', marginBottom: 8 },
-  randomCat: { color: C.white, fontSize: 14, marginBottom: 30 },
+  detailTitle: { color: '#111216', fontSize: 22, fontWeight: '800', flex: 1, marginRight: 16 },
+  detailMeta: { color: '#6B7280', fontSize: 14, marginBottom: 16, marginTop: 4, fontWeight: '600' },
+  sectionTitle: { color: '#6B7280', fontSize: 12, fontWeight: '700', textTransform: 'uppercase', marginBottom: 8, marginTop: 16 },
+  detailText: { color: '#111216', fontSize: 15, lineHeight: 22 },
+  detailActions: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 28, gap: 12 },
+  editBtn: { flex: 1, backgroundColor: '#111216', padding: 12, borderRadius: 10, alignItems: 'center' },
+  editBtnText: { color: '#FFFFFF', fontWeight: '700' },
+  deleteBtn: { flex: 1, backgroundColor: '#FEF2F2', borderWidth: 1, borderColor: '#FECACA', padding: 12, borderRadius: 10, alignItems: 'center' },
+  deleteBtnText: { color: '#DC2626', fontWeight: '700' },
+  randomCard: { backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 1, borderColor: '#E5E7EB', padding: 28, width: '100%', maxWidth: 360, alignItems: 'center' },
+  randomHeader: { color: '#6B7280', fontSize: 15, marginBottom: 12, fontWeight: '600' },
+  randomTitle: { color: '#111216', fontSize: 26, fontWeight: '800', textAlign: 'center', marginBottom: 8 },
+  randomCat: { color: '#6B7280', fontSize: 14, marginBottom: 28 },
   randomActions: { flexDirection: 'row', gap: 12, width: '100%' },
-  cancelBtn: { flex: 1, padding: 14, borderRadius: 8, backgroundColor: 'transparent', borderWidth: 1, borderColor: C.border, alignItems: 'center' },
-  cancelBtnText: { color: C.white, fontWeight: 'bold' },
-  saveBtn: { flex: 1, padding: 14, borderRadius: 8, backgroundColor: C.gold, alignItems: 'center' },
-  saveBtnText: { color: '#000', fontWeight: 'bold' },
+  cancelBtn: { flex: 1, padding: 14, borderRadius: 12, backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center' },
+  cancelBtnText: { color: '#111216', fontWeight: '700' },
+  saveBtn: { flex: 1, padding: 14, borderRadius: 12, backgroundColor: '#111216', alignItems: 'center' },
+  saveBtnText: { color: '#FFFFFF', fontWeight: '700' },
 });
 
 

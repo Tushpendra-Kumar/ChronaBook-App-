@@ -11,9 +11,9 @@ export default function SecurityFooter({ style, compact = true }) {
       </Text>
       
       <View style={[styles.shieldIconContainer, compact && styles.compactShieldContainer]}>
-        <Shield size={compact ? 24 : 36} color={C.gold} strokeWidth={1.8} />
+        <Shield size={compact ? 24 : 36} color="#111216" strokeWidth={1.8} />
         <View style={[styles.lockWrapper, compact && styles.compactLockWrapper]}>
-          <Lock size={compact ? 10 : 14} color={C.gold} strokeWidth={2.2} />
+          <Lock size={compact ? 10 : 14} color="#111216" strokeWidth={2.2} />
         </View>
       </View>
       
@@ -37,14 +37,14 @@ const styles = StyleSheet.create({
     marginHorizontal: 0,
   },
   footerText: { 
-    color: '#A0A0A0', 
+    color: '#6B7280', 
     fontSize: 13,
   },
   compactFooterText: {
     fontSize: 11,
   },
   footerBrand: { 
-    color: C.gold, 
+    color: '#111216', 
     fontWeight: '800',
   },
   shieldIconContainer: {
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     marginTop: -1,
   },
   securityText: { 
-    color: '#888888', 
+    color: '#6B7280', 
     fontSize: 12, 
     fontWeight: '500',
   },

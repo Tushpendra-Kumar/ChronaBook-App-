@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, Platform, ScrollView } from 'react-native';
+import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { getFamilyNotices, addFamilyNotice, deleteFamilyNotice } from '../../../services/personalDataService';
 import { AuthContext } from '../../../context/AuthContext';
 import { C } from '../../../constants/theme';
@@ -9,6 +10,7 @@ import { Megaphone, Trash2, Plus, X, Calendar as CalIcon } from 'lucide-react-na
 
 export default function FamilyNoticeBoardScreen() {
   const { user } = useContext(AuthContext);
+  const keyboardHeight = useKeyboardHeight();
   const [notices, setNotices] = useState([]);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [deleteItemId, setDeleteItemId] = useState(null);
@@ -66,7 +68,7 @@ export default function FamilyNoticeBoardScreen() {
           <View style={styles.card}>
             <View style={styles.cardHeader}>
               <View style={styles.cardTitleWrap}>
-                <Megaphone size={20} color={C.gold} style={{marginRight: 10}} />
+                <Megaphone size={20} color="#111216" style={{marginRight: 10}} />
                 <View>
                   <Text style={styles.cardTitle}>{item.title}</Text>
                   <Text style={styles.cardAuthor}>Posted by {item.postedBy}</Text>
@@ -85,22 +87,22 @@ export default function FamilyNoticeBoardScreen() {
         )}
       />
 
-      <TouchableOpacity style={styles.fab} onPress={() => setIsModalVisible(true)}>
-        <Plus size={24} color="#000" />
+      <TouchableOpacity style={styles.fab} onPress={() => setIsModalVisible(true)} activeOpacity={0.85}>
+        <Plus size={26} color="#FFFFFF" strokeWidth={2.5} />
       </TouchableOpacity>
 
-      <Modal visible={isModalVisible} animationType="slide" transparent>
-        <KeyboardAvoidingView style={styles.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <Modal visible={isModalVisible} animationType="slide" transparent statusBarTranslucent onRequestClose={() => setIsModalVisible(false)}>
+        <View style={[styles.modalOverlay, { paddingBottom: keyboardHeight }]}>
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Post Notice</Text>
-              <TouchableOpacity onPress={() => setIsModalVisible(false)}><X size={24} color={C.textSecondary}/></TouchableOpacity>
+              <TouchableOpacity onPress={() => setIsModalVisible(false)}><X size={24} color="#6B7280"/></TouchableOpacity>
             </View>
-            <ScrollView>
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <Text style={styles.label}>Title *</Text>
               <TextInput 
                 style={styles.input} 
-                placeholderTextColor={C.textMuted} 
+                placeholderTextColor="#8E8E93" 
                 value={form.title} 
                 onChangeText={t => setForm({...form, title: t})} 
                 placeholder="e.g. Family Trip Planning" 
@@ -108,7 +110,7 @@ export default function FamilyNoticeBoardScreen() {
               <Text style={styles.label}>Content *</Text>
               <TextInput 
                 style={[styles.input, {height: 120, textAlignVertical: 'top'}]} 
-                placeholderTextColor={C.textMuted} 
+                placeholderTextColor="#8E8E93" 
                 value={form.content} 
                 onChangeText={t => setForm({...form, content: t})} 
                 placeholder="Write your message here..." 
@@ -117,13 +119,13 @@ export default function FamilyNoticeBoardScreen() {
               <TouchableOpacity style={styles.saveBtn} onPress={handlePost}>
                 <Text style={styles.saveBtnText}>Post Notice</Text>
               </TouchableOpacity>
-              <View style={{height: 20}} />
+              <View style={{height: 16}} />
             </ScrollView>
           </View>
-        </KeyboardAvoidingView>
+        </View>
       </Modal>
 
-      <Modal visible={!!deleteItemId} animationType="fade" transparent>
+      <Modal visible={!!deleteItemId} animationType="fade" transparent statusBarTranslucent onRequestClose={() => setDeleteItemId(null)}>
         <View style={styles.alertOverlay}>
           <View style={styles.alertBox}>
             <Text style={styles.alertTitle}>Delete Notice</Text>
@@ -141,35 +143,35 @@ export default function FamilyNoticeBoardScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: C.bg },
+  container: { flex: 1, backgroundColor: '#F5F5F7' },
   listContent: { padding: 16, paddingBottom: 100 },
   emptyContainer: { alignItems: 'center', justifyContent: 'center', marginTop: 80, paddingHorizontal: 32 },
-  emptyText: { color: C.white, fontSize: 18, fontWeight: '800', marginBottom: 8 },
-  emptySub: { color: C.textMuted, fontSize: 14, textAlign: 'center', lineHeight: 20 },
-  card: { backgroundColor: C.card, borderRadius: 14, borderWidth: 1, borderColor: C.border, padding: 16, marginBottom: 12 },
+  emptyText: { color: '#111216', fontSize: 18, fontWeight: '800', marginBottom: 8 },
+  emptySub: { color: '#6B7280', fontSize: 14, textAlign: 'center', lineHeight: 20 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', padding: 16, marginBottom: 12 },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   cardTitleWrap: { flexDirection: 'row', alignItems: 'center', flex: 1 },
-  cardTitle: { color: C.white, fontSize: 16, fontWeight: '800' },
-  cardAuthor: { color: C.textMuted, fontSize: 12, marginTop: 2 },
-  cardContent: { color: C.textSecondary, fontSize: 14, lineHeight: 22, marginBottom: 16 },
-  cardFooter: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)', paddingTop: 12 },
-  cardDate: { color: C.textMuted, fontSize: 12 },
-  fab: { position: 'absolute', bottom: 24, right: 24, backgroundColor: C.gold, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', elevation: 8, boxShadow: '0px 4px 15px rgba(240, 165, 0, 0.4)' },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.8)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: '#111', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, borderWidth: 1, borderColor: C.border },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 },
-  modalTitle: { color: C.white, fontSize: 20, fontWeight: '800' },
-  label: { color: C.textSecondary, marginBottom: 8, fontSize: 13, fontWeight: '600' },
-  input: { backgroundColor: C.input, borderWidth: 1, borderColor: C.border, borderRadius: 12, color: C.white, padding: 14, marginBottom: 20, outlineStyle: 'none' },
-  saveBtn: { padding: 16, borderRadius: 12, backgroundColor: C.gold, alignItems: 'center', marginTop: 10 },
-  saveBtnText: { color: '#000', fontWeight: '800', fontSize: 16 },
-  alertOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', alignItems: 'center', padding: 20 },
-  alertBox: { backgroundColor: '#111', width: '100%', borderRadius: 20, padding: 24, borderWidth: 1, borderColor: C.border },
-  alertTitle: { fontSize: 20, fontWeight: '800', color: C.white, marginBottom: 12 },
-  alertMessage: { fontSize: 14, color: C.textSecondary, marginBottom: 20, lineHeight: 22 },
+  cardTitle: { color: '#111216', fontSize: 16, fontWeight: '800' },
+  cardAuthor: { color: '#6B7280', fontSize: 12, marginTop: 2 },
+  cardContent: { color: '#374151', fontSize: 14, lineHeight: 22, marginBottom: 16 },
+  cardFooter: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingTop: 12 },
+  cardDate: { color: '#6B7280', fontSize: 12 },
+  fab: { position: 'absolute', bottom: 24, right: 24, backgroundColor: '#111216', width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', elevation: 6, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8 },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
+  modalContent: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 32, maxHeight: '90%' },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  modalTitle: { color: '#111216', fontSize: 20, fontWeight: '800' },
+  label: { color: '#6B7280', marginBottom: 8, fontSize: 13, fontWeight: '700' },
+  input: { backgroundColor: '#F5F5F7', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, color: '#111216', padding: 14, marginBottom: 16, fontSize: 15, outlineStyle: 'none' },
+  saveBtn: { padding: 16, borderRadius: 12, backgroundColor: '#111216', alignItems: 'center', marginTop: 10 },
+  saveBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 16 },
+  alertOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center', padding: 20 },
+  alertBox: { backgroundColor: '#FFFFFF', width: '100%', maxWidth: 340, borderRadius: 20, padding: 24, borderWidth: 1, borderColor: '#E5E7EB' },
+  alertTitle: { fontSize: 18, fontWeight: '800', color: '#111216', marginBottom: 10 },
+  alertMessage: { fontSize: 14, color: '#6B7280', marginBottom: 20, lineHeight: 20 },
   alertBtns: { flexDirection: 'row', gap: 12 },
-  alertCancel: { flex: 1, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: C.border, alignItems: 'center' },
-  alertCancelText: { color: C.textSecondary, fontWeight: '600' },
-  alertDelete: { flex: 1, backgroundColor: C.error, padding: 14, borderRadius: 12, alignItems: 'center' },
-  alertDeleteText: { color: '#FFF', fontWeight: '800' }
+  alertCancel: { flex: 1, padding: 14, borderRadius: 12, backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center' },
+  alertCancelText: { color: '#111216', fontWeight: '700' },
+  alertDelete: { flex: 1, backgroundColor: '#DC2626', padding: 14, borderRadius: 12, alignItems: 'center' },
+  alertDeleteText: { color: '#FFFFFF', fontWeight: '800' }
 });

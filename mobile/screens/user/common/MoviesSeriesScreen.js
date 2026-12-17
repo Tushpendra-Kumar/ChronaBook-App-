@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useCallback, useMemo, useContext } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  SafeAreaView, TextInput, Modal, Alert, Platform, KeyboardAvoidingView
+  SafeAreaView, TextInput, Modal, Alert, Platform
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { useFocusEffect } from '@react-navigation/native';
 import { AuthContext } from '../../../context/AuthContext';
 import { useTheme, useThemeVersion } from '../../../context/ThemeContext';
@@ -33,11 +35,11 @@ const formatDisplayDate = (iso) => {
 
 // ── Configuration Constants ──────────────────────────────────────────────────
 const STATUS_CONFIG = {
-  'Want to Watch': { color: '#F0A500', icon: Bookmark, bg: 'rgba(240,165,0,0.15)' },
-  'Watching':      { color: '#42A5F5', icon: CirclePlay, bg: 'rgba(66,165,245,0.15)' },
-  'Watched':       { color: '#4CAF50', icon: CircleCheck, bg: 'rgba(76,175,80,0.15)' },
-  'On Hold':       { color: '#FFA726', icon: CirclePause, bg: 'rgba(255,167,38,0.15)' },
-  'Dropped':       { color: '#EF5350', icon: CircleX, bg: 'rgba(239,83,80,0.15)' },
+  'Want to Watch': { color: '#111216', icon: Bookmark, bg: '#F2F2F7' },
+  'Watching':      { color: '#2563EB', icon: CirclePlay, bg: '#EFF6FF' },
+  'Watched':       { color: '#16A34A', icon: CircleCheck, bg: '#F0FDF4' },
+  'On Hold':       { color: '#EA580C', icon: CirclePause, bg: '#FFF7ED' },
+  'Dropped':       { color: '#DC2626', icon: CircleX, bg: '#FEF2F2' },
 };
 
 const STATUS_LIST = ['Want to Watch', 'Watching', 'Watched', 'On Hold', 'Dropped'];
@@ -68,6 +70,8 @@ const SORT_OPTIONS = [
 
 export default function MoviesSeriesScreen({ navigation }) {
   useThemeVersion();
+  const insets = useSafeAreaInsets();
+  const keyboardHeight = useKeyboardHeight();
   const { user } = useContext(AuthContext);
   const userId = user?.user_id;
 
@@ -361,18 +365,17 @@ export default function MoviesSeriesScreen({ navigation }) {
   }, [items, searchQuery, typeFilter, statusFilter, onlyFavorites, sortBy]);
 
   return (
-    <SafeAreaView style={s.safe}>
+    <SafeAreaView style={[s.safe, { paddingTop: insets.top }]}>
       <ParticleBackground />
 
       {/* Top Header */}
       <View style={s.header}>
-        <View style={{ width: 38 }} />
         <View style={s.headerTitleWrap}>
           <Text style={s.headerTitle}>Movies & Series</Text>
           <Text style={s.headerSubtitle}>Personal Watchlist & Entertainment Tracker</Text>
         </View>
-        <TouchableOpacity style={s.addBtn} onPress={handleOpenAdd} activeOpacity={0.8}>
-          <Plus color={C.black} size={18} />
+        <TouchableOpacity style={s.addBtn} onPress={handleOpenAdd} activeOpacity={0.85}>
+          <Plus color="#FFFFFF" size={18} />
           <Text style={s.addBtnText}>Add</Text>
         </TouchableOpacity>
       </View>
@@ -382,45 +385,45 @@ export default function MoviesSeriesScreen({ navigation }) {
         {/* Dynamic Summary Cards */}
         <View style={s.statsRow}>
           <View style={s.statCard}>
-            <Film color={C.gold} size={16} />
+            <Film color="#111216" size={16} />
             <Text style={s.statValue}>{stats.totalMovies}</Text>
             <Text style={s.statLabel}>Movies</Text>
           </View>
           <View style={s.statCard}>
-            <Tv color="#42A5F5" size={16} />
-            <Text style={[s.statValue, { color: '#42A5F5' }]}>{stats.totalSeries}</Text>
+            <Tv color="#2563EB" size={16} />
+            <Text style={[s.statValue, { color: '#2563EB' }]}>{stats.totalSeries}</Text>
             <Text style={s.statLabel}>Series</Text>
           </View>
           <View style={s.statCard}>
-            <CirclePlay color="#64B5F6" size={16} />
-            <Text style={[s.statValue, { color: '#64B5F6' }]}>{stats.watching}</Text>
+            <CirclePlay color="#2563EB" size={16} />
+            <Text style={[s.statValue, { color: '#2563EB' }]}>{stats.watching}</Text>
             <Text style={s.statLabel}>Watching</Text>
           </View>
           <View style={s.statCard}>
-            <CircleCheck color="#81C784" size={16} />
-            <Text style={[s.statValue, { color: '#81C784' }]}>{stats.watched}</Text>
+            <CircleCheck color="#16A34A" size={16} />
+            <Text style={[s.statValue, { color: '#16A34A' }]}>{stats.watched}</Text>
             <Text style={s.statLabel}>Watched</Text>
           </View>
           <View style={s.statCard}>
-            <Bookmark color="#FFB74D" size={16} />
-            <Text style={[s.statValue, { color: '#FFB74D' }]}>{stats.wantToWatch}</Text>
+            <Bookmark color="#111216" size={16} />
+            <Text style={[s.statValue, { color: '#111216' }]}>{stats.wantToWatch}</Text>
             <Text style={s.statLabel}>Watchlist</Text>
           </View>
         </View>
 
         {/* Search Bar */}
         <View style={s.searchBar}>
-          <Search color={C.textMuted} size={18} />
+          <Search color="#6B7280" size={18} />
           <TextInput
             style={s.searchInput}
             placeholder="Search movies, series, genre, platform..."
-            placeholderTextColor={C.textMuted}
+            placeholderTextColor="#8E8E93"
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
           {searchQuery.length > 0 && (
             <TouchableOpacity onPress={() => setSearchQuery('')} style={{ padding: 4 }}>
-              <X color={C.textMuted} size={16} />
+              <X color="#6B7280" size={16} />
             </TouchableOpacity>
           )}
         </View>
@@ -443,12 +446,12 @@ export default function MoviesSeriesScreen({ navigation }) {
             style={[s.favToggle, onlyFavorites && s.favToggleActive]}
             onPress={() => setOnlyFavorites(prev => !prev)}
           >
-            <Star color={onlyFavorites ? C.gold : C.textMuted} size={14} fill={onlyFavorites ? C.gold : 'transparent'} />
-            <Text style={[s.favToggleText, onlyFavorites && { color: C.gold }]}>Favorites</Text>
+            <Star color={onlyFavorites ? '#FFFFFF' : '#6B7280'} size={14} fill={onlyFavorites ? '#FFFFFF' : 'transparent'} />
+            <Text style={[s.favToggleText, onlyFavorites && { color: '#FFFFFF' }]}>Favorites</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={s.sortBtn} onPress={() => setShowSortModal(true)}>
-            <ArrowUpDown color={C.gold} size={14} />
+            <ArrowUpDown color="#111216" size={14} />
           </TouchableOpacity>
         </View>
 
@@ -493,8 +496,8 @@ export default function MoviesSeriesScreen({ navigation }) {
                 ? 'Try adjusting your search or filters'
                 : 'Add movies and series to build your personal watchlist.'}
             </Text>
-            <TouchableOpacity style={s.emptyBtn} onPress={handleOpenAdd} activeOpacity={0.8}>
-              <Plus color={C.black} size={16} />
+            <TouchableOpacity style={s.emptyBtn} onPress={handleOpenAdd} activeOpacity={0.85}>
+              <Plus color="#FFFFFF" size={16} />
               <Text style={s.emptyBtnText}>Add Movie or Series</Text>
             </TouchableOpacity>
           </View>
@@ -615,20 +618,17 @@ export default function MoviesSeriesScreen({ navigation }) {
       </ScrollView>
 
       {/* ── ADD / EDIT MODAL ──────────────────────────────────────────────── */}
-      <Modal visible={modalVisible} transparent animationType="slide">
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={s.modalOverlay}
-        >
+      <Modal visible={modalVisible} transparent animationType="slide" statusBarTranslucent onRequestClose={() => setModalVisible(false)}>
+        <View style={[s.modalOverlay, { paddingBottom: keyboardHeight }]}>
           <View style={s.modalContainer}>
             <View style={s.modalHeader}>
               <Text style={s.modalTitle}>{editingItem ? 'Edit Title' : 'Add Movie or Series'}</Text>
               <TouchableOpacity onPress={() => setModalVisible(false)} style={s.closeModalBtn}>
-                <X color={C.white} size={20} />
+                <X color="#6B7280" size={20} />
               </TouchableOpacity>
             </View>
 
-            <ScrollView contentContainerStyle={s.modalForm} showsVerticalScrollIndicator={false}>
+            <ScrollView contentContainerStyle={s.modalForm} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
 
               {/* Title (Required) */}
               <Text style={s.formLabel}>TITLE / NAME *</Text>
@@ -1149,22 +1149,21 @@ export default function MoviesSeriesScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 16, paddingVertical: 12,
-    borderBottomWidth: 1, borderBottomColor: C.border,
-    backgroundColor: 'rgba(10,10,10,0.85)',
+    borderBottomWidth: 1, borderBottomColor: '#E5E7EB',
+    backgroundColor: '#FFFFFF',
   },
-  backBtn: { width: 38, height: 38, borderRadius: 19, justifyContent: 'center', alignItems: 'center' },
-  headerTitleWrap: { flex: 1, marginLeft: 6 },
-  headerTitle: { fontSize: 17, fontWeight: '800', color: C.white, letterSpacing: 0.3 },
-  headerSubtitle: { fontSize: 11, color: C.textMuted, marginTop: 1 },
+  headerTitleWrap: { flex: 1 },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: '#111216', letterSpacing: 0.2 },
+  headerSubtitle: { fontSize: 11, color: '#6B7280', marginTop: 1 },
   addBtn: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: C.gold,
-    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, gap: 5,
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#111216',
+    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, gap: 5,
   },
-  addBtnText: { color: C.black, fontSize: 13, fontWeight: '800' },
+  addBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
 
   scrollContent: { paddingBottom: 40 },
 
@@ -1174,22 +1173,22 @@ const s = StyleSheet.create({
     paddingHorizontal: 12, paddingTop: 16, paddingBottom: 8,
   },
   statCard: {
-    flex: 1, marginHorizontal: 3, backgroundColor: C.card,
+    flex: 1, marginHorizontal: 3, backgroundColor: '#FFFFFF',
     borderRadius: 12, paddingVertical: 10, paddingHorizontal: 4,
-    alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+    alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB',
   },
-  statValue: { fontSize: 15, fontWeight: '800', color: C.white, marginTop: 4 },
-  statLabel: { fontSize: 9, color: C.textMuted, fontWeight: '600', marginTop: 1, textTransform: 'uppercase' },
+  statValue: { fontSize: 15, fontWeight: '800', color: '#111216', marginTop: 4 },
+  statLabel: { fontSize: 9, color: '#6B7280', fontWeight: '700', marginTop: 1, textTransform: 'uppercase' },
 
   // Search
   searchBar: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: C.card, marginHorizontal: 14, marginTop: 10, marginBottom: 8,
+    backgroundColor: '#FFFFFF', marginHorizontal: 14, marginTop: 10, marginBottom: 8,
     borderRadius: 12, paddingHorizontal: 14, height: 44,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)',
+    borderWidth: 1, borderColor: '#E5E7EB',
   },
   searchInput: {
-    flex: 1, marginLeft: 10, color: C.white, fontSize: 13,
+    flex: 1, marginLeft: 10, color: '#111216', fontSize: 14,
     outlineStyle: 'none',
   },
 
@@ -1200,23 +1199,23 @@ const s = StyleSheet.create({
   },
   typeTab: {
     paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20,
-    backgroundColor: C.card, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB',
   },
-  typeTabActive: { backgroundColor: C.gold, borderColor: C.gold },
-  typeTabText: { color: C.textMuted, fontSize: 12, fontWeight: '600' },
-  typeTabTextActive: { color: C.black, fontWeight: '800' },
+  typeTabActive: { backgroundColor: '#111216', borderColor: '#111216' },
+  typeTabText: { color: '#6B7280', fontSize: 12, fontWeight: '600' },
+  typeTabTextActive: { color: '#FFFFFF', fontWeight: '700' },
 
   favToggle: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
     paddingHorizontal: 12, paddingVertical: 7, borderRadius: 20,
-    backgroundColor: C.card, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB',
   },
-  favToggleActive: { borderColor: C.gold, backgroundColor: 'rgba(240,165,0,0.1)' },
-  favToggleText: { color: C.textMuted, fontSize: 12, fontWeight: '600' },
+  favToggleActive: { borderColor: '#111216', backgroundColor: '#111216' },
+  favToggleText: { color: '#6B7280', fontSize: 12, fontWeight: '600' },
 
   sortBtn: {
     marginLeft: 'auto', width: 34, height: 34, borderRadius: 17,
-    backgroundColor: C.card, borderWidth: 1, borderColor: C.border,
+    backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB',
     justifyContent: 'center', alignItems: 'center',
   },
 
@@ -1226,24 +1225,24 @@ const s = StyleSheet.create({
   statusPill: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
     paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16,
-    backgroundColor: C.card, borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)',
+    backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB',
   },
-  statusPillActive: { backgroundColor: 'rgba(240,165,0,0.15)', borderColor: C.gold },
-  statusPillText: { color: C.textMuted, fontSize: 11, fontWeight: '600' },
-  statusPillTextActive: { color: C.gold, fontWeight: '700' },
+  statusPillActive: { backgroundColor: '#111216', borderColor: '#111216' },
+  statusPillText: { color: '#6B7280', fontSize: 11, fontWeight: '600' },
+  statusPillTextActive: { color: '#FFFFFF', fontWeight: '700' },
 
   // List
   listWrap: { paddingHorizontal: 14, gap: 12 },
   card: {
-    backgroundColor: C.card, borderRadius: 16, padding: 14,
-    borderWidth: 1, borderColor: C.border,
+    backgroundColor: '#FFFFFF', borderRadius: 16, padding: 14,
+    borderWidth: 1, borderColor: '#E5E7EB',
   },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   cardHeaderBadges: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   typeBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8,
-    borderWidth: 1, backgroundColor: 'rgba(0,0,0,0.4)',
+    borderWidth: 1, backgroundColor: '#F2F2F7',
   },
   typeBadgeText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
   statusBadge: {
@@ -1254,70 +1253,70 @@ const s = StyleSheet.create({
   favIconBtn: { padding: 4 },
 
   cardTitleRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 6 },
-  cardTitle: { flex: 1, fontSize: 16, fontWeight: '800', color: C.white, letterSpacing: 0.2 },
-  ratingWrap: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(240,165,0,0.12)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
-  ratingText: { fontSize: 11, fontWeight: '800', color: C.gold },
+  cardTitle: { flex: 1, fontSize: 16, fontWeight: '800', color: '#111216', letterSpacing: 0.2 },
+  ratingWrap: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#F2F2F7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
+  ratingText: { fontSize: 11, fontWeight: '800', color: '#111216' },
 
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 },
   metaChip: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: 'rgba(255,255,255,0.05)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6,
+    backgroundColor: '#F5F5F7', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6,
   },
-  metaChipText: { fontSize: 11, color: C.textSecondary },
+  metaChipText: { fontSize: 11, color: '#4B5563' },
 
   seriesProgressRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: 'rgba(66,165,245,0.08)', borderWidth: 1, borderColor: 'rgba(66,165,245,0.25)',
+    backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#BFDBFE',
     borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, marginTop: 4, marginBottom: 4,
   },
   seriesProgressTextWrap: { flex: 1 },
-  seriesProgressLabel: { fontSize: 12, fontWeight: '700', color: '#64B5F6' },
+  seriesProgressLabel: { fontSize: 12, fontWeight: '700', color: '#2563EB' },
   quickEpBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: '#42A5F5', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8,
+    backgroundColor: '#2563EB', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8,
   },
-  quickEpBtnText: { color: C.black, fontSize: 11, fontWeight: '800' },
+  quickEpBtnText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
 
-  cardNotes: { fontSize: 11, color: C.textMuted, fontStyle: 'italic', marginTop: 4 },
+  cardNotes: { fontSize: 11, color: '#6B7280', fontStyle: 'italic', marginTop: 4 },
 
   // Empty State
   emptyState: {
     alignItems: 'center', justifyContent: 'center',
     paddingVertical: 50, paddingHorizontal: 24, marginHorizontal: 14,
-    backgroundColor: C.card, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB',
   },
-  emptyTitle: { fontSize: 16, fontWeight: '700', color: C.white, marginBottom: 6, textAlign: 'center' },
-  emptySubtitle: { fontSize: 12, color: C.textMuted, textAlign: 'center', marginBottom: 20, lineHeight: 18 },
+  emptyTitle: { fontSize: 16, fontWeight: '700', color: '#111216', marginBottom: 6, textAlign: 'center' },
+  emptySubtitle: { fontSize: 12, color: '#6B7280', textAlign: 'center', marginBottom: 20, lineHeight: 18 },
   emptyBtn: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: C.gold,
-    paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, gap: 6,
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#111216',
+    paddingHorizontal: 16, paddingVertical: 10, borderRadius: 12, gap: 6,
   },
-  emptyBtnText: { color: C.black, fontSize: 13, fontWeight: '800' },
+  emptyBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
 
   // Modal Common
   modalOverlay: {
-    flex: 1, backgroundColor: 'rgba(0,0,0,0.85)',
+    flex: 1, backgroundColor: 'rgba(0,0,0,0.55)',
     justifyContent: 'center', alignItems: 'center', padding: 14,
   },
   modalContainer: {
     width: '100%', maxWidth: 500, maxHeight: '90%',
-    backgroundColor: '#0F0F0F', borderRadius: 20,
-    borderWidth: 1, borderColor: C.border, overflow: 'hidden',
+    backgroundColor: '#FFFFFF', borderRadius: 20,
+    borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden',
   },
   modalHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 18, paddingVertical: 14,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)',
+    borderBottomWidth: 1, borderBottomColor: '#E5E7EB',
   },
-  modalTitle: { fontSize: 16, fontWeight: '800', color: C.white },
+  modalTitle: { fontSize: 16, fontWeight: '800', color: '#111216' },
   closeModalBtn: { padding: 4 },
 
   modalForm: { padding: 18, paddingBottom: 24 },
-  formLabel: { fontSize: 10, fontWeight: '800', color: C.textMuted, letterSpacing: 1.2, marginTop: 12, marginBottom: 6 },
+  formLabel: { fontSize: 10, fontWeight: '800', color: '#6B7280', letterSpacing: 1.2, marginTop: 12, marginBottom: 6 },
   formInput: {
-    backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 10,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
-    color: C.white, fontSize: 13, paddingHorizontal: 12, paddingVertical: 9,
+    backgroundColor: '#F5F5F7', borderRadius: 10,
+    borderWidth: 1, borderColor: '#E5E7EB',
+    color: '#111216', fontSize: 14, paddingHorizontal: 12, paddingVertical: 10,
     outlineStyle: 'none',
   },
   textArea: { height: 70, textAlignVertical: 'top' },
@@ -1326,162 +1325,162 @@ const s = StyleSheet.create({
   typeSelectorBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     paddingVertical: 10, borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: '#F5F5F7', borderWidth: 1, borderColor: '#E5E7EB',
   },
-  typeSelectorBtnActive: { backgroundColor: C.gold, borderColor: C.gold },
-  typeSelectorBtnText: { color: C.white, fontSize: 13, fontWeight: '700' },
-  typeSelectorBtnTextActive: { color: C.black },
+  typeSelectorBtnActive: { backgroundColor: '#111216', borderColor: '#111216' },
+  typeSelectorBtnText: { color: '#111216', fontSize: 13, fontWeight: '700' },
+  typeSelectorBtnTextActive: { color: '#FFFFFF' },
 
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chipBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: '#F5F5F7', borderWidth: 1, borderColor: '#E5E7EB',
   },
-  chipText: { fontSize: 11, color: C.textMuted, fontWeight: '600' },
+  chipText: { fontSize: 11, color: '#6B7280', fontWeight: '600' },
 
   seriesFieldsSection: {
-    backgroundColor: 'rgba(66,165,245,0.05)', borderWidth: 1, borderColor: 'rgba(66,165,245,0.2)',
+    backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#BFDBFE',
     borderRadius: 12, padding: 12, marginTop: 14,
   },
-  seriesSectionHeader: { fontSize: 10, fontWeight: '800', color: '#42A5F5', letterSpacing: 1, marginBottom: 10 },
+  seriesSectionHeader: { fontSize: 10, fontWeight: '800', color: '#2563EB', letterSpacing: 1, marginBottom: 10 },
   gridRow: { flexDirection: 'row', gap: 10 },
   gridCol: { flex: 1 },
-  gridLabel: { fontSize: 9, fontWeight: '800', color: C.textMuted, letterSpacing: 0.5, marginBottom: 4 },
+  gridLabel: { fontSize: 9, fontWeight: '800', color: '#6B7280', letterSpacing: 0.5, marginBottom: 4 },
   gridInput: {
-    backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 8,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
-    color: C.white, fontSize: 13, paddingHorizontal: 10, paddingVertical: 7,
+    backgroundColor: '#FFFFFF', borderRadius: 8,
+    borderWidth: 1, borderColor: '#E5E7EB',
+    color: '#111216', fontSize: 13, paddingHorizontal: 10, paddingVertical: 7,
     outlineStyle: 'none',
   },
 
   presetScroll: { marginTop: 6, marginBottom: 4 },
   smallPresetPill: {
-    backgroundColor: 'rgba(255,255,255,0.05)', paddingHorizontal: 10, paddingVertical: 4,
-    borderRadius: 6, marginRight: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)',
+    backgroundColor: '#F5F5F7', paddingHorizontal: 10, paddingVertical: 5,
+    borderRadius: 6, marginRight: 6, borderWidth: 1, borderColor: '#E5E7EB',
   },
-  smallPresetPillActive: { backgroundColor: 'rgba(240,165,0,0.2)', borderColor: C.gold },
-  smallPresetText: { fontSize: 10, color: C.textSecondary },
-  smallPresetTextActive: { color: C.gold, fontWeight: '700' },
+  smallPresetPillActive: { backgroundColor: '#111216', borderColor: '#111216' },
+  smallPresetText: { fontSize: 11, color: '#4B5563' },
+  smallPresetTextActive: { color: '#FFFFFF', fontWeight: '700' },
 
   starsRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   starBtn: { padding: 3 },
-  ratingNumLabel: { color: C.gold, fontSize: 13, fontWeight: '800', marginLeft: 8 },
-  ratingNumLabelMuted: { color: C.textMuted, fontSize: 12, marginLeft: 8 },
+  ratingNumLabel: { color: '#111216', fontSize: 13, fontWeight: '800', marginLeft: 8 },
+  ratingNumLabelMuted: { color: '#6B7280', fontSize: 12, marginLeft: 8 },
 
   favToggleRow: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 10, padding: 12,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', marginTop: 14,
+    backgroundColor: '#F5F5F7', borderRadius: 10, padding: 12,
+    borderWidth: 1, borderColor: '#E5E7EB', marginTop: 14,
   },
-  favToggleRowActive: { borderColor: C.gold, backgroundColor: 'rgba(240,165,0,0.1)' },
-  favToggleRowText: { fontSize: 13, fontWeight: '700', color: C.textMuted },
+  favToggleRowActive: { borderColor: '#111216', backgroundColor: '#F2F2F7' },
+  favToggleRowText: { fontSize: 13, fontWeight: '700', color: '#6B7280' },
 
   modalActions: { flexDirection: 'row', gap: 10, marginTop: 22 },
   cancelBtn: {
     flex: 1, paddingVertical: 12, borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center',
+    backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center',
   },
-  cancelBtnText: { color: C.white, fontSize: 13, fontWeight: '700' },
+  cancelBtnText: { color: '#111216', fontSize: 13, fontWeight: '700' },
   saveBtn: {
     flex: 2, paddingVertical: 12, borderRadius: 10,
-    backgroundColor: C.gold, alignItems: 'center',
+    backgroundColor: '#111216', alignItems: 'center',
   },
-  saveBtnText: { color: C.black, fontSize: 13, fontWeight: '800' },
+  saveBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
 
   // Detail Modal
   detailContainer: {
     width: '100%', maxWidth: 480, maxHeight: '88%',
-    backgroundColor: '#0D0D0D', borderRadius: 20,
-    borderWidth: 1, borderColor: C.border, overflow: 'hidden',
+    backgroundColor: '#FFFFFF', borderRadius: 20,
+    borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden',
   },
   detailHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 16, paddingVertical: 12,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)',
+    borderBottomWidth: 1, borderBottomColor: '#E5E7EB',
   },
   detailBody: { padding: 18, paddingBottom: 24 },
   detailTitleRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, marginBottom: 8 },
-  detailTitle: { flex: 1, fontSize: 20, fontWeight: '800', color: C.white },
+  detailTitle: { flex: 1, fontSize: 20, fontWeight: '800', color: '#111216' },
   detailStarsRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 14 },
-  detailScoreText: { color: C.gold, fontSize: 12, fontWeight: '700', marginLeft: 6 },
+  detailScoreText: { color: '#111216', fontSize: 12, fontWeight: '700', marginLeft: 6 },
 
   seriesDetailPanel: {
-    backgroundColor: 'rgba(66,165,245,0.06)', borderWidth: 1, borderColor: 'rgba(66,165,245,0.25)',
+    backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#BFDBFE',
     borderRadius: 14, padding: 14, marginBottom: 14,
   },
-  seriesPanelTitle: { fontSize: 10, fontWeight: '800', color: '#42A5F5', letterSpacing: 1.2, marginBottom: 10 },
+  seriesPanelTitle: { fontSize: 10, fontWeight: '800', color: '#2563EB', letterSpacing: 1.2, marginBottom: 10 },
   seriesControlRow: { flexDirection: 'row', gap: 10 },
   seriesProgressBox: {
-    flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', borderRadius: 10, padding: 10,
-    alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+    flex: 1, backgroundColor: '#FFFFFF', borderRadius: 10, padding: 10,
+    alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB',
   },
-  seriesBoxLabel: { fontSize: 9, fontWeight: '800', color: C.textMuted, letterSpacing: 0.8, marginBottom: 6 },
+  seriesBoxLabel: { fontSize: 9, fontWeight: '800', color: '#6B7280', letterSpacing: 0.8, marginBottom: 6 },
   controlButtonsRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   stepBtn: {
-    width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.1)',
+    width: 26, height: 26, borderRadius: 13, backgroundColor: '#111216',
     justifyContent: 'center', alignItems: 'center',
   },
-  seriesBoxValue: { fontSize: 18, fontWeight: '800', color: C.white, minWidth: 24, textAlign: 'center' },
-  seriesBoxSub: { fontSize: 10, color: C.textMuted, marginTop: 4 },
+  seriesBoxValue: { fontSize: 18, fontWeight: '800', color: '#111216', minWidth: 24, textAlign: 'center' },
+  seriesBoxSub: { fontSize: 10, color: '#6B7280', marginTop: 4 },
 
   infoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
   infoGridItem: {
-    width: '48%', backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 8,
-    padding: 9, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+    width: '48%', backgroundColor: '#F5F5F7', borderRadius: 8,
+    padding: 9, borderWidth: 1, borderColor: '#E5E7EB',
   },
   infoGridItemFull: {
-    width: '100%', backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 8,
-    padding: 9, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+    width: '100%', backgroundColor: '#F5F5F7', borderRadius: 8,
+    padding: 9, borderWidth: 1, borderColor: '#E5E7EB',
   },
-  infoItemLabel: { fontSize: 9, fontWeight: '800', color: C.textMuted, letterSpacing: 0.8 },
-  infoItemValue: { fontSize: 13, fontWeight: '700', color: C.white, marginTop: 2 },
+  infoItemLabel: { fontSize: 9, fontWeight: '800', color: '#6B7280', letterSpacing: 0.8 },
+  infoItemValue: { fontSize: 13, fontWeight: '700', color: '#111216', marginTop: 2 },
 
   quickStatusChangeSection: {
-    backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 10, padding: 10,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: 14,
+    backgroundColor: '#F5F5F7', borderRadius: 10, padding: 10,
+    borderWidth: 1, borderColor: '#E5E7EB', marginBottom: 14,
   },
-  quickStatusTitle: { fontSize: 9, fontWeight: '800', color: C.textMuted, letterSpacing: 1, marginBottom: 6 },
+  quickStatusTitle: { fontSize: 9, fontWeight: '800', color: '#6B7280', letterSpacing: 1, marginBottom: 6 },
   quickStatusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
   quickStatusChip: {
     paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6,
-    backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB',
   },
-  quickStatusChipText: { fontSize: 10, color: C.textMuted, fontWeight: '600' },
+  quickStatusChipText: { fontSize: 10, color: '#6B7280', fontWeight: '600' },
 
   detailNotesBlock: {
-    backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 10, padding: 12,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: 14,
+    backgroundColor: '#F5F5F7', borderRadius: 10, padding: 12,
+    borderWidth: 1, borderColor: '#E5E7EB', marginBottom: 14,
   },
-  detailNotesLabel: { fontSize: 9, fontWeight: '800', color: C.textMuted, letterSpacing: 1, marginBottom: 4 },
-  detailNotesText: { fontSize: 13, color: C.textSecondary, lineHeight: 18 },
+  detailNotesLabel: { fontSize: 9, fontWeight: '800', color: '#6B7280', letterSpacing: 1, marginBottom: 4 },
+  detailNotesText: { fontSize: 13, color: '#4B5563', lineHeight: 18 },
 
-  detailDateText: { fontSize: 11, color: C.textMuted, textAlign: 'center', marginBottom: 14 },
+  detailDateText: { fontSize: 11, color: '#6B7280', textAlign: 'center', marginBottom: 14 },
 
   detailActionsRow: { flexDirection: 'row', gap: 10 },
   editBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    backgroundColor: 'rgba(255,255,255,0.1)', paddingVertical: 10, borderRadius: 10,
+    backgroundColor: '#111216', paddingVertical: 10, borderRadius: 10,
   },
-  editBtnText: { color: C.white, fontSize: 13, fontWeight: '700' },
+  editBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
   deleteBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    backgroundColor: 'rgba(239,83,80,0.15)', borderWidth: 1, borderColor: 'rgba(239,83,80,0.3)',
+    backgroundColor: '#FEF2F2', borderWidth: 1, borderColor: '#FECACA',
     paddingVertical: 10, borderRadius: 10,
   },
-  deleteBtnText: { color: '#EF5350', fontSize: 13, fontWeight: '700' },
+  deleteBtnText: { color: '#DC2626', fontSize: 13, fontWeight: '700' },
 
   // Sort Modal
   sortModalCard: {
-    width: '100%', maxWidth: 320, backgroundColor: '#141414',
-    borderRadius: 16, padding: 16, borderWidth: 1, borderColor: C.border,
+    width: '100%', maxWidth: 320, backgroundColor: '#FFFFFF',
+    borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#E5E7EB',
   },
-  sortModalTitle: { fontSize: 11, fontWeight: '800', color: C.textMuted, letterSpacing: 1.2, marginBottom: 12 },
+  sortModalTitle: { fontSize: 11, fontWeight: '800', color: '#6B7280', letterSpacing: 1.2, marginBottom: 12 },
   sortOptRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingVertical: 10, paddingHorizontal: 12, borderRadius: 8, marginBottom: 4,
   },
-  sortOptRowActive: { backgroundColor: 'rgba(240,165,0,0.1)' },
-  sortOptText: { fontSize: 13, color: C.white, fontWeight: '600' },
-  sortOptTextActive: { color: C.gold, fontWeight: '700' },
+  sortOptRowActive: { backgroundColor: '#F2F2F7' },
+  sortOptText: { fontSize: 13, color: '#111216', fontWeight: '600' },
+  sortOptTextActive: { color: '#111216', fontWeight: '800' },
 });

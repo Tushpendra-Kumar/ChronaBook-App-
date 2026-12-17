@@ -5,6 +5,7 @@ import { getKhataContacts, addKhataEntry, deleteKhataEntry, getKhataBalance } fr
 import SecurityFooter from '../../../components/SecurityFooter';
 import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
+import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { ArrowUpRight, ArrowDownLeft, Trash2, X, Clock, Calendar, CheckCircle2 } from 'lucide-react-native';
 
 export default function KhataContactScreen({ route, navigation }) {
@@ -18,6 +19,7 @@ export default function KhataContactScreen({ route, navigation }) {
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
+  const keyboardHeight = useKeyboardHeight();
   
   const todayDisplay = (() => {
     const d = new Date();
@@ -192,10 +194,11 @@ export default function KhataContactScreen({ route, navigation }) {
         visible={modalVisible} 
         animationType="fade" 
         transparent
+        statusBarTranslucent
         onRequestClose={() => { if (!saving) setModalVisible(false); }}
       >
         <KeyboardAvoidingView 
-          style={s.modalOverlay} 
+          style={[s.modalOverlay, Platform.OS === 'android' && keyboardHeight > 0 && { paddingBottom: keyboardHeight }]} 
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           <TouchableOpacity 

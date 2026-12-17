@@ -108,11 +108,6 @@ export default function MediaVaultScreen({ navigation }) {
   return (
     <SafeAreaView style={styles.container}>
       <ParticleBackground />
-      <View style={styles.header}>
-        <View style={{width: 40}} />
-        <Text style={styles.headerTitle}>Media Vault</Text>
-        <View style={{width: 40}} />
-      </View>
 
       <View style={styles.tabContainer}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingHorizontal: 16}}>
@@ -122,7 +117,7 @@ export default function MediaVaultScreen({ navigation }) {
               style={[styles.tab, activeTab === tab.name && styles.activeTab]}
               onPress={() => setActiveTab(tab.name)}
             >
-              <tab.icon size={16} color={activeTab === tab.name ? '#000' : C.textSecondary} />
+              <tab.icon size={16} color={activeTab === tab.name ? '#FFFFFF' : '#6B7280'} />
               <Text style={[styles.tabText, activeTab === tab.name && styles.activeTabText]}>{tab.name}</Text>
             </TouchableOpacity>
           ))}
@@ -144,10 +139,10 @@ export default function MediaVaultScreen({ navigation }) {
         renderItem={({ item }) => (
           <View style={styles.card}>
             <View style={styles.iconBox}>
-               {activeTab === 'Photos' && <ImageIcon size={24} color={C.gold} />}
-               {activeTab === 'Videos' && <Video size={24} color={C.gold} />}
-               {activeTab === 'Music' && <Music size={24} color={C.gold} />}
-               {activeTab === 'Documents' && <FileText size={24} color={C.gold} />}
+               {activeTab === 'Photos' && <ImageIcon size={24} color="#111216" />}
+               {activeTab === 'Videos' && <Video size={24} color="#111216" />}
+               {activeTab === 'Music' && <Music size={24} color="#111216" />}
+               {activeTab === 'Documents' && <FileText size={24} color="#111216" />}
             </View>
             <View style={styles.cardMain}>
               <Text style={styles.cardName} numberOfLines={1}>{item.name}</Text>
@@ -160,30 +155,28 @@ export default function MediaVaultScreen({ navigation }) {
         )}
       />
 
-      <TouchableOpacity style={styles.fab} onPress={handleAdd}>
-        <Plus size={24} color="#000" />
+      <TouchableOpacity style={styles.fab} onPress={handleAdd} activeOpacity={0.85}>
+        <Plus size={26} color="#FFFFFF" strokeWidth={2.5} />
       </TouchableOpacity>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#06080D' },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
-  headerTitle: { color: C.white, fontSize: 18, fontWeight: 'bold' },
-  tabContainer: { marginVertical: 10, height: 40 },
-  tab: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.05)', marginRight: 10, borderWidth: 1, borderColor: C.border },
-  activeTab: { backgroundColor: C.gold, borderColor: C.gold },
-  tabText: { color: C.textSecondary, marginLeft: 8, fontWeight: '600' },
-  activeTabText: { color: '#000', fontWeight: 'bold' },
-  card: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.card, borderRadius: 14, borderWidth: 1, borderColor: C.border, padding: 12, marginBottom: 12 },
-  iconBox: { width: 48, height: 48, borderRadius: 12, backgroundColor: 'rgba(240, 165, 0, 0.1)', justifyContent: 'center', alignItems: 'center', marginRight: 12 },
+  container: { flex: 1, backgroundColor: '#F5F5F7' },
+  tabContainer: { marginTop: 12, marginBottom: 8, height: 42 },
+  tab: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: '#FFFFFF', marginRight: 10, borderWidth: 1, borderColor: '#E5E7EB' },
+  activeTab: { backgroundColor: '#111216', borderColor: '#111216' },
+  tabText: { color: '#6B7280', marginLeft: 8, fontWeight: '600' },
+  activeTabText: { color: '#FFFFFF', fontWeight: '700' },
+  card: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', padding: 12, marginBottom: 12 },
+  iconBox: { width: 48, height: 48, borderRadius: 12, backgroundColor: '#F2F2F7', justifyContent: 'center', alignItems: 'center', marginRight: 12 },
   cardMain: { flex: 1 },
-  cardName: { color: C.white, fontSize: 15, fontWeight: 'bold', marginBottom: 4 },
-  cardMeta: { color: C.textMuted, fontSize: 12 },
+  cardName: { color: '#111216', fontSize: 15, fontWeight: '700', marginBottom: 4 },
+  cardMeta: { color: '#6B7280', fontSize: 12 },
   deleteBtn: { padding: 10 },
-  fab: { position: 'absolute', bottom: 30, right: 30, width: 60, height: 60, borderRadius: 30, backgroundColor: C.gold, justifyContent: 'center', alignItems: 'center',    height: 2 },  
+  fab: { position: 'absolute', bottom: 24, right: 24, width: 56, height: 56, borderRadius: 28, backgroundColor: '#111216', justifyContent: 'center', alignItems: 'center', elevation: 6, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8 },
   emptyContainer: { alignItems: 'center', marginTop: 80 },
-  emptyTitle: { color: C.white, fontSize: 18, fontWeight: 'bold', marginBottom: 8 },
-  emptySub: { color: C.textMuted, textAlign: 'center', paddingHorizontal: 40 }
+  emptyTitle: { color: '#111216', fontSize: 18, fontWeight: '800', marginBottom: 8 },
+  emptySub: { color: '#6B7280', textAlign: 'center', paddingHorizontal: 40 }
 });

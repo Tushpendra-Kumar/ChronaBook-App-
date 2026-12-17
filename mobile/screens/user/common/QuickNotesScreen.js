@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, ScrollView, Platform } from 'react-native';
+import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { AuthContext } from '../../../context/AuthContext';
 import { getNotes, addNote, updateNote, deleteNote } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -10,6 +11,7 @@ import { FileEdit, Search, Trash2, Plus, X } from 'lucide-react-native';
 export default function QuickNotesScreen({ navigation }) {
   const { user } = useContext(AuthContext);
   const userId = user?.user_id || user?.id;
+  const keyboardHeight = useKeyboardHeight();
   const [notes, setNotes] = useState([]);
   const [search, setSearch] = useState('');
   
@@ -106,35 +108,36 @@ export default function QuickNotesScreen({ navigation }) {
         )}
       />
 
-      <TouchableOpacity style={styles.fab} onPress={openAdd}>
-        <Plus size={24} color="#000" />
+      <TouchableOpacity style={styles.fab} onPress={openAdd} activeOpacity={0.85}>
+        <Plus size={26} color="#FFFFFF" strokeWidth={2.5} />
       </TouchableOpacity>
 
-      <Modal visible={isModalVisible} animationType="slide" transparent>
-        <KeyboardAvoidingView style={styles.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <Modal visible={isModalVisible} animationType="slide" transparent statusBarTranslucent onRequestClose={() => setIsModalVisible(false)}>
+        <View style={[styles.modalOverlay, { paddingBottom: keyboardHeight }]}>
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{editNote ? 'Edit Note' : 'New Note'}</Text>
-              <TouchableOpacity onPress={() => setIsModalVisible(false)}><X size={24} color={C.textSecondary}/></TouchableOpacity>
+              <TouchableOpacity onPress={() => setIsModalVisible(false)}><X size={24} color="#6B7280"/></TouchableOpacity>
             </View>
-            <TextInput 
-              style={styles.textArea} 
-              placeholderTextColor={C.textMuted} 
-              value={content} 
-              onChangeText={setContent} 
-              placeholder="Start typing..." 
-              multiline 
-              autoFocus 
-            />
-            <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
-              <Text style={styles.saveBtnText}>Save Note</Text>
-            </TouchableOpacity>
-            <View style={{height: 20}} />
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+              <TextInput 
+                style={styles.textArea} 
+                placeholderTextColor="#8E8E93" 
+                value={content} 
+                onChangeText={setContent} 
+                placeholder="Start typing..." 
+                multiline 
+              />
+              <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
+                <Text style={styles.saveBtnText}>Save Note</Text>
+              </TouchableOpacity>
+              <View style={{height: 16}} />
+            </ScrollView>
           </View>
-        </KeyboardAvoidingView>
+        </View>
       </Modal>
 
-      <Modal visible={!!deleteItemId} animationType="fade" transparent>
+      <Modal visible={!!deleteItemId} animationType="fade" transparent statusBarTranslucent onRequestClose={() => setDeleteItemId(null)}>
         <View style={styles.alertOverlay}>
           <View style={styles.alertBox}>
             <Text style={styles.alertTitle}>Delete Note</Text>
@@ -152,33 +155,33 @@ export default function QuickNotesScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: C.bg },
-  searchWrap: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.input, margin: 16, borderRadius: 12, borderWidth: 1, borderColor: C.border, paddingHorizontal: 12 },
+  container: { flex: 1, backgroundColor: '#F5F5F7' },
+  searchWrap: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', margin: 16, borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', paddingHorizontal: 12 },
   searchIcon: { marginRight: 8 },
-  searchInput: { flex: 1, color: C.white, paddingVertical: 12, outlineStyle: 'none' },
+  searchInput: { flex: 1, color: '#111216', paddingVertical: 12, fontSize: 15, outlineStyle: 'none' },
   listContent: { padding: 16, paddingBottom: 100 },
   emptyContainer: { alignItems: 'center', justifyContent: 'center', marginTop: 80, paddingHorizontal: 32 },
-  emptyText: { color: C.white, fontSize: 18, fontWeight: '800', marginBottom: 8 },
-  emptySub: { color: C.textMuted, fontSize: 14, textAlign: 'center', lineHeight: 20 },
-  card: { flex: 1, backgroundColor: C.goldDim, borderRadius: 14, borderWidth: 1, borderColor: C.border, padding: 16, minHeight: 120, justifyContent: 'space-between' },
-  noteContent: { color: C.white, fontSize: 14, lineHeight: 20, marginBottom: 12 },
-  cardFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)', paddingTop: 8 },
-  noteDate: { color: C.textSecondary, fontSize: 11, fontWeight: 'bold' },
-  fab: { position: 'absolute', bottom: 24, right: 24, backgroundColor: C.gold, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', elevation: 8, boxShadow: '0px 4px 15px rgba(240, 165, 0, 0.4)' },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.8)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: '#111', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, borderWidth: 1, borderColor: C.border, minHeight: '60%' },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-  modalTitle: { color: C.white, fontSize: 20, fontWeight: '800' },
-  textArea: { flex: 1, backgroundColor: C.input, borderWidth: 1, borderColor: C.border, borderRadius: 12, color: C.white, padding: 16, textAlignVertical: 'top', fontSize: 16, marginBottom: 20, outlineStyle: 'none', minHeight: 200 },
-  saveBtn: { padding: 16, borderRadius: 12, backgroundColor: C.gold, alignItems: 'center' },
-  saveBtnText: { color: '#000', fontWeight: '800', fontSize: 16 },
-  alertOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', alignItems: 'center', padding: 20 },
-  alertBox: { backgroundColor: '#111', width: '100%', borderRadius: 20, padding: 24, borderWidth: 1, borderColor: C.border },
-  alertTitle: { fontSize: 20, fontWeight: '800', color: C.white, marginBottom: 12 },
-  alertMessage: { fontSize: 14, color: C.textSecondary, marginBottom: 20, lineHeight: 22 },
+  emptyText: { color: '#111216', fontSize: 18, fontWeight: '800', marginBottom: 8 },
+  emptySub: { color: '#6B7280', fontSize: 14, textAlign: 'center', lineHeight: 20 },
+  card: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', padding: 16, minHeight: 120, justifyContent: 'space-between', marginBottom: 12 },
+  noteContent: { color: '#111216', fontSize: 14, lineHeight: 20, marginBottom: 12 },
+  cardFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingTop: 8 },
+  noteDate: { color: '#6B7280', fontSize: 11, fontWeight: '700' },
+  fab: { position: 'absolute', bottom: 24, right: 24, backgroundColor: '#111216', width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', elevation: 6, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8 },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
+  modalContent: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 32, maxHeight: '90%' },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  modalTitle: { color: '#111216', fontSize: 20, fontWeight: '800' },
+  textArea: { backgroundColor: '#F5F5F7', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, color: '#111216', padding: 16, textAlignVertical: 'top', fontSize: 16, marginBottom: 20, outlineStyle: 'none', minHeight: 180 },
+  saveBtn: { padding: 16, borderRadius: 12, backgroundColor: '#111216', alignItems: 'center' },
+  saveBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 16 },
+  alertOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center', padding: 20 },
+  alertBox: { backgroundColor: '#FFFFFF', width: '100%', maxWidth: 340, borderRadius: 20, padding: 24, borderWidth: 1, borderColor: '#E5E7EB' },
+  alertTitle: { fontSize: 18, fontWeight: '800', color: '#111216', marginBottom: 10 },
+  alertMessage: { fontSize: 14, color: '#6B7280', marginBottom: 20, lineHeight: 20 },
   alertBtns: { flexDirection: 'row', gap: 12 },
-  alertCancel: { flex: 1, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: C.border, alignItems: 'center' },
-  alertCancelText: { color: C.textSecondary, fontWeight: '600' },
-  alertDelete: { flex: 1, backgroundColor: C.error, padding: 14, borderRadius: 12, alignItems: 'center' },
-  alertDeleteText: { color: '#FFF', fontWeight: '800' }
+  alertCancel: { flex: 1, padding: 14, borderRadius: 12, backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center' },
+  alertCancelText: { color: '#111216', fontWeight: '700' },
+  alertDelete: { flex: 1, backgroundColor: '#DC2626', padding: 14, borderRadius: 12, alignItems: 'center' },
+  alertDeleteText: { color: '#FFFFFF', fontWeight: '800' }
 });

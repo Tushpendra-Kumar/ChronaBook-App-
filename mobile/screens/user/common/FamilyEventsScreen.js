@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useContext } from 'react';
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
-  TextInput, Modal, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, Alert
+  TextInput, Modal, SafeAreaView, Platform, ScrollView, Alert
 } from 'react-native';
+import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { AuthContext } from '../../../context/AuthContext';
 import { isValidDate, toStorageDate, toDisplayDate, formatDateInput, isValidTime, formatTimeInput } from '../../../utils/dateFormatter';
 import {
@@ -21,6 +22,7 @@ const EVENT_TYPES = ['Birthday', 'Anniversary', 'Family Gathering', 'Festival', 
 export default function FamilyEventsScreen({ navigation }) {
   const { user } = useContext(AuthContext);
   const userId = user?.user_id || user?.id;
+  const keyboardHeight = useKeyboardHeight();
   
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -154,12 +156,12 @@ export default function FamilyEventsScreen({ navigation }) {
 
       <View style={s.cardActions}>
         <TouchableOpacity onPress={() => openEditModal(item)} style={s.actionBtn}>
-          <Edit3 size={14} color={C.gold} />
+          <Edit3 size={14} color="#111216" />
           <Text style={s.actionText}>Edit</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => setDeleteId(item.id)} style={[s.actionBtn, { borderColor: C.error + '55', backgroundColor: C.error + '11' }]}>
-          <Trash2 size={14} color={C.error} />
-          <Text style={[s.actionText, { color: C.error }]}>Delete</Text>
+        <TouchableOpacity onPress={() => setDeleteId(item.id)} style={[s.actionBtn, { borderColor: '#FECACA', backgroundColor: '#FEF2F2' }]}>
+          <Trash2 size={14} color="#DC2626" />
+          <Text style={[s.actionText, { color: '#DC2626' }]}>Delete</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -169,12 +171,9 @@ export default function FamilyEventsScreen({ navigation }) {
     <SafeAreaView style={s.safe}>
       <ParticleBackground />
       
-      {/* Header */}
-      <View style={s.header}>
-        <View style={{ width: 48 }} />
-        <Text style={s.headerTitle}>Family Events</Text>
-        <TouchableOpacity style={s.addBtnTop} onPress={openAddModal}>
-          <Text style={s.addBtnTextTop}>+ Add</Text>
+      <View style={s.topActionRow}>
+        <TouchableOpacity style={s.addBtnTop} onPress={openAddModal} activeOpacity={0.85}>
+          <Text style={s.addBtnTextTop}>+ Add Event</Text>
         </TouchableOpacity>
       </View>
 
@@ -197,60 +196,58 @@ export default function FamilyEventsScreen({ navigation }) {
       />
 
       {/* Add / Edit Event Modal */}
-      <Modal visible={modalVisible} animationType="slide" transparent>
-        <View style={s.overlay}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ width: '100%', maxHeight: '92%' }}>
-            <View style={s.modal}>
-              <View style={s.modalDrag} />
-              <Text style={s.modalTitle}>{editingId ? 'Edit Event' : 'Add Event'}</Text>
+      <Modal visible={modalVisible} animationType="slide" transparent statusBarTranslucent onRequestClose={() => setModalVisible(false)}>
+        <View style={[s.overlay, { paddingBottom: keyboardHeight }]}>
+          <View style={s.modal}>
+            <View style={s.modalDrag} />
+            <Text style={s.modalTitle}>{editingId ? 'Edit Event' : 'Add Event'}</Text>
+            
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+              <Text style={s.label}>EVENT TITLE *</Text>
+              <TextInput style={s.input} value={title} onChangeText={setTitle} placeholder="Enter event title" placeholderTextColor="#8E8E93" />
               
-              <ScrollView showsVerticalScrollIndicator={false}>
-                <Text style={s.label}>EVENT TITLE *</Text>
-                <TextInput style={s.input} value={title} onChangeText={setTitle} placeholder="Enter event title" placeholderTextColor={C.textMuted} />
-                
-                <Text style={s.label}>EVENT TYPE *</Text>
-                <View style={s.gridRow}>
-                  {EVENT_TYPES.map(t => (
-                    <TouchableOpacity key={t} style={[s.gridBtn, type === t && s.gridBtnActive]} onPress={() => setType(t)}>
-                      <Text style={[s.gridBtnText, type === t && s.gridBtnTextActive]}>{t}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
+              <Text style={s.label}>EVENT TYPE *</Text>
+              <View style={s.gridRow}>
+                {EVENT_TYPES.map(t => (
+                  <TouchableOpacity key={t} style={[s.gridBtn, type === t && s.gridBtnActive]} onPress={() => setType(t)}>
+                    <Text style={[s.gridBtnText, type === t && s.gridBtnTextActive]}>{t}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
 
-                <View style={{ flexDirection: 'row', gap: 12 }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.label}>DATE *</Text>
-                    <TextInput style={s.input} value={date} onChangeText={(t) => setDate(formatDateInput(t))} placeholder="DD/MM/YYYY" placeholderTextColor={C.textMuted} keyboardType="numeric" maxLength={10} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.label}>TIME (OPTIONAL)</Text>
-                    <View style={{flexDirection: 'row', gap: 8}}>
-                      <TextInput style={[s.input, {flex: 1}]} value={time} onChangeText={(t) => setTime(formatTimeInput(t))} placeholder="HH:MM" placeholderTextColor={C.textMuted} keyboardType="numeric" maxLength={5} />
-                      <TouchableOpacity style={[s.input, {justifyContent:'center', paddingHorizontal: 12, backgroundColor: ampm==='AM'?'rgba(240, 165, 0, 0.1)':'#222'}]} onPress={()=>setAmpm('AM')}><Text style={{color: ampm==='AM'?C.gold:C.textMuted, fontWeight:'700'}}>AM</Text></TouchableOpacity>
-                      <TouchableOpacity style={[s.input, {justifyContent:'center', paddingHorizontal: 12, backgroundColor: ampm==='PM'?'rgba(240, 165, 0, 0.1)':'#222'}]} onPress={()=>setAmpm('PM')}><Text style={{color: ampm==='PM'?C.gold:C.textMuted, fontWeight:'700'}}>PM</Text></TouchableOpacity>
-                    </View>
+              <View style={{ flexDirection: 'row', gap: 12 }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.label}>DATE *</Text>
+                  <TextInput style={s.input} value={date} onChangeText={(t) => setDate(formatDateInput(t))} placeholder="DD/MM/YYYY" placeholderTextColor="#8E8E93" keyboardType="numeric" maxLength={10} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.label}>TIME (OPTIONAL)</Text>
+                  <View style={{flexDirection: 'row', gap: 8}}>
+                    <TextInput style={[s.input, {flex: 1}]} value={time} onChangeText={(t) => setTime(formatTimeInput(t))} placeholder="HH:MM" placeholderTextColor="#8E8E93" keyboardType="numeric" maxLength={5} />
+                    <TouchableOpacity style={[s.input, {justifyContent:'center', paddingHorizontal: 12, backgroundColor: ampm==='AM'?'#111216':'#F5F5F7', borderColor: ampm==='AM'?'#111216':'#E5E7EB'}]} onPress={()=>setAmpm('AM')}><Text style={{color: ampm==='AM'?'#FFFFFF':'#6B7280', fontWeight:'700'}}>AM</Text></TouchableOpacity>
+                    <TouchableOpacity style={[s.input, {justifyContent:'center', paddingHorizontal: 12, backgroundColor: ampm==='PM'?'#111216':'#F5F5F7', borderColor: ampm==='PM'?'#111216':'#E5E7EB'}]} onPress={()=>setAmpm('PM')}><Text style={{color: ampm==='PM'?'#FFFFFF':'#6B7280', fontWeight:'700'}}>PM</Text></TouchableOpacity>
                   </View>
                 </View>
+              </View>
 
-                <Text style={s.label}>VENUE (OPTIONAL)</Text>
-                <TextInput style={s.input} value={venue} onChangeText={setVenue} placeholder="Enter venue (optional)" placeholderTextColor={C.textMuted} />
+              <Text style={s.label}>VENUE (OPTIONAL)</Text>
+              <TextInput style={s.input} value={venue} onChangeText={setVenue} placeholder="Enter venue (optional)" placeholderTextColor="#8E8E93" />
 
-                <Text style={s.label}>DESCRIPTION (OPTIONAL)</Text>
-                <TextInput style={[s.input, { height: 70, textAlignVertical: 'top' }]} value={description} onChangeText={setDescription} placeholder="Add event details (optional)" placeholderTextColor={C.textMuted} multiline />
-                
-                <View style={s.modalBtns}>
-                  <TouchableOpacity style={s.cancelBtn} onPress={() => setModalVisible(false)}><Text style={s.cancelText}>Cancel</Text></TouchableOpacity>
-                  <TouchableOpacity style={s.saveBtn} onPress={handleSaveEvent}><Text style={s.saveText}>Save</Text></TouchableOpacity>
-                </View>
-                <View style={{ height: 20 }} />
-              </ScrollView>
-            </View>
-          </KeyboardAvoidingView>
+              <Text style={s.label}>DESCRIPTION (OPTIONAL)</Text>
+              <TextInput style={[s.input, { height: 70, textAlignVertical: 'top' }]} value={description} onChangeText={setDescription} placeholder="Add event details (optional)" placeholderTextColor="#8E8E93" multiline />
+              
+              <View style={s.modalBtns}>
+                <TouchableOpacity style={s.cancelBtn} onPress={() => setModalVisible(false)}><Text style={s.cancelText}>Cancel</Text></TouchableOpacity>
+                <TouchableOpacity style={s.saveBtn} onPress={handleSaveEvent}><Text style={s.saveText}>Save</Text></TouchableOpacity>
+              </View>
+              <View style={{ height: 20 }} />
+            </ScrollView>
+          </View>
         </View>
       </Modal>
 
       {/* Delete Confirmation Modal */}
-      <Modal visible={!!deleteId} animationType="fade" transparent>
+      <Modal visible={!!deleteId} animationType="fade" transparent statusBarTranslucent onRequestClose={() => setDeleteId(null)}>
         <View style={s.alertOverlay}>
           <View style={s.alertBox}>
             <Text style={s.alertTitle}>Delete Event?</Text>
@@ -272,62 +269,60 @@ export default function FamilyEventsScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 54, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: C.border },
-  backBtn: { padding: 4, marginRight: 8, flexDirection: 'row', alignItems: 'center' },
-  headerTitle: { flex: 1, fontSize: 18, fontWeight: '800', color: C.white, textAlign: 'center' },
-  addBtnTop: { backgroundColor: C.gold, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 10 },
-  addBtnTextTop: { color: '#000', fontWeight: '700', fontSize: 13 },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
+  topActionRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 },
+  addBtnTop: { backgroundColor: '#111216', paddingHorizontal: 16, paddingVertical: 9, borderRadius: 20 },
+  addBtnTextTop: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
   
   list: { padding: 16, paddingBottom: 100 },
   
-  card: { backgroundColor: C.card, borderRadius: 16, marginBottom: 12, borderWidth: 1, borderColor: C.border, overflow: 'hidden' },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', padding: 16, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
-  cardTitle: { fontSize: 18, fontWeight: '800', color: C.white, marginBottom: 4 },
-  typeText: { fontSize: 13, color: C.gold, fontWeight: '600' },
-  dateBox: { backgroundColor: 'rgba(255,255,255,0.05)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: C.border },
-  dateBoxText: { color: C.white, fontWeight: '700', fontSize: 12 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 16, marginBottom: 12, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden' },
+  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', padding: 16, borderBottomWidth: 1, borderBottomColor: '#F2F2F7' },
+  cardTitle: { fontSize: 18, fontWeight: '800', color: '#111216', marginBottom: 4 },
+  typeText: { fontSize: 13, color: '#6B7280', fontWeight: '600' },
+  dateBox: { backgroundColor: '#F2F2F7', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: '#E5E7EB' },
+  dateBoxText: { color: '#111216', fontWeight: '700', fontSize: 12 },
   
   detailsBlock: { padding: 16, gap: 8 },
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  detailText: { fontSize: 13, color: C.white },
-  notesText: { fontSize: 13, color: C.textSecondary, marginTop: 4, lineHeight: 18 },
+  detailText: { fontSize: 13, color: '#4B5563' },
+  notesText: { fontSize: 13, color: '#6B7280', marginTop: 4, lineHeight: 18 },
   
-  cardActions: { flexDirection: 'row', padding: 12, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)', backgroundColor: 'rgba(255,255,255,0.02)', gap: 8 },
-  actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: C.border, gap: 6 },
-  actionText: { fontSize: 13, fontWeight: '600', color: C.gold },
+  cardActions: { flexDirection: 'row', padding: 12, borderTopWidth: 1, borderTopColor: '#F2F2F7', backgroundColor: '#FAFAFA', gap: 8 },
+  actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF', gap: 6 },
+  actionText: { fontSize: 13, fontWeight: '700', color: '#111216' },
   
   empty: { alignItems: 'center', paddingTop: 60, gap: 12 },
-  emptyText: { fontSize: 18, fontWeight: '800', color: C.white },
-  emptySub: { fontSize: 14, color: C.textMuted, textAlign: 'center' },
+  emptyText: { fontSize: 18, fontWeight: '800', color: '#111216' },
+  emptySub: { fontSize: 14, color: '#6B7280', textAlign: 'center' },
 
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'flex-end' },
-  modal: { backgroundColor: '#111', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 24, paddingBottom: 40, maxHeight: '100%' },
-  modalDrag: { width: 40, height: 4, backgroundColor: C.border, borderRadius: 2, alignSelf: 'center', marginTop: 12, marginBottom: 20 },
-  modalTitle: { fontSize: 20, fontWeight: '800', color: C.white, marginBottom: 8 },
+  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
+  modal: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 24, paddingBottom: 32, maxHeight: '90%' },
+  modalDrag: { width: 40, height: 4, backgroundColor: '#D1D5DB', borderRadius: 2, alignSelf: 'center', marginTop: 12, marginBottom: 16 },
+  modalTitle: { fontSize: 20, fontWeight: '800', color: '#111216', marginBottom: 8 },
   
-  label: { fontSize: 11, fontWeight: '700', color: C.textMuted, letterSpacing: 1.5, marginBottom: 8, marginTop: 16 },
-  input: { backgroundColor: C.input, borderWidth: 1, borderColor: C.border, borderRadius: 12, padding: 14, fontSize: 15, color: C.white, outlineStyle: 'none' },
+  label: { fontSize: 11, fontWeight: '700', color: '#6B7280', letterSpacing: 1.2, marginBottom: 8, marginTop: 14 },
+  input: { backgroundColor: '#F5F5F7', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 14, fontSize: 15, color: '#111216', outlineStyle: 'none' },
   
   gridRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  gridBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: C.border, backgroundColor: 'rgba(255,255,255,0.03)' },
-  gridBtnActive: { borderColor: C.gold, backgroundColor: 'rgba(240, 165, 0, 0.1)' },
-  gridBtnText: { color: C.textSecondary, fontWeight: '600', fontSize: 13 },
-  gridBtnTextActive: { color: C.gold },
+  gridBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F5F5F7' },
+  gridBtnActive: { borderColor: '#111216', backgroundColor: '#111216' },
+  gridBtnText: { color: '#6B7280', fontWeight: '600', fontSize: 13 },
+  gridBtnTextActive: { color: '#FFFFFF', fontWeight: '700' },
   
   modalBtns: { flexDirection: 'row', gap: 12, marginTop: 28 },
-  cancelBtn: { flex: 1, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: C.border, alignItems: 'center' },
-  cancelText: { color: C.textSecondary, fontWeight: '600' },
-  saveBtn: { flex: 1, backgroundColor: C.gold, padding: 14, borderRadius: 12, alignItems: 'center' },
-  saveText: { color: '#000', fontWeight: '800', fontSize: 15 },
+  cancelBtn: { flex: 1, padding: 14, borderRadius: 12, backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center' },
+  cancelText: { color: '#111216', fontWeight: '700', fontSize: 15 },
+  saveBtn: { flex: 1, backgroundColor: '#111216', padding: 14, borderRadius: 12, alignItems: 'center' },
+  saveText: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
   
-  alertOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', alignItems: 'center', padding: 20 },
-  alertBox: { backgroundColor: C.card, borderRadius: 16, padding: 24, width: '100%', maxWidth: 340, borderWidth: 1, borderColor: C.border },
-  alertTitle: { color: C.white, fontSize: 18, fontWeight: '800', marginBottom: 8 },
-  alertMessage: { color: C.textSecondary, fontSize: 14, marginBottom: 24, lineHeight: 20 },
+  alertOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center', padding: 20 },
+  alertBox: { backgroundColor: '#FFFFFF', borderRadius: 20, padding: 24, width: '100%', maxWidth: 340, borderWidth: 1, borderColor: '#E5E7EB' },
+  alertTitle: { color: '#111216', fontSize: 18, fontWeight: '800', marginBottom: 8 },
+  alertMessage: { color: '#6B7280', fontSize: 14, marginBottom: 24, lineHeight: 20 },
   alertBtns: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12 },
-  alertCancel: { paddingHorizontal: 16, paddingVertical: 10 },
-  alertCancelText: { color: C.textMuted, fontWeight: '600', fontSize: 14 },
-  alertDelete: { backgroundColor: C.error, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8 },
-  alertDeleteText: { color: C.white, fontWeight: '700', fontSize: 14 }
+  alertCancel: { paddingHorizontal: 16, paddingVertical: 10, backgroundColor: '#F2F2F7', borderRadius: 8 },
+  alertCancelText: { color: '#111216', fontWeight: '700', fontSize: 14 },
+  alertDelete: { backgroundColor: '#DC2626', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8 },
+  alertDeleteText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 }
 });

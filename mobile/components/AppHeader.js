@@ -53,10 +53,6 @@ export default function AppHeader({ navigation, title, isMain, back }) {
           <TouchableOpacity onPress={() => setDrawerVisible(true)} style={s.headerBtn} activeOpacity={0.7}>
             <Menu size={21} color="#111216" strokeWidth={2.2} />
           </TouchableOpacity>
-        ) : back ? (
-          <TouchableOpacity onPress={() => navigation.goBack()} style={s.headerBtn} activeOpacity={0.7}>
-            <ChevronLeft size={23} color="#111216" strokeWidth={2.2} />
-          </TouchableOpacity>
         ) : (
           <View style={s.headerBtn} />
         )}

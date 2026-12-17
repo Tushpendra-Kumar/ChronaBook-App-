@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, ScrollView, Platform } from 'react-native';
+import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { AuthContext } from '../../../context/AuthContext';
 import { getBirthdays, addBirthday, deleteBirthday } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -12,6 +13,7 @@ import { Gift, Heart, Plus, Trash2, X } from 'lucide-react-native';
 export default function BirthdayReminderScreen({ navigation }) {
   const { user } = useContext(AuthContext);
   const userId = user?.user_id;
+  const keyboardHeight = useKeyboardHeight();
   const [events, setEvents] = useState([]);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [deleteItemId, setDeleteItemId] = useState(null);
@@ -72,18 +74,18 @@ export default function BirthdayReminderScreen({ navigation }) {
     return (
       <View key={item.id} style={[styles.card, isHighlight && styles.cardHighlight, isToday && styles.cardToday]}>
         <View style={styles.cardLeft}>
-          {item.type === 'anniversary' ? <Heart size={24} color={isToday ? '#000' : C.gold} /> : <Gift size={24} color={isToday ? '#000' : C.gold} />}
+          {item.type === 'anniversary' ? <Heart size={24} color={isToday ? '#FFFFFF' : '#111216'} /> : <Gift size={24} color={isToday ? '#FFFFFF' : '#111216'} />}
           <View style={{marginLeft: 12}}>
-            <Text style={[styles.name, (isHighlight || isToday) && {color: isToday ? '#000' : C.gold}]}>{item.name}</Text>
-            <Text style={[styles.relation, isToday && {color: '#333'}]}>{item.relation || 'Family'} • {item.date}</Text>
+            <Text style={[styles.name, isToday && {color: '#FFFFFF'}]}>{item.name}</Text>
+            <Text style={[styles.relation, isToday && {color: '#D1D5DB'}]}>{item.relation || 'Family'} • {item.date}</Text>
           </View>
         </View>
         <View style={styles.cardRight}>
-          <View style={[styles.badge, isToday && {backgroundColor: '#000'}]}>
-            <Text style={[styles.badgeText, isToday && {color: C.gold}]}>{isToday ? 'Today!' : `In ${item.daysUntil} days`}</Text>
+          <View style={[styles.badge, isToday && {backgroundColor: '#FFFFFF'}]}>
+            <Text style={[styles.badgeText, isToday && {color: '#111216'}]}>{isToday ? 'Today!' : `In ${item.daysUntil} days`}</Text>
           </View>
           <TouchableOpacity onPress={() => setDeleteItemId(item.id)} style={{padding: 4}}>
-            <Trash2 size={18} color={isToday ? '#EF4444' : C.error} />
+            <Trash2 size={18} color={isToday ? '#FCA5A5' : '#DC2626'} />
           </TouchableOpacity>
         </View>
       </View>
@@ -113,26 +115,26 @@ export default function BirthdayReminderScreen({ navigation }) {
         <SecurityFooter style={{marginTop: 20}} />
       </ScrollView>
 
-      <TouchableOpacity style={styles.fab} onPress={() => setIsModalVisible(true)}>
-        <Plus size={24} color="#000" />
+      <TouchableOpacity style={styles.fab} onPress={() => setIsModalVisible(true)} activeOpacity={0.85}>
+        <Plus size={26} color="#FFFFFF" strokeWidth={2.5} />
       </TouchableOpacity>
 
-      <Modal visible={isModalVisible} animationType="slide" transparent>
-        <KeyboardAvoidingView style={styles.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <Modal visible={isModalVisible} animationType="slide" transparent statusBarTranslucent onRequestClose={() => setIsModalVisible(false)}>
+        <View style={[styles.modalOverlay, { paddingBottom: keyboardHeight }]}>
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Add Event</Text>
-              <TouchableOpacity onPress={() => setIsModalVisible(false)}><X size={24} color={C.textSecondary}/></TouchableOpacity>
+              <TouchableOpacity onPress={() => setIsModalVisible(false)}><X size={24} color="#6B7280"/></TouchableOpacity>
             </View>
-            <ScrollView style={{maxHeight: '80%'}}>
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <Text style={styles.label}>Name *</Text>
-              <TextInput style={styles.input} placeholderTextColor={C.textMuted} value={name} onChangeText={setName} placeholder="e.g. Rahul" />
+              <TextInput style={styles.input} placeholderTextColor="#8E8E93" value={name} onChangeText={setName} placeholder="e.g. Rahul" />
               
               <Text style={styles.label}>Relation</Text>
-              <TextInput style={styles.input} placeholderTextColor={C.textMuted} value={relation} onChangeText={setRelation} placeholder="e.g. Brother" />
+              <TextInput style={styles.input} placeholderTextColor="#8E8E93" value={relation} onChangeText={setRelation} placeholder="e.g. Brother" />
               
               <Text style={styles.label}>Date (DD-MM) *</Text>
-              <TextInput style={styles.input} placeholderTextColor={C.textMuted} value={date} onChangeText={setDate} placeholder="e.g. 15-08" />
+              <TextInput style={styles.input} placeholderTextColor="#8E8E93" value={date} onChangeText={setDate} placeholder="e.g. 15-08" />
               
               <Text style={styles.label}>Type</Text>
               <View style={{flexDirection: 'row', gap: 12, marginBottom: 20}}>
@@ -145,13 +147,13 @@ export default function BirthdayReminderScreen({ navigation }) {
               </View>
 
               <TouchableOpacity style={styles.saveBtn} onPress={handleSave}><Text style={styles.saveBtnText}>Save</Text></TouchableOpacity>
-              <View style={{height: 20}} />
+              <View style={{height: 16}} />
             </ScrollView>
           </View>
-        </KeyboardAvoidingView>
+        </View>
       </Modal>
 
-      <Modal visible={!!deleteItemId} animationType="fade" transparent>
+      <Modal visible={!!deleteItemId} animationType="fade" transparent statusBarTranslucent onRequestClose={() => setDeleteItemId(null)}>
         <View style={styles.alertOverlay}>
           <View style={styles.alertBox}>
             <Text style={styles.alertTitle}>Delete Event</Text>
@@ -168,40 +170,40 @@ export default function BirthdayReminderScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: C.bg },
+  container: { flex: 1, backgroundColor: '#F5F5F7' },
   scrollContent: { padding: 16, paddingBottom: 100 },
   section: { marginBottom: 24 },
-  sectionTitle: { color: C.white, fontSize: 18, fontWeight: 'bold', marginBottom: 16 },
-  card: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: C.card, padding: 16, borderRadius: 14, borderWidth: 1, borderColor: C.border, marginBottom: 12 },
-  cardHighlight: { borderColor: C.gold, backgroundColor: 'rgba(240, 165, 0, 0.05)' },
-  cardToday: { backgroundColor: C.gold, borderColor: C.gold },
+  sectionTitle: { color: '#111216', fontSize: 18, fontWeight: '800', marginBottom: 14 },
+  card: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#FFFFFF', padding: 16, borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', marginBottom: 12 },
+  cardHighlight: { borderColor: '#111216', backgroundColor: '#FFFFFF' },
+  cardToday: { backgroundColor: '#111216', borderColor: '#111216' },
   cardLeft: { flexDirection: 'row', alignItems: 'center' },
-  name: { color: C.white, fontSize: 16, fontWeight: 'bold' },
-  relation: { color: C.textSecondary, fontSize: 12, marginTop: 2 },
+  name: { color: '#111216', fontSize: 16, fontWeight: '700' },
+  relation: { color: '#6B7280', fontSize: 12, marginTop: 2 },
   cardRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  badge: { backgroundColor: 'rgba(255,255,255,0.05)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
-  badgeText: { color: C.gold, fontSize: 12, fontWeight: 'bold' },
+  badge: { backgroundColor: '#F2F2F7', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
+  badgeText: { color: '#111216', fontSize: 12, fontWeight: '700' },
   emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingVertical: 40 },
-  fab: { position: 'absolute', bottom: 24, right: 24, backgroundColor: C.gold, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', elevation: 8 },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.8)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: '#111', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, borderWidth: 1, borderColor: C.border },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 },
-  modalTitle: { color: C.white, fontSize: 20, fontWeight: '800' },
-  label: { color: C.textSecondary, marginBottom: 8, fontSize: 13, fontWeight: '600' },
-  input: { backgroundColor: C.input, borderWidth: 1, borderColor: C.border, borderRadius: 12, color: C.white, padding: 14, marginBottom: 20, outlineStyle: 'none' },
-  typeBtn: { flex: 1, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: C.border, alignItems: 'center' },
-  typeBtnActive: { backgroundColor: C.goldDim, borderColor: C.gold },
-  typeText: { color: C.textSecondary, fontWeight: '600' },
-  typeTextActive: { color: C.gold, fontWeight: '800' },
-  saveBtn: { padding: 16, borderRadius: 12, backgroundColor: C.gold, alignItems: 'center', marginTop: 10 },
-  saveBtnText: { color: '#000', fontWeight: '800', fontSize: 16 },
-  alertOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', alignItems: 'center', padding: 20 },
-  alertBox: { backgroundColor: '#111', width: '100%', borderRadius: 20, padding: 24, borderWidth: 1, borderColor: C.border },
-  alertTitle: { fontSize: 20, fontWeight: '800', color: C.white, marginBottom: 12 },
-  alertMessage: { fontSize: 14, color: C.textSecondary, marginBottom: 20, lineHeight: 22 },
+  fab: { position: 'absolute', bottom: 24, right: 24, backgroundColor: '#111216', width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', elevation: 6, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8 },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
+  modalContent: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 32, maxHeight: '90%' },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  modalTitle: { color: '#111216', fontSize: 20, fontWeight: '800' },
+  label: { color: '#6B7280', marginBottom: 8, fontSize: 13, fontWeight: '700' },
+  input: { backgroundColor: '#F5F5F7', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, color: '#111216', padding: 14, marginBottom: 16, fontSize: 15, outlineStyle: 'none' },
+  typeBtn: { flex: 1, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F5F5F7', alignItems: 'center' },
+  typeBtnActive: { backgroundColor: '#111216', borderColor: '#111216' },
+  typeText: { color: '#6B7280', fontWeight: '600' },
+  typeTextActive: { color: '#FFFFFF', fontWeight: '800' },
+  saveBtn: { padding: 16, borderRadius: 12, backgroundColor: '#111216', alignItems: 'center', marginTop: 10 },
+  saveBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 16 },
+  alertOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center', padding: 20 },
+  alertBox: { backgroundColor: '#FFFFFF', width: '100%', maxWidth: 340, borderRadius: 20, padding: 24, borderWidth: 1, borderColor: '#E5E7EB' },
+  alertTitle: { fontSize: 18, fontWeight: '800', color: '#111216', marginBottom: 10 },
+  alertMessage: { fontSize: 14, color: '#6B7280', marginBottom: 20, lineHeight: 20 },
   alertBtns: { flexDirection: 'row', gap: 12 },
-  alertCancel: { flex: 1, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: C.border, alignItems: 'center' },
-  alertCancelText: { color: C.textSecondary, fontWeight: '600' },
-  alertDelete: { flex: 1, backgroundColor: C.error, padding: 14, borderRadius: 12, alignItems: 'center' },
-  alertDeleteText: { color: '#FFF', fontWeight: '800' }
+  alertCancel: { flex: 1, padding: 14, borderRadius: 12, backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center' },
+  alertCancelText: { color: '#111216', fontWeight: '700' },
+  alertDelete: { flex: 1, backgroundColor: '#DC2626', padding: 14, borderRadius: 12, alignItems: 'center' },
+  alertDeleteText: { color: '#FFFFFF', fontWeight: '800' }
 });

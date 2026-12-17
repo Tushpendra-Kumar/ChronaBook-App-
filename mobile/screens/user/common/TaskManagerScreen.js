@@ -3,8 +3,9 @@ import { ClipboardList, Plus, CheckCircle, Circle, Edit2, Trash2, Calendar as Ca
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
   TextInput, Modal, SafeAreaView, KeyboardAvoidingView,
-  Platform, Alert
+  Platform, Alert, ScrollView
 } from 'react-native';
+import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { AuthContext } from '../../../context/AuthContext';
 import { getTasks, addTask, updateTask, deleteTask } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -17,7 +18,8 @@ const FILTERS = ['All', 'Today', 'Pending', 'Done'];
 
 export default function TaskManagerScreen({ navigation }) {
   const { user } = useContext(AuthContext);
-  const userId = user?.user_id;
+  const userId = user?.user_id || user?.email || user?.uid || 'default_user';
+  const keyboardHeight = useKeyboardHeight();
   const [tasks, setTasks] = useState([]);
   const [filter, setFilter] = useState('All');
   const [modalVisible, setModalVisible] = useState(false);
@@ -200,7 +202,7 @@ export default function TaskManagerScreen({ navigation }) {
       </View>
       <View style={s.actions}>
         <TouchableOpacity onPress={() => openEdit(item)} style={s.actionBtn}>
-          <Edit2 size={16} color={C.gold} />
+          <Edit2 size={16} color="#111216" />
         </TouchableOpacity>
         <TouchableOpacity onPress={() => handleDelete(item.id)} style={s.actionBtn}>
           <Trash2 size={16} color={C.error} />
@@ -240,7 +242,7 @@ export default function TaskManagerScreen({ navigation }) {
       />
 
       {/* Delete Confirmation Modal */}
-      <Modal visible={!!deleteTaskId} animationType="fade" transparent>
+      <Modal visible={!!deleteTaskId} animationType="fade" transparent onRequestClose={() => setDeleteTaskId(null)}>
         <View style={s.overlayCenter}>
           <View style={s.alertBox}>
             <Text style={s.alertTitle}>Delete Task</Text>
@@ -259,102 +261,104 @@ export default function TaskManagerScreen({ navigation }) {
       </Modal>
 
       {/* Add/Edit Modal */}
-      <Modal visible={modalVisible} animationType="slide" transparent>
-        <View style={s.overlay}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ width: '100%' }}>
+      <Modal visible={modalVisible} animationType="slide" transparent statusBarTranslucent onRequestClose={() => setModalVisible(false)}>
+        <View style={[s.overlay, Platform.OS === 'android' && keyboardHeight > 0 && { paddingBottom: keyboardHeight }]}>
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ width: '100%', maxHeight: '90%' }}>
             <View style={s.modal}>
-              <Text style={s.modalTitle}>{editTask ? 'Edit Task' : 'New Task'}</Text>
+              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" bounces={false}>
+                <Text style={s.modalTitle}>{editTask ? 'Edit Task' : 'New Task'}</Text>
 
-              <Text style={s.label}>TITLE *</Text>
-              <TextInput style={s.input} value={title} onChangeText={setTitle}
-                placeholder="What needs to be done?" placeholderTextColor={C.textMuted} />
+                <Text style={s.label}>TITLE *</Text>
+                <TextInput style={s.input} value={title} onChangeText={setTitle}
+                  placeholder="What needs to be done?" placeholderTextColor="#6E6E73" />
 
-              <Text style={s.label}>DESCRIPTION</Text>
-              <TextInput style={[s.input, { minHeight: 70, textAlignVertical: 'top' }]}
-                value={description} onChangeText={setDescription} multiline
-                placeholder="Optional details..." placeholderTextColor={C.textMuted} />
+                <Text style={s.label}>DESCRIPTION</Text>
+                <TextInput style={[s.input, { minHeight: 70, textAlignVertical: 'top' }]}
+                  value={description} onChangeText={setDescription} multiline
+                  placeholder="Optional details..." placeholderTextColor="#6E6E73" />
 
-              <Text style={s.label}>PRIORITY</Text>
-              <View style={s.priorityRow}>
-                {PRIORITIES.map(p => (
-                  <TouchableOpacity key={p} style={[s.priorityBtn, priority === p && { backgroundColor: PRIORITY_COLORS[p] + '30', borderColor: PRIORITY_COLORS[p] }]}
-                    onPress={() => setPriority(p)}>
-                    <Text style={[s.priorityBtnText, priority === p && { color: PRIORITY_COLORS[p] }]}>{p.toUpperCase()}</Text>
+                <Text style={s.label}>PRIORITY</Text>
+                <View style={s.priorityRow}>
+                  {PRIORITIES.map(p => (
+                    <TouchableOpacity key={p} style={[s.priorityBtn, priority === p && { backgroundColor: PRIORITY_COLORS[p] + '22', borderColor: PRIORITY_COLORS[p] }]}
+                      onPress={() => setPriority(p)}>
+                      <Text style={[s.priorityBtnText, priority === p && { color: PRIORITY_COLORS[p] }]}>{p.toUpperCase()}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <Text style={s.label}>DUE DATE (DD-MM-YYYY)</Text>
+                <TextInput 
+                  style={s.input} 
+                  value={dueDateDisplay} 
+                  onChangeText={handleDueDateChange}
+                  maxLength={10}
+                  keyboardType="numeric"
+                  placeholder="Example: 20-08-2026" 
+                  placeholderTextColor="#6E6E73" 
+                />
+
+                <View style={s.modalBtns}>
+                  <TouchableOpacity style={s.cancelBtn} onPress={() => setModalVisible(false)}>
+                    <Text style={s.cancelBtnText}>Cancel</Text>
                   </TouchableOpacity>
-                ))}
-              </View>
-
-              <Text style={s.label}>DUE DATE (DD-MM-YYYY)</Text>
-              <TextInput 
-                style={s.input} 
-                value={dueDateDisplay} 
-                onChangeText={handleDueDateChange}
-                maxLength={10}
-                keyboardType="numeric"
-                placeholder="Example: 20-08-2026" 
-                placeholderTextColor={C.textMuted} 
-              />
-
-              <View style={s.modalBtns}>
-                <TouchableOpacity style={s.cancelBtn} onPress={() => setModalVisible(false)}>
-                  <Text style={s.cancelBtnText}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={s.saveBtn} onPress={handleSave}>
-                  <Text style={s.saveBtnText}>Save Task</Text>
-                </TouchableOpacity>
-              </View>
+                  <TouchableOpacity style={s.saveBtn} onPress={handleSave}>
+                    <Text style={s.saveBtnText}>Save Task</Text>
+                  </TouchableOpacity>
+                </View>
+              </ScrollView>
             </View>
           </KeyboardAvoidingView>
         </View>
       </Modal>
 
       <TouchableOpacity style={s.fab} onPress={openAdd}>
-        <Plus size={24} color="#000" />
+        <Plus size={24} color="#FFFFFF" />
       </TouchableOpacity>
     </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: C.bg },
-  fab: { position: 'absolute', bottom: 24, right: 24, backgroundColor: C.gold, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', elevation: 8, boxShadow: '0px 4px 15px rgba(240, 165, 0, 0.4)' },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
+  fab: { position: 'absolute', bottom: 24, right: 24, backgroundColor: '#111216', width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', elevation: 6, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.22, shadowRadius: 10 },
   filters: { flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 12, gap: 8 },
-  filterTab: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: C.border },
-  filterTabActive: { backgroundColor: C.goldDim, borderColor: C.border },
-  filterText: { fontSize: 12, color: C.textMuted, fontWeight: '600' },
-  filterTextActive: { color: C.gold },
-  list: { paddingHorizontal: 16, paddingBottom: 32 },
-  card: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: C.card, borderRadius: 14, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: C.border },
+  filterTab: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: 'rgba(0,0,0,0.06)' },
+  filterTabActive: { backgroundColor: '#111216', borderColor: '#111216' },
+  filterText: { fontSize: 12, color: '#6E6E73', fontWeight: '600' },
+  filterTextActive: { color: '#FFFFFF', fontWeight: '700' },
+  list: { paddingHorizontal: 16, paddingBottom: 90 },
+  card: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: '#FFFFFF', borderRadius: 16, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: 'rgba(0,0,0,0.06)', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8, elevation: 1 },
   checkbox: { paddingTop: 2 },
-  taskTitle: { fontSize: 15, fontWeight: '700', color: C.white },
-  done: { textDecorationLine: 'line-through', textDecorationStyle: 'solid', color: C.textMuted, opacity: 0.6 },
+  taskTitle: { fontSize: 15, fontWeight: '700', color: '#111216' },
+  done: { textDecorationLine: 'line-through', textDecorationStyle: 'solid', color: '#6E6E73', opacity: 0.6 },
   doneDesc: { textDecorationLine: 'line-through', opacity: 0.6 },
-  taskDesc: { fontSize: 13, color: C.textSecondary, marginTop: 3 },
+  taskDesc: { fontSize: 13, color: '#4B5563', marginTop: 3 },
   taskMeta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
   priorityBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
   priorityText: { fontSize: 10, fontWeight: '700' },
-  dueDate: { fontSize: 11, color: C.textMuted },
+  dueDate: { fontSize: 11, color: '#6E6E73' },
   actions: { gap: 6, flexDirection: 'row' },
   actionBtn: { padding: 4, marginLeft: 4 },
   empty: { alignItems: 'center', paddingTop: 60 },
-  emptyText: { fontSize: 16, fontWeight: '700', color: C.white, marginBottom: 6 },
-  emptySub: { fontSize: 13, color: C.textMuted, textAlign: 'center' },
-  overlayCenter: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', alignItems: 'center', padding: 20 },
-  alertBox: { backgroundColor: '#111', width: '100%', borderRadius: 20, padding: 24, borderWidth: 1, borderColor: C.border },
-  alertTitle: { fontSize: 20, fontWeight: '800', color: C.white, marginBottom: 12 },
-  alertMessage: { fontSize: 14, color: C.textSecondary, marginBottom: 8, lineHeight: 22 },
+  emptyText: { fontSize: 16, fontWeight: '700', color: '#111216', marginBottom: 6 },
+  emptySub: { fontSize: 13, color: '#6E6E73', textAlign: 'center' },
+  overlayCenter: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', alignItems: 'center', padding: 20 },
+  alertBox: { backgroundColor: '#FFFFFF', width: '100%', borderRadius: 20, padding: 24, borderWidth: 1, borderColor: 'rgba(0,0,0,0.08)' },
+  alertTitle: { fontSize: 20, fontWeight: '800', color: '#111216', marginBottom: 12 },
+  alertMessage: { fontSize: 14, color: '#4B5563', marginBottom: 8, lineHeight: 22 },
   errorText: { fontSize: 13, color: C.error, marginBottom: 10 },
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'flex-end' },
-  modal: { backgroundColor: '#111', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40 },
-  modalTitle: { fontSize: 20, fontWeight: '800', color: C.white, marginBottom: 20 },
-  label: { fontSize: 10, fontWeight: '700', color: C.textMuted, letterSpacing: 1.5, marginBottom: 6, marginTop: 12 },
-  input: { backgroundColor: C.input, borderWidth: 1, borderColor: C.border, borderRadius: 12, padding: 14, fontSize: 14, color: C.white, outlineStyle: 'none' },
+  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
+  modal: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 28, borderWidth: 1, borderColor: 'rgba(0,0,0,0.08)', borderBottomWidth: 0 },
+  modalTitle: { fontSize: 20, fontWeight: '800', color: '#111216', marginBottom: 16 },
+  label: { fontSize: 10.5, fontWeight: '700', color: '#4B5563', letterSpacing: 1.4, marginBottom: 6, marginTop: 12 },
+  input: { backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: 'rgba(0,0,0,0.08)', borderRadius: 12, padding: 14, fontSize: 14, color: '#111216', outlineStyle: 'none' },
   priorityRow: { flexDirection: 'row', gap: 10 },
-  priorityBtn: { flex: 1, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: C.border, alignItems: 'center' },
-  priorityBtnText: { fontSize: 12, fontWeight: '700', color: C.textMuted },
-  modalBtns: { flexDirection: 'row', gap: 12, marginTop: 24 },
-  cancelBtn: { flex: 1, padding: 15, borderRadius: 12, borderWidth: 1, borderColor: C.border, alignItems: 'center' },
-  cancelBtnText: { color: C.textSecondary, fontWeight: '600' },
-  saveBtn: { flex: 1, backgroundColor: C.gold, padding: 15, borderRadius: 12, alignItems: 'center' },
-  saveBtnText: { color: '#000', fontWeight: '800', fontSize: 15 },
+  priorityBtn: { flex: 1, paddingVertical: 9, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(0,0,0,0.10)', backgroundColor: '#F2F2F7', alignItems: 'center' },
+  priorityBtnText: { fontSize: 12, fontWeight: '700', color: '#4B5563' },
+  modalBtns: { flexDirection: 'row', gap: 12, marginTop: 22 },
+  cancelBtn: { flex: 1, padding: 15, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(0,0,0,0.12)', backgroundColor: '#F2F2F7', alignItems: 'center' },
+  cancelBtnText: { color: '#111216', fontWeight: '700', fontSize: 14.5 },
+  saveBtn: { flex: 1, backgroundColor: '#111216', padding: 15, borderRadius: 12, alignItems: 'center' },
+  saveBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
 });

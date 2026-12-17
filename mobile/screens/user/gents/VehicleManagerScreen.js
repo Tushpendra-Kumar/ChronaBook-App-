@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useContext } from 'react';
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
-  TextInput, Modal, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, Alert
+  TextInput, Modal, SafeAreaView, Platform, ScrollView, Alert
 } from 'react-native';
+import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { AuthContext } from '../../../context/AuthContext';
 import KhataLinker, { handleKhataIntegration } from '../../../components/KhataLinker';
 import { isValidDate, toStorageDate, toDisplayDate, formatDateInput } from '../../../utils/dateFormatter';
@@ -18,6 +19,7 @@ const FUEL_TYPES = ['Petrol', 'Diesel', 'CNG', 'Electric'];
 export default function VehicleManagerScreen({ navigation }) {
   const { user } = useContext(AuthContext);
   const userId = user?.user_id || user?.id;
+  const keyboardHeight = useKeyboardHeight();
   
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -125,8 +127,8 @@ export default function VehicleManagerScreen({ navigation }) {
   };
 
   const getIcon = (vType) => {
-    if (vType === 'Bike' || vType === 'Scooter') return <Bike size={24} color={C.gold} />;
-    return <Car size={24} color={C.gold} />;
+    if (vType === 'Bike' || vType === 'Scooter') return <Bike size={24} color="#111216" />;
+    return <Car size={24} color="#111216" />;
   };
 
   const renderItem = ({ item }) => (
@@ -149,12 +151,12 @@ export default function VehicleManagerScreen({ navigation }) {
       
       <View style={s.cardActions}>
         <TouchableOpacity onPress={() => openEditModal(item)} style={s.actionBtn}>
-          <Edit3 size={14} color={C.gold} />
+          <Edit3 size={14} color="#111216" />
           <Text style={s.actionText}>Edit</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => setDeleteId(item.id)} style={[s.actionBtn, { borderColor: C.error + '55', backgroundColor: C.error + '11' }]}>
-          <Trash2 size={14} color={C.error} />
-          <Text style={[s.actionText, { color: C.error }]}>Delete</Text>
+        <TouchableOpacity onPress={() => setDeleteId(item.id)} style={[s.actionBtn, { borderColor: '#FCA5A5', backgroundColor: '#FEF2F2' }]}>
+          <Trash2 size={14} color="#DC2626" />
+          <Text style={[s.actionText, { color: '#DC2626' }]}>Delete</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -163,11 +165,9 @@ export default function VehicleManagerScreen({ navigation }) {
   return (
     <SafeAreaView style={s.safe}>
       <ParticleBackground />
-      <View style={s.header}>
-        <View style={{ width: 48 }} />
-        <Text style={s.headerTitle}>Vehicle Manager</Text>
-        <TouchableOpacity style={s.addBtnTop} onPress={openAddModal}>
-          <Text style={s.addBtnTextTop}>+ Add</Text>
+      <View style={s.topActionRow}>
+        <TouchableOpacity style={s.addBtnTop} onPress={openAddModal} activeOpacity={0.85}>
+          <Text style={s.addBtnTextTop}>+ Add Vehicle</Text>
         </TouchableOpacity>
       </View>
 
@@ -190,83 +190,81 @@ export default function VehicleManagerScreen({ navigation }) {
       />
 
       {/* Add / Edit Modal */}
-      <Modal visible={modalVisible} animationType="slide" transparent>
-        <View style={s.overlay}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ width: '100%', maxHeight: '92%' }}>
-            <View style={s.modal}>
-              <View style={s.modalDrag} />
-              <Text style={s.modalTitle}>{editingId ? 'Edit Vehicle' : 'Add Vehicle'}</Text>
+      <Modal visible={modalVisible} animationType="slide" transparent statusBarTranslucent onRequestClose={() => setModalVisible(false)}>
+        <View style={[s.overlay, { paddingBottom: keyboardHeight }]}>
+          <View style={s.modal}>
+            <View style={s.modalDrag} />
+            <Text style={s.modalTitle}>{editingId ? 'Edit Vehicle' : 'Add Vehicle'}</Text>
+            
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+              <Text style={s.label}>VEHICLE TYPE</Text>
+              <View style={s.gridRow}>
+                {VEHICLE_TYPES.map(t => (
+                  <TouchableOpacity key={t} style={[s.gridBtn, type === t && s.gridBtnActive]} onPress={() => setType(t)}>
+                    <Text style={[s.gridBtnText, type === t && s.gridBtnTextActive]}>{t}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              <Text style={s.label}>VEHICLE NAME / NICKNAME *</Text>
+              <TextInput style={s.input} value={name} onChangeText={setName} placeholder="e.g. My Bike" placeholderTextColor="#8E8E93" />
               
-              <ScrollView showsVerticalScrollIndicator={false}>
-                <Text style={s.label}>VEHICLE TYPE</Text>
-                <View style={s.gridRow}>
-                  {VEHICLE_TYPES.map(t => (
-                    <TouchableOpacity key={t} style={[s.gridBtn, type === t && s.gridBtnActive]} onPress={() => setType(t)}>
-                      <Text style={[s.gridBtnText, type === t && s.gridBtnTextActive]}>{t}</Text>
-                    </TouchableOpacity>
-                  ))}
+              <Text style={s.label}>VEHICLE NUMBER *</Text>
+              <TextInput style={s.input} value={number} onChangeText={setNumber} placeholder="e.g. UP16AB1234" placeholderTextColor="#8E8E93" autoCapitalize="characters" />
+              
+              <View style={{ flexDirection: 'row', gap: 12 }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.label}>BRAND</Text>
+                  <TextInput style={s.input} value={brand} onChangeText={setBrand} placeholder="e.g. Honda" placeholderTextColor="#8E8E93" />
                 </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.label}>MODEL</Text>
+                  <TextInput style={s.input} value={model} onChangeText={setModel} placeholder="e.g. Activa" placeholderTextColor="#8E8E93" />
+                </View>
+              </View>
 
-                <Text style={s.label}>VEHICLE NAME / NICKNAME *</Text>
-                <TextInput style={s.input} value={name} onChangeText={setName} placeholder="e.g. My Bike" placeholderTextColor={C.textMuted} />
-                
-                <Text style={s.label}>VEHICLE NUMBER *</Text>
-                <TextInput style={s.input} value={number} onChangeText={setNumber} placeholder="e.g. UP16AB1234" placeholderTextColor={C.textMuted} autoCapitalize="characters" />
-                
-                <View style={{ flexDirection: 'row', gap: 12 }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.label}>BRAND</Text>
-                    <TextInput style={s.input} value={brand} onChangeText={setBrand} placeholder="e.g. Honda" placeholderTextColor={C.textMuted} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.label}>MODEL</Text>
-                    <TextInput style={s.input} value={model} onChangeText={setModel} placeholder="e.g. Activa" placeholderTextColor={C.textMuted} />
-                  </View>
-                </View>
+              <Text style={s.label}>FUEL TYPE</Text>
+              <View style={s.gridRow}>
+                {FUEL_TYPES.map(f => (
+                  <TouchableOpacity key={f} style={[s.gridBtn, fuel === f && s.gridBtnActive]} onPress={() => setFuel(f)}>
+                    <Text style={[s.gridBtnText, fuel === f && s.gridBtnTextActive]}>{f}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
 
-                <Text style={s.label}>FUEL TYPE</Text>
-                <View style={s.gridRow}>
-                  {FUEL_TYPES.map(f => (
-                    <TouchableOpacity key={f} style={[s.gridBtn, fuel === f && s.gridBtnActive]} onPress={() => setFuel(f)}>
-                      <Text style={[s.gridBtnText, fuel === f && s.gridBtnTextActive]}>{f}</Text>
-                    </TouchableOpacity>
-                  ))}
+              <View style={{ flexDirection: 'row', gap: 12 }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.label}>ODOMETER (KM)</Text>
+                  <TextInput style={s.input} value={odometer} onChangeText={setOdometer} placeholder="e.g. 15000" keyboardType="numeric" placeholderTextColor="#8E8E93" />
                 </View>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 12 }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.label}>PURCHASE DATE</Text>
+                  <TextInput style={s.input} value={purchaseDate} onChangeText={(t) => setPurchaseDate(formatDateInput(t))} placeholder="DD/MM/YYYY" placeholderTextColor="#8E8E93" keyboardType="numeric" maxLength={10} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.label}>PURCHASE PRICE</Text>
+                  <TextInput style={s.input} value={purchasePrice} onChangeText={setPurchasePrice} placeholder="₹ Amount" keyboardType="numeric" placeholderTextColor="#8E8E93" />
+                </View>
+              </View>
 
-                <View style={{ flexDirection: 'row', gap: 12 }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.label}>ODOMETER (KM)</Text>
-                    <TextInput style={s.input} value={odometer} onChangeText={setOdometer} placeholder="e.g. 15000" keyboardType="numeric" placeholderTextColor={C.textMuted} />
-                  </View>
-                </View>
-                <View style={{ flexDirection: 'row', gap: 12 }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.label}>PURCHASE DATE</Text>
-                    <TextInput style={s.input} value={purchaseDate} onChangeText={(t) => setPurchaseDate(formatDateInput(t))} placeholder="DD/MM/YYYY" placeholderTextColor={C.textMuted} keyboardType="numeric" maxLength={10} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.label}>PURCHASE PRICE</Text>
-                    <TextInput style={s.input} value={purchasePrice} onChangeText={setPurchasePrice} placeholder="₹ Amount" keyboardType="numeric" placeholderTextColor={C.textMuted} />
-                  </View>
-                </View>
-
-                <Text style={s.label}>NOTES (OPTIONAL)</Text>
-                <TextInput style={[s.input, { height: 70, textAlignVertical: 'top' }]} value={notes} onChangeText={setNotes} placeholder="Any specific details..." placeholderTextColor={C.textMuted} multiline />
-                
-                {!editingId && <View style={{marginTop: 16}}><KhataLinker userId={userId} onChange={setKhataData} /></View>}
-                <View style={s.modalBtns}>
-                  <TouchableOpacity style={s.cancelBtn} onPress={() => setModalVisible(false)}><Text style={s.cancelText}>Cancel</Text></TouchableOpacity>
-                  <TouchableOpacity style={s.saveBtn} onPress={handleSave}><Text style={s.saveText}>Save Vehicle</Text></TouchableOpacity>
-                </View>
-                <View style={{ height: 20 }} />
-              </ScrollView>
-            </View>
-          </KeyboardAvoidingView>
+              <Text style={s.label}>NOTES (OPTIONAL)</Text>
+              <TextInput style={[s.input, { height: 70, textAlignVertical: 'top' }]} value={notes} onChangeText={setNotes} placeholder="Any specific details..." placeholderTextColor="#8E8E93" multiline />
+              
+              {!editingId && <View style={{marginTop: 16}}><KhataLinker userId={userId} onChange={setKhataData} /></View>}
+              <View style={s.modalBtns}>
+                <TouchableOpacity style={s.cancelBtn} onPress={() => setModalVisible(false)}><Text style={s.cancelText}>Cancel</Text></TouchableOpacity>
+                <TouchableOpacity style={s.saveBtn} onPress={handleSave}><Text style={s.saveText}>Save Vehicle</Text></TouchableOpacity>
+              </View>
+              <View style={{ height: 20 }} />
+            </ScrollView>
+          </View>
         </View>
       </Modal>
 
       {/* Delete Confirmation Modal */}
-      <Modal visible={!!deleteId} animationType="fade" transparent>
+      <Modal visible={!!deleteId} animationType="fade" transparent statusBarTranslucent onRequestClose={() => setDeleteId(null)}>
         <View style={s.alertOverlay}>
           <View style={s.alertBox}>
             <Text style={s.alertTitle}>Delete this vehicle?</Text>
@@ -288,59 +286,57 @@ export default function VehicleManagerScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 54, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: C.border },
-  backBtn: { padding: 4, marginRight: 8, flexDirection: 'row', alignItems: 'center' },
-  headerTitle: { flex: 1, fontSize: 18, fontWeight: '800', color: C.white, textAlign: 'center' },
-  addBtnTop: { backgroundColor: C.gold, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 10 },
-  addBtnTextTop: { color: '#000', fontWeight: '700', fontSize: 13 },
-  sectionTitle: { fontSize: 13, color: C.textMuted, fontWeight: '700', letterSpacing: 2, marginBottom: 12, marginTop: 4, textTransform: 'uppercase' },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
+  topActionRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 },
+  addBtnTop: { backgroundColor: '#111216', paddingHorizontal: 16, paddingVertical: 9, borderRadius: 20 },
+  addBtnTextTop: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
+  sectionTitle: { fontSize: 12, color: '#6B7280', fontWeight: '700', letterSpacing: 1.5, marginBottom: 12, marginTop: 4, textTransform: 'uppercase' },
   list: { padding: 16, paddingBottom: 100 },
   
-  card: { backgroundColor: C.card, borderRadius: 16, marginBottom: 16, borderWidth: 1, borderColor: C.border, overflow: 'hidden' },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)', backgroundColor: 'rgba(255,255,255,0.02)' },
-  iconBox: { width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(240, 165, 0, 0.1)', justifyContent: 'center', alignItems: 'center' },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: C.white, marginBottom: 2 },
-  vNumber: { fontSize: 13, color: C.gold, fontWeight: '600', letterSpacing: 1 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 16, marginBottom: 16, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden' },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: '#F2F2F7', backgroundColor: '#FAFAFA' },
+  iconBox: { width: 44, height: 44, borderRadius: 12, backgroundColor: '#F2F2F7', justifyContent: 'center', alignItems: 'center' },
+  cardTitle: { fontSize: 16, fontWeight: '700', color: '#111216', marginBottom: 2 },
+  vNumber: { fontSize: 13, color: '#111216', fontWeight: '700', letterSpacing: 1 },
   
   cardBody: { padding: 16, gap: 6 },
-  detailText: { fontSize: 13, color: '#DDD' },
+  detailText: { fontSize: 13, color: '#4B5563' },
   
   cardActions: { flexDirection: 'row', padding: 12, paddingTop: 0, gap: 12 },
-  actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: C.border, gap: 6 },
-  actionText: { color: C.gold, fontSize: 13, fontWeight: '600' },
+  actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F5F5F7', gap: 6 },
+  actionText: { color: '#111216', fontSize: 13, fontWeight: '700' },
   
   empty: { alignItems: 'center', paddingTop: 80, gap: 12 },
-  emptyText: { fontSize: 18, fontWeight: '800', color: C.white },
-  emptySub: { fontSize: 14, color: C.textMuted },
+  emptyText: { fontSize: 18, fontWeight: '800', color: '#111216' },
+  emptySub: { fontSize: 14, color: '#6B7280' },
 
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'flex-end' },
-  modal: { backgroundColor: '#111', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 24, paddingBottom: 40, maxHeight: '100%' },
-  modalDrag: { width: 40, height: 4, backgroundColor: C.border, borderRadius: 2, alignSelf: 'center', marginTop: 12, marginBottom: 20 },
-  modalTitle: { fontSize: 20, fontWeight: '800', color: C.white, marginBottom: 8 },
+  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
+  modal: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 24, paddingBottom: 32, maxHeight: '90%' },
+  modalDrag: { width: 40, height: 4, backgroundColor: '#D1D5DB', borderRadius: 2, alignSelf: 'center', marginTop: 12, marginBottom: 16 },
+  modalTitle: { fontSize: 20, fontWeight: '800', color: '#111216', marginBottom: 8 },
   
-  label: { fontSize: 11, fontWeight: '700', color: C.textMuted, letterSpacing: 1.5, marginBottom: 8, marginTop: 16 },
-  input: { backgroundColor: C.input, borderWidth: 1, borderColor: C.border, borderRadius: 12, padding: 14, fontSize: 15, color: C.white, outlineStyle: 'none' },
+  label: { fontSize: 11, fontWeight: '700', color: '#6B7280', letterSpacing: 1.2, marginBottom: 8, marginTop: 14 },
+  input: { backgroundColor: '#F5F5F7', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 14, fontSize: 15, color: '#111216', outlineStyle: 'none' },
   
   gridRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  gridBtn: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: C.border, backgroundColor: 'rgba(255,255,255,0.03)' },
-  gridBtnActive: { borderColor: C.gold, backgroundColor: 'rgba(240, 165, 0, 0.1)' },
-  gridBtnText: { color: C.textSecondary, fontWeight: '600', fontSize: 13 },
-  gridBtnTextActive: { color: C.gold },
+  gridBtn: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F5F5F7' },
+  gridBtnActive: { borderColor: '#111216', backgroundColor: '#111216' },
+  gridBtnText: { color: '#6B7280', fontWeight: '600', fontSize: 13 },
+  gridBtnTextActive: { color: '#FFFFFF', fontWeight: '700' },
   
   modalBtns: { flexDirection: 'row', gap: 12, marginTop: 28 },
-  cancelBtn: { flex: 1, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: C.border, alignItems: 'center' },
-  cancelText: { color: C.textSecondary, fontWeight: '600' },
-  saveBtn: { flex: 1, backgroundColor: C.gold, padding: 14, borderRadius: 12, alignItems: 'center' },
-  saveText: { color: '#000', fontWeight: '800', fontSize: 15 },
+  cancelBtn: { flex: 1, padding: 14, borderRadius: 12, backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center' },
+  cancelText: { color: '#111216', fontWeight: '700', fontSize: 15 },
+  saveBtn: { flex: 1, backgroundColor: '#111216', padding: 14, borderRadius: 12, alignItems: 'center' },
+  saveText: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
   
-  alertOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', alignItems: 'center', padding: 20 },
-  alertBox: { backgroundColor: C.card, borderRadius: 16, padding: 24, width: '100%', maxWidth: 340, borderWidth: 1, borderColor: C.border },
-  alertTitle: { color: C.white, fontSize: 18, fontWeight: '800', marginBottom: 8 },
-  alertMessage: { color: C.textSecondary, fontSize: 14, marginBottom: 24, lineHeight: 20 },
+  alertOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center', padding: 20 },
+  alertBox: { backgroundColor: '#FFFFFF', borderRadius: 20, padding: 24, width: '100%', maxWidth: 340, borderWidth: 1, borderColor: '#E5E7EB' },
+  alertTitle: { color: '#111216', fontSize: 18, fontWeight: '800', marginBottom: 8 },
+  alertMessage: { color: '#6B7280', fontSize: 14, marginBottom: 24, lineHeight: 20 },
   alertBtns: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12 },
-  alertCancel: { paddingHorizontal: 16, paddingVertical: 10 },
-  alertCancelText: { color: C.textMuted, fontWeight: '600', fontSize: 14 },
-  alertDelete: { backgroundColor: C.error, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8 },
-  alertDeleteText: { color: C.white, fontWeight: '700', fontSize: 14 }
+  alertCancel: { paddingHorizontal: 16, paddingVertical: 10, backgroundColor: '#F2F2F7', borderRadius: 8 },
+  alertCancelText: { color: '#111216', fontWeight: '700', fontSize: 14 },
+  alertDelete: { backgroundColor: '#DC2626', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8 },
+  alertDeleteText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 }
 });
