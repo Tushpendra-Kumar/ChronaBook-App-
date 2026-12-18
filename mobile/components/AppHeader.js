@@ -66,7 +66,18 @@ export default function AppHeader({ navigation, title, isMain, back }) {
 
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           {(isMain || title === 'Profile' || title === 'My Profile') ? (
-            <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={s.headerBtn} activeOpacity={0.7}>
+            <TouchableOpacity
+              onPress={() => {
+                const state = navigation?.getState?.();
+                if (state?.routeNames?.includes('Settings')) {
+                  navigation.navigate('Settings');
+                } else {
+                  navigation.navigate('HomeTab', { screen: 'Settings' });
+                }
+              }}
+              style={s.headerBtn}
+              activeOpacity={0.7}
+            >
               <Settings size={20} color="#111216" strokeWidth={2.0} />
             </TouchableOpacity>
           ) : (

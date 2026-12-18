@@ -66,10 +66,10 @@ export default function PremiumUpgradeScreen({ navigation }) {
       email: (user?.email || '').trim().toLowerCase(),
       name: user?.full_name || 'ChronaBook User',
       uid: user?.user_id || user?.email || 'user',
-      source: 'app',
-      ...(cleanPhone.length === 10 ? { phone: cleanPhone } : {}),
+      source: 'android_app',
+      phone: cleanPhone,
     });
-    return `${PAYMENT_CONFIG.vercelBaseUrl}/?${qs.toString()}#pro-plan`;
+    return `${PAYMENT_CONFIG.vercelBaseUrl}/pay?${qs.toString()}`;
   };
 
   const handleOpenCashfreeCheckout = () => {
@@ -79,8 +79,8 @@ export default function PremiumUpgradeScreen({ navigation }) {
       return;
     }
     const cleanPhone = String(phone || '').replace(/\D/g, '');
-    if (cleanPhone.length > 0 && cleanPhone.length < 10) {
-      Alert.alert('Invalid Mobile Number', 'Please enter a valid 10-digit mobile number or leave it blank.');
+    if (cleanPhone.length !== 10) {
+      Alert.alert('Mobile Number Required', 'Please enter your 10-digit mobile number for Cashfree PG checkout.');
       return;
     }
     const url = buildCheckoutUrl();
@@ -231,7 +231,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
               </Text>
               <TextInput
                 style={s.phoneInput}
-                placeholder="10-digit Mobile Number (optional pre-fill)"
+                placeholder="10-digit Mobile Number * (for Cashfree PG)"
                 placeholderTextColor="#636366"
                 keyboardType="phone-pad"
                 maxLength={10}

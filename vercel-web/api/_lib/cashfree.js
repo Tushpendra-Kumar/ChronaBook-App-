@@ -5,8 +5,8 @@ const CASHFREE_API_VERSION = '2023-08-01';
 const ACTIVE_REFUND_STATUSES = new Set(['SUCCESS', 'PENDING', 'PENDING_APPROVAL', 'ONHOLD']);
 
 function getCashfreeConfig() {
-  const appId = (process.env.CASHFREE_APP_ID || '').trim();
-  const secretKey = (process.env.CASHFREE_SECRET_KEY || '').trim();
+  const appId = (process.env.CASHFREE_APP_ID || process.env.CASHFREE_CLIENT_ID || process.env.APP_ID || '').trim();
+  const secretKey = (process.env.CASHFREE_SECRET_KEY || process.env.CASHFREE_CLIENT_SECRET || process.env.SECRET_KEY || '').trim();
   const env = (process.env.CASHFREE_ENV || 'production').toLowerCase().trim() === 'sandbox'
     ? 'sandbox'
     : 'production';
