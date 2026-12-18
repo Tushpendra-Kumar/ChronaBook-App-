@@ -61,13 +61,13 @@ export default function PremiumUpgradeScreen({ navigation }) {
   const amount = PAYMENT_CONFIG.amount || 5;
 
   const buildCheckoutUrl = () => {
-    const cleanPhone = String(phone || '').replace(/\D/g, '').slice(-10);
+    const cleanPhone = String(user?.phone || '').replace(/\D/g, '').slice(-10);
     const qs = new URLSearchParams({
       email: (user?.email || '').trim().toLowerCase(),
       name: user?.full_name || 'ChronaBook User',
       uid: user?.user_id || user?.email || 'user',
       source: 'android_app',
-      phone: cleanPhone,
+      ...(cleanPhone.length === 10 ? { phone: cleanPhone } : {}),
     });
     return `${PAYMENT_CONFIG.vercelBaseUrl}/pay?${qs.toString()}`;
   };
@@ -76,11 +76,6 @@ export default function PremiumUpgradeScreen({ navigation }) {
     const cleanEmail = String(user?.email || '').trim().toLowerCase();
     if (!cleanEmail || !cleanEmail.includes('@')) {
       Alert.alert('Account Required', 'Please sign in with a valid email account before upgrading.');
-      return;
-    }
-    const cleanPhone = String(phone || '').replace(/\D/g, '');
-    if (cleanPhone.length !== 10) {
-      Alert.alert('Mobile Number Required', 'Please enter your 10-digit mobile number for Cashfree PG checkout.');
       return;
     }
     const url = buildCheckoutUrl();
@@ -229,15 +224,6 @@ export default function PremiumUpgradeScreen({ navigation }) {
               <Text style={s.checkoutSub}>
                 Linked Email: {user?.email || 'Sign in to link account'}
               </Text>
-              <TextInput
-                style={s.phoneInput}
-                placeholder="10-digit Mobile Number * (for Cashfree PG)"
-                placeholderTextColor="#636366"
-                keyboardType="phone-pad"
-                maxLength={10}
-                value={phone}
-                onChangeText={setPhone}
-              />
               <TouchableOpacity
                 style={s.payBtn}
                 onPress={handleOpenCashfreeCheckout}

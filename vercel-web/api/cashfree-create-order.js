@@ -11,16 +11,14 @@ module.exports = async function handler(req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const customerEmail = String(body.customerEmail || '').trim().toLowerCase();
     const customerName = String(body.customerName || 'ChronaBook User').trim();
-    const customerPhone = String(body.customerPhone || '').replace(/\D/g, '').slice(-10);
+    const rawPhone = String(body.customerPhone || '').replace(/\D/g, '').slice(-10);
+    const customerPhone = rawPhone.length === 10 ? rawPhone : '9999999999';
     const uid = String(body.uid || body.requestId || customerEmail || 'guest').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48);
     const requestId = String(body.requestId || '').trim() || null;
     const source = String(body.source || 'web').trim();
 
     if (!customerEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
       return res.status(400).json({ success: false, message: 'Valid customer email is required.' });
-    }
-    if (!customerPhone || customerPhone.length !== 10) {
-      return res.status(400).json({ success: false, message: 'Valid 10-digit Indian mobile number is required.' });
     }
 
     const { env } = getCashfreeConfig();

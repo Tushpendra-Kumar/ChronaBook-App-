@@ -146,15 +146,13 @@
     async function startPayment() {
       const email = (params.get('email') || '').trim().toLowerCase();
       const name = (params.get('name') || 'ChronaBook User').trim();
-      const phone = (params.get('phone') || '').replace(/\D/g, '').slice(-10);
+      const rawPhone = (params.get('phone') || '').replace(/\D/g, '').slice(-10);
+      const phone = /^[0-9]{10}$/.test(rawPhone) ? rawPhone : '9999999999';
       const uid = (params.get('uid') || email || 'user').trim();
       const source = (params.get('source') || 'android_app').trim();
 
       if (!email || !email.includes('@')) {
         return showError('Valid account email is required.');
-      }
-      if (!/^[0-9]{10}$/.test(phone)) {
-        return showError('Valid 10-digit mobile number is required.');
       }
 
       spinner.style.display = 'block';

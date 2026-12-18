@@ -5,8 +5,22 @@ const CASHFREE_API_VERSION = '2023-08-01';
 const ACTIVE_REFUND_STATUSES = new Set(['SUCCESS', 'PENDING', 'PENDING_APPROVAL', 'ONHOLD']);
 
 function getCashfreeConfig() {
-  const appId = (process.env.CASHFREE_APP_ID || process.env.CASHFREE_CLIENT_ID || process.env.APP_ID || '').trim();
-  const secretKey = (process.env.CASHFREE_SECRET_KEY || process.env.CASHFREE_CLIENT_SECRET || process.env.SECRET_KEY || '').trim();
+  const appId = (
+    process.env.CASHFREE_APP_ID ||
+    process.env.CASHFREE_CLIENT_ID ||
+    process.env.CASHFREE_APPID ||
+    process.env.APP_ID ||
+    process.env.AppID ||
+    ''
+  ).trim();
+  const secretKey = (
+    process.env.CASHFREE_SECRET_KEY ||
+    process.env.CASHFREE_CLIENT_SECRET ||
+    process.env.CASHFREE_API_KEY ||
+    process.env.SECRET_KEY ||
+    process.env.SecretKey ||
+    ''
+  ).trim();
   const env = (process.env.CASHFREE_ENV || 'production').toLowerCase().trim() === 'sandbox'
     ? 'sandbox'
     : 'production';
@@ -15,7 +29,8 @@ function getCashfreeConfig() {
     : 'https://api.cashfree.com/pg';
 
   if (!appId || !secretKey) {
-    const err = new Error('Cashfree credentials (CASHFREE_APP_ID / CASHFREE_SECRET_KEY) are not configured.');
+    const missing = [!appId && 'CASHFREE_APP_ID', !secretKey && 'CASHFREE_SECRET_KEY'].filter(Boolean).join(' & ');
+    const err = new Error(`Cashfree credentials (${missing}) are not configured in Vercel Environment Variables.`);
     err.statusCode = 500;
     throw err;
   }
