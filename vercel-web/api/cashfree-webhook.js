@@ -67,6 +67,11 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ success: true, ignored: true, message: 'No live order_id in webhook event.' });
     }
 
+    // Isolate ChronaBook orders (CB_*) from other apps sharing the same Cashfree merchant account
+    if (!String(orderId).startsWith('CB_')) {
+      return res.status(200).json({ success: true, ignored: true, message: 'Non-ChronaBook order ignored.' });
+    }
+
     const tx = await reconcileOrderWithCashfree(orderId, {
       customerEmail: payload?.data?.customer_details?.customer_email || '',
     });

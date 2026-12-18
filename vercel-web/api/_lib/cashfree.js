@@ -16,6 +16,10 @@ function getCashfreeConfig() {
   const secretKey = (
     process.env.CASHFREE_SECRET_KEY ||
     process.env.CASHFREE_CLIENT_SECRET ||
+    process.env.CASHFREE_APP_SECRET ||
+    process.env.CASHFREE_SECRET ||
+    process.env.CASHFREE_PG_SECRET_KEY ||
+    process.env.CF_SECRET_KEY ||
     process.env.CASHFREE_API_KEY ||
     process.env.SECRET_KEY ||
     process.env.SecretKey ||
