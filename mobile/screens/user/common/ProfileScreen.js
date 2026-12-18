@@ -187,6 +187,37 @@ export default function ProfileScreen() {
           </View>
         </View>
 
+        {/* ────────── ACCOUNT DETAILS SECTION (Merged from Personal Info) ────────── */}
+        <View style={s.menuGroup}>
+          <View style={s.sectionTitleRow}>
+            <View style={s.sectionBar} />
+            <Text style={s.sectionTitle}>ACCOUNT DETAILS</Text>
+          </View>
+          <View style={s.menuCard}>
+            <View style={{ paddingHorizontal: 18, paddingVertical: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={{ fontSize: 13.5, color: '#6B7280', fontWeight: '600' }}>Original Name</Text>
+              <Text style={{ fontSize: 14.5, color: '#111216', fontWeight: '700' }}>{user?.full_name || 'N/A'}</Text>
+            </View>
+            <View style={s.menuDivider} />
+            <View style={{ paddingHorizontal: 18, paddingVertical: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={{ fontSize: 13.5, color: '#6B7280', fontWeight: '600' }}>Email</Text>
+              <Text style={{ fontSize: 14, color: '#111216', fontWeight: '600', maxWidth: '62%' }} numberOfLines={1}>{user?.email || 'N/A'}</Text>
+            </View>
+            <View style={s.menuDivider} />
+            <View style={{ paddingHorizontal: 18, paddingVertical: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={{ fontSize: 13.5, color: '#6B7280', fontWeight: '600' }}>Account Type</Text>
+              <Text style={{ fontSize: 14.5, color: '#111216', fontWeight: '700' }}>{user?.is_premium ? 'Lifetime VIP' : (user?.account_type || 'Standard')}</Text>
+            </View>
+            <View style={s.menuDivider} />
+            <View style={{ paddingHorizontal: 18, paddingVertical: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={{ fontSize: 13.5, color: '#6B7280', fontWeight: '600' }}>Role &amp; Relation</Text>
+              <Text style={{ fontSize: 14.5, color: '#111216', fontWeight: '700' }}>
+                {user?.family_relation || (user?.role === 'GENTS' ? 'Father / Husband' : user?.role === 'LADIES' ? 'Mother / Wife' : user?.role === 'KIDS' ? 'Child' : 'Member')} ({user?.role || 'USER'})
+              </Text>
+            </View>
+          </View>
+        </View>
+
         {/* ────────── SECURITY SECTION ────────── */}
         <View style={s.menuGroup}>
           <View style={s.sectionTitleRow}>

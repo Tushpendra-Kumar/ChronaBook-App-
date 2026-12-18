@@ -110,9 +110,7 @@ export default function SettingsScreen({ navigation }) {
         {/* 1. ACCOUNT */}
         <SectionTitle title="ACCOUNT" />
         <View style={s.card}>
-          <SettingRow icon={User} title="Personal Information" desc="View your account details" onPress={() => navTo('PersonalInfo')} />
-          <Divider />
-          <SettingRow icon={User} title="My Profile" desc="View and manage your profile" onPress={() => navTo('MyProfileSettings')} />
+          <SettingRow icon={User} title="My Profile" desc="View and manage your account & profile details" onPress={() => navTo('MyProfileSettings')} />
         </View>
 
         {/* 2. MEMBERSHIP & BILLING */}
