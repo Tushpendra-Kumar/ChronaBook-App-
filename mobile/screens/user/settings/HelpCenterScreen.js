@@ -161,7 +161,7 @@ export default function HelpCenterScreen({ navigation }) {
         {/* Header Banner */}
         <View style={s.badgeCard}>
           <View style={s.badgeHeader}>
-            <HelpCircle size={22} color={C.gold} />
+            <HelpCircle size={22} color="#111216" />
             <Text style={s.badgeTitle}>ChronaBook Help Center</Text>
           </View>
           <Text style={s.badgeSubtitle}>Find answers to security, backups, privacy, and app features</Text>
@@ -217,7 +217,7 @@ export default function HelpCenterScreen({ navigation }) {
             return (
               <View key={group.category} style={s.groupContainer}>
                 <View style={s.groupHeader}>
-                  <GroupIcon size={16} color={C.gold} />
+                  <GroupIcon size={16} color="#111216" />
                   <Text style={s.groupTitle}>{group.category}</Text>
                 </View>
 
@@ -232,9 +232,9 @@ export default function HelpCenterScreen({ navigation }) {
                       >
                         <Text style={s.question}>{item.question}</Text>
                         {isExpanded ? (
-                          <ChevronUp size={18} color={C.gold} />
+                          <ChevronUp size={18} color="#111216" />
                         ) : (
-                          <ChevronDown size={18} color={C.textMuted || '#8E8E93'} />
+                          <ChevronDown size={18} color="#6B7280" />
                         )}
                       </TouchableOpacity>
                       {isExpanded && (
@@ -257,7 +257,7 @@ export default function HelpCenterScreen({ navigation }) {
           activeOpacity={0.8}
         >
           <View style={s.contactIconWrapper}>
-            <MessageSquare size={20} color={C.gold} />
+            <MessageSquare size={20} color="#111216" />
           </View>
           <View style={s.contactTextWrapper}>
             <Text style={s.contactTitle}>Still need assistance?</Text>
@@ -276,17 +276,17 @@ export default function HelpCenterScreen({ navigation }) {
 const s = StyleSheet.create({
   safeArea: { 
     flex: 1, 
-    backgroundColor: C.bg || '#050505' 
+    backgroundColor: '#F5F5F7' 
   },
   content: { 
     padding: 16, 
     paddingBottom: 40 
   },
   badgeCard: {
-    backgroundColor: 'rgba(240, 165, 0, 0.08)',
-    borderColor: C.goldBorder || 'rgba(240, 165, 0, 0.35)',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E5E7EB',
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 16,
     marginBottom: 14,
   },
@@ -298,20 +298,20 @@ const s = StyleSheet.create({
   },
   badgeTitle: {
     fontSize: 17,
-    fontWeight: '700',
-    color: C.gold || '#F0A500',
-    letterSpacing: 0.3,
+    fontWeight: '800',
+    color: '#111216',
+    letterSpacing: 0.2,
   },
   badgeSubtitle: {
-    fontSize: 12,
-    color: C.textSecondary || '#D0D0D0',
+    fontSize: 12.5,
+    color: '#6B7280',
     lineHeight: 18,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: C.input || 'rgba(255, 255, 255, 0.035)',
-    borderColor: C.inputBorder || 'rgba(255, 255, 255, 0.09)',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E5E7EB',
     borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: 12,
@@ -323,7 +323,7 @@ const s = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    color: C.white || '#FFFFFF',
+    color: '#111216',
     fontSize: 14,
     outlineStyle: 'none',
   },
@@ -335,21 +335,21 @@ const s = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: '#E5E7EB',
   },
   pillActive: {
-    backgroundColor: C.goldDim || 'rgba(240, 165, 0, 0.15)',
-    borderColor: C.goldBorder || 'rgba(240, 165, 0, 0.45)',
+    backgroundColor: '#111216',
+    borderColor: '#111216',
   },
   pillText: {
     fontSize: 12,
-    color: C.textMuted || '#8E8E93',
-    fontWeight: '500',
+    color: '#6B7280',
+    fontWeight: '600',
   },
   pillTextActive: {
-    color: C.gold || '#F0A500',
+    color: '#FFFFFF',
     fontWeight: '700',
   },
   groupContainer: {
@@ -365,15 +365,15 @@ const s = StyleSheet.create({
   groupTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: C.gold || '#F0A500',
+    color: '#111216',
     letterSpacing: 0.2,
   },
   faqItem: {
     marginBottom: 8,
-    backgroundColor: C.card || 'rgba(255, 255, 255, 0.035)',
-    borderColor: C.cardBorder || 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E5E7EB',
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 14,
     overflow: 'hidden',
   },
   faqHeader: {
@@ -385,7 +385,7 @@ const s = StyleSheet.create({
   question: {
     fontSize: 14,
     fontWeight: '600',
-    color: C.white || '#FFFFFF',
+    color: '#111216',
     flex: 1,
     marginRight: 10,
     lineHeight: 20,
@@ -394,12 +394,12 @@ const s = StyleSheet.create({
     paddingHorizontal: 14,
     paddingBottom: 14,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.04)',
+    borderTopColor: '#F2F2F7',
     paddingTop: 10,
   },
   answer: {
     fontSize: 13,
-    color: C.textSecondary || '#D0D0D0',
+    color: '#4B5563',
     lineHeight: 20,
   },
   noResults: {
@@ -411,20 +411,20 @@ const s = StyleSheet.create({
   noResultsText: {
     fontSize: 15,
     fontWeight: '600',
-    color: C.white || '#FFFFFF',
+    color: '#111216',
     marginTop: 8,
   },
   noResultsSub: {
     fontSize: 12,
-    color: C.textMuted || '#8E8E93',
+    color: '#6B7280',
   },
   contactCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(240, 165, 0, 0.06)',
-    borderColor: C.goldBorder || 'rgba(240, 165, 0, 0.35)',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E5E7EB',
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 14,
     marginTop: 6,
     marginBottom: 10,
@@ -434,11 +434,11 @@ const s = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 10,
-    backgroundColor: C.goldDim || 'rgba(240, 165, 0, 0.15)',
+    backgroundColor: '#F2F2F7',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: C.goldBorder || 'rgba(240, 165, 0, 0.35)',
+    borderColor: '#E5E7EB',
   },
   contactTextWrapper: {
     flex: 1,
@@ -446,12 +446,12 @@ const s = StyleSheet.create({
   contactTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: C.white || '#FFFFFF',
+    color: '#111216',
     marginBottom: 2,
   },
   contactSubtitle: {
     fontSize: 12,
-    color: C.textSecondary || '#D0D0D0',
+    color: '#6B7280',
   },
   footer: {
     alignItems: 'center',
@@ -459,7 +459,7 @@ const s = StyleSheet.create({
   },
   footerText: {
     fontSize: 12,
-    color: C.textMuted || '#8E8E93',
+    color: '#6B7280',
     letterSpacing: 0.2,
   },
 });

@@ -261,7 +261,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
           <View style={s.featuresCard}>
             {PAYMENT_CONFIG.features.map((item, idx) => (
               <View key={item.id || idx} style={s.featureRow}>
-                <CheckCircle2 size={18} color={C.gold} />
+                <CheckCircle2 size={18} color="#111216" />
                 <View style={{ flex: 1, marginLeft: 12 }}>
                   <Text style={s.featureTitle}>{item.title}</Text>
                   <Text style={s.featureDesc}>{item.desc}</Text>
@@ -278,7 +278,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
           activeOpacity={0.82}
         >
           <View style={s.invoiceIcon}>
-            <ReceiptText size={20} color={C.gold} />
+            <ReceiptText size={20} color="#111216" />
           </View>
           <View style={{ flex: 1, marginLeft: 12 }}>
             <Text style={s.invoiceTitle}>Invoices & 7-Day Refund Support</Text>

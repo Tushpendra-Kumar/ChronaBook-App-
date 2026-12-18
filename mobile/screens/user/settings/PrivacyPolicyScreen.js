@@ -99,7 +99,7 @@ export default function PrivacyPolicyScreen({ navigation }) {
         {/* Header Badge */}
         <View style={s.badgeCard}>
           <View style={s.badgeHeader}>
-            <ShieldCheck size={22} color={C.gold} />
+            <ShieldCheck size={22} color="#111216" />
             <Text style={s.badgeTitle}>ChronaBook Privacy Policy</Text>
           </View>
           <Text style={s.badgeSubtitle}>Brand: CodeByTushu  •  Version: 2.1 (October 2026)</Text>
@@ -115,7 +115,7 @@ export default function PrivacyPolicyScreen({ navigation }) {
             <View key={section.id} style={s.sectionCard}>
               <View style={s.sectionHeader}>
                 <View style={s.iconWrapper}>
-                  <Icon size={18} color={C.gold} />
+                  <Icon size={18} color="#111216" />
                 </View>
                 <Text style={s.sectionTitle}>{section.title}</Text>
               </View>
@@ -123,7 +123,7 @@ export default function PrivacyPolicyScreen({ navigation }) {
               <View style={s.sectionBody}>
                 {section.content.map((item, idx) => (
                   <View key={idx} style={s.bulletRow}>
-                    <CheckCircle2 size={14} color={C.gold} style={s.bulletIcon} />
+                    <CheckCircle2 size={14} color="#111216" style={s.bulletIcon} />
                     <Text style={s.bulletText}>{item}</Text>
                   </View>
                 ))}
@@ -143,17 +143,17 @@ export default function PrivacyPolicyScreen({ navigation }) {
 const s = StyleSheet.create({
   safeArea: { 
     flex: 1, 
-    backgroundColor: C.bg || '#050505' 
+    backgroundColor: '#F5F5F7' 
   },
   content: { 
     padding: 16, 
     paddingBottom: 40 
   },
   badgeCard: {
-    backgroundColor: 'rgba(240, 165, 0, 0.08)',
-    borderColor: C.goldBorder || 'rgba(240, 165, 0, 0.35)',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E5E7EB',
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 16,
     marginBottom: 20,
   },
@@ -165,26 +165,26 @@ const s = StyleSheet.create({
   },
   badgeTitle: {
     fontSize: 17,
-    fontWeight: '700',
-    color: C.gold || '#F0A500',
-    letterSpacing: 0.3,
+    fontWeight: '800',
+    color: '#111216',
+    letterSpacing: 0.2,
   },
   badgeSubtitle: {
     fontSize: 12,
-    color: C.textMuted || '#8E8E93',
+    color: '#6B7280',
     marginBottom: 8,
     fontWeight: '500',
   },
   badgeDescription: {
     fontSize: 13,
-    color: C.textSecondary || '#D0D0D0',
+    color: '#4B5563',
     lineHeight: 19,
   },
   sectionCard: {
-    backgroundColor: C.card || 'rgba(255, 255, 255, 0.035)',
-    borderColor: C.cardBorder || 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E5E7EB',
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 16,
     marginBottom: 16,
   },
@@ -198,16 +198,16 @@ const s = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 8,
-    backgroundColor: C.goldDim || 'rgba(240, 165, 0, 0.15)',
+    backgroundColor: '#F2F2F7',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: C.goldBorder || 'rgba(240, 165, 0, 0.35)',
+    borderColor: '#E5E7EB',
   },
   sectionTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: C.white || '#FFFFFF',
+    color: '#111216',
     flex: 1,
   },
   sectionBody: {
@@ -224,7 +224,7 @@ const s = StyleSheet.create({
   },
   bulletText: {
     fontSize: 13,
-    color: C.textSecondary || '#D0D0D0',
+    color: '#4B5563',
     lineHeight: 19,
     flex: 1,
   },
@@ -235,7 +235,7 @@ const s = StyleSheet.create({
   },
   footerText: {
     fontSize: 12,
-    color: C.textMuted || '#8E8E93',
+    color: '#6B7280',
     letterSpacing: 0.2,
   },
 });

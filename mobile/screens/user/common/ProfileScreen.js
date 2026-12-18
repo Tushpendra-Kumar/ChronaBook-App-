@@ -173,7 +173,7 @@ export default function ProfileScreen() {
               icon={Edit2}
               title="Rename Display Name"
               description="Change how your name appears"
-              color="#F0A500"
+              color="#111216"
               onPress={() => { setTempName(displayName); setRenameModal(true); }}
             />
             <View style={s.menuDivider} />
@@ -181,7 +181,7 @@ export default function ProfileScreen() {
               icon={ImageIcon}
               title="Profile Picture"
               description="Upload from your gallery"
-              color="#38BDF8"
+              color="#111216"
               onPress={handlePickImage}
             />
           </View>
@@ -198,7 +198,7 @@ export default function ProfileScreen() {
               icon={LogOut}
               title="Logout"
               description="Sign out of your account"
-              color="#F87171"
+              color="#DC2626"
               onPress={handleLogout}
             />
           </View>

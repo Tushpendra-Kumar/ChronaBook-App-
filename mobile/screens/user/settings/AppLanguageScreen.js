@@ -19,7 +19,7 @@ export default function AppLanguageScreen() {
               </View>
               <Text style={s.languageLabel}>English</Text>
             </View>
-            <Check size={20} color={C.gold} />
+            <Check size={20} color="#111216" />
           </TouchableOpacity>
         </View>
         <Text style={s.infoText}>Currently, the application is only available in English.</Text>
@@ -29,14 +29,14 @@ export default function AppLanguageScreen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#06080D' },
+  container: { flex: 1, backgroundColor: '#F5F5F7' },
   content: { padding: 20 },
-  sectionTitle: { color: C.textSecondary, fontSize: 12, fontWeight: '700', marginBottom: 16, letterSpacing: 1, textTransform: 'uppercase' },
-  languageCard: { backgroundColor: C.card, borderRadius: 12, borderWidth: 1, borderColor: C.border, overflow: 'hidden' },
+  sectionTitle: { color: '#6B7280', fontSize: 12, fontWeight: '700', marginBottom: 12, marginLeft: 4, letterSpacing: 1, textTransform: 'uppercase' },
+  languageCard: { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden' },
   languageRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16 },
   leftCol: { flexDirection: 'row', alignItems: 'center' },
-  radioOuter: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: C.gold, justifyContent: 'center', alignItems: 'center', marginRight: 16 },
-  radioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: C.gold },
-  languageLabel: { color: C.white, fontSize: 16, fontWeight: '500' },
-  infoText: { color: C.textSecondary, fontSize: 12, marginTop: 16, textAlign: 'center' }
+  radioOuter: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#111216', justifyContent: 'center', alignItems: 'center', marginRight: 16 },
+  radioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#111216' },
+  languageLabel: { color: '#111216', fontSize: 16, fontWeight: '600' },
+  infoText: { color: '#6B7280', fontSize: 12.5, marginTop: 16, textAlign: 'center' }
 });

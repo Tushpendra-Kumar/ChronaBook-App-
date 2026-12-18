@@ -51,62 +51,65 @@ export default function AccountPrivacyScreen({ navigation }) {
       <ParticleBackground />
       
       <ScrollView contentContainerStyle={s.content}>
-        
-        <View style={s.settingRow}>
-          <View style={s.settingTextInfo}>
-            <Text style={s.settingTitle}>Show Profile to Family</Text>
-            <Text style={s.settingDesc}>Allow family members to see your profile details.</Text>
+        <View style={s.card}>
+          <View style={s.settingRow}>
+            <View style={s.settingTextInfo}>
+              <Text style={s.settingTitle}>Show Profile to Family</Text>
+              <Text style={s.settingDesc}>Allow family members to see your profile details.</Text>
+            </View>
+            <Switch 
+              value={showProfile} 
+              onValueChange={(val) => handleToggle('profile', val)} 
+              trackColor={{ false: '#D1D5DB', true: '#111216' }}
+              thumbColor="#FFFFFF"
+              disabled={loading}
+            />
           </View>
-          <Switch 
-            value={showProfile} 
-            onValueChange={(val) => handleToggle('profile', val)} 
-            trackColor={{ false: '#333', true: C.gold || '#ffd700' }}
-            thumbColor={showProfile ? '#000' : '#f4f3f4'}
-            disabled={loading}
-          />
-        </View>
 
-        <View style={s.settingRow}>
-          <View style={s.settingTextInfo}>
-            <Text style={s.settingTitle}>Show Activity</Text>
-            <Text style={s.settingDesc}>Display your recent expense activity to others.</Text>
+          <View style={s.divider} />
+
+          <View style={s.settingRow}>
+            <View style={s.settingTextInfo}>
+              <Text style={s.settingTitle}>Show Activity</Text>
+              <Text style={s.settingDesc}>Display your recent expense activity to others.</Text>
+            </View>
+            <Switch 
+              value={showActivity} 
+              onValueChange={(val) => handleToggle('activity', val)} 
+              trackColor={{ false: '#D1D5DB', true: '#111216' }}
+              thumbColor="#FFFFFF"
+              disabled={loading}
+            />
           </View>
-          <Switch 
-            value={showActivity} 
-            onValueChange={(val) => handleToggle('activity', val)} 
-            trackColor={{ false: '#333', true: C.gold || '#ffd700' }}
-            thumbColor={showActivity ? '#000' : '#f4f3f4'}
-            disabled={loading}
-          />
-        </View>
 
-        <View style={s.settingRow}>
-          <View style={s.settingTextInfo}>
-            <Text style={s.settingTitle}>Allow Tagging</Text>
-            <Text style={s.settingDesc}>Let others tag you in split transactions.</Text>
+          <View style={s.divider} />
+
+          <View style={s.settingRow}>
+            <View style={s.settingTextInfo}>
+              <Text style={s.settingTitle}>Allow Tagging</Text>
+              <Text style={s.settingDesc}>Let others tag you in split transactions.</Text>
+            </View>
+            <Switch 
+              value={allowTags} 
+              onValueChange={(val) => handleToggle('tags', val)} 
+              trackColor={{ false: '#D1D5DB', true: '#111216' }}
+              thumbColor="#FFFFFF"
+              disabled={loading}
+            />
           </View>
-          <Switch 
-            value={allowTags} 
-            onValueChange={(val) => handleToggle('tags', val)} 
-            trackColor={{ false: '#333', true: C.gold || '#ffd700' }}
-            thumbColor={allowTags ? '#000' : '#f4f3f4'}
-            disabled={loading}
-          />
         </View>
-
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: 'transparent' },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: C.border || '#333' },
-  backBtn: { padding: 4 },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: C.white, marginLeft: 16 },
+  safeArea: { flex: 1, backgroundColor: '#F5F5F7' },
   content: { padding: 20 },
-  settingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: '#333' },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden' },
+  settingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
+  divider: { height: 1, backgroundColor: '#E5E7EB', marginLeft: 16 },
   settingTextInfo: { flex: 1, paddingRight: 16 },
-  settingTitle: { fontSize: 16, fontWeight: '600', color: C.white, marginBottom: 4 },
-  settingDesc: { fontSize: 12, color: C.textSecondary || '#aaa', lineHeight: 18 }
+  settingTitle: { fontSize: 15.5, fontWeight: '600', color: '#111216', marginBottom: 4 },
+  settingDesc: { fontSize: 12.5, color: '#6B7280', lineHeight: 18 }
 });

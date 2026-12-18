@@ -138,17 +138,17 @@ export default function ContactAdminScreen() {
           disabled={loading}
         >
           {loading ? (
-            <ActivityIndicator color="#000" />
+            <ActivityIndicator color="#FFFFFF" />
           ) : (
             <>
-              <MessageSquare size={20} color={'#000'} style={s.submitIcon} />
+              <MessageSquare size={20} color="#FFFFFF" style={s.submitIcon} />
               <Text style={s.submitText}>Send Message</Text>
             </>
           )}
         </TouchableOpacity>
 
         {fetching ? (
-          <ActivityIndicator color={C.gold} style={{marginTop: 40}} />
+          <ActivityIndicator color="#111216" style={{marginTop: 40}} />
         ) : messages.length > 0 ? (
           <View style={s.historyContainer}>
             <Text style={s.historyTitle}>Past Messages</Text>
@@ -156,7 +156,7 @@ export default function ContactAdminScreen() {
               <View key={m.id} style={s.historyCard}>
                 <View style={s.historyHeader}>
                   <Text style={s.historySubject}>{m.subject}</Text>
-                  <Text style={s.historyStatus(m.status)}>{m.status === 'REPLIED' ? 'Replied' : 'Pending'}</Text>
+                  <Text style={s.historyStatus(m.status)}>{m.status === 'REPLIED' ? 'Replied' : 'Sent'}</Text>
                 </View>
                 <Text style={s.historyDate}>{formatDate(m.createdAt)}</Text>
                 <Text style={s.historyMessage}>{m.message}</Text>
@@ -178,26 +178,26 @@ export default function ContactAdminScreen() {
 }
 
 const s = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: 'transparent' },
-  content: { padding: 20 },
-  description: { fontSize: 14, color: C.textSecondary || '#aaa', marginBottom: 24, lineHeight: 20 },
-  label: { fontSize: 14, color: C.textSecondary || '#aaa', marginBottom: 8 },
-  input: { backgroundColor: '#111', borderWidth: 1, borderColor: '#333', borderRadius: 8, color: C.white, padding: 16, fontSize: 16, marginBottom: 16, outlineStyle: 'none' },
+  safeArea: { flex: 1, backgroundColor: '#F5F5F7' },
+  content: { padding: 20, paddingBottom: 40 },
+  description: { fontSize: 14, color: '#6B7280', marginBottom: 24, lineHeight: 20 },
+  label: { fontSize: 13, fontWeight: '700', color: '#6B7280', marginBottom: 8 },
+  input: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 14, color: '#111216', padding: 16, fontSize: 16, marginBottom: 16, outlineStyle: 'none' },
   textArea: { height: 160, paddingTop: 16 },
-  submitBtn: { backgroundColor: C.gold || '#ffd700', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 16, borderRadius: 8, marginTop: 8 },
+  submitBtn: { backgroundColor: '#111216', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 16, borderRadius: 14, marginTop: 8 },
   submitIcon: { marginRight: 8 },
-  submitText: { color: '#000', fontSize: 16, fontWeight: '700' },
-  errorText: { color: '#ff4d4d', fontSize: 14, marginBottom: 10, textAlign: 'center' },
-  successText: { color: '#4CAF50', fontSize: 14, marginBottom: 10, textAlign: 'center' },
-  historyContainer: { marginTop: 40 },
-  historyTitle: { color: C.white, fontSize: 18, fontWeight: '700', marginBottom: 16 },
-  historyCard: { backgroundColor: '#1A1A1A', borderRadius: 8, padding: 16, marginBottom: 16, borderWidth: 1, borderColor: '#333' },
+  submitText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  errorText: { color: '#DC2626', fontSize: 14, marginBottom: 10, textAlign: 'center' },
+  successText: { color: '#16A34A', fontSize: 14, marginBottom: 10, textAlign: 'center' },
+  historyContainer: { marginTop: 32 },
+  historyTitle: { color: '#111216', fontSize: 18, fontWeight: '700', marginBottom: 16 },
+  historyCard: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: '#E5E7EB' },
   historyHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 },
-  historySubject: { color: C.white, fontSize: 16, fontWeight: '600', flex: 1, marginRight: 8 },
-  historyStatus: (status) => ({ color: status === 'REPLIED' ? '#4CAF50' : '#FF9800', fontSize: 12, fontWeight: '600' }),
-  historyDate: { color: '#666', fontSize: 12, marginBottom: 12 },
-  historyMessage: { color: '#ccc', fontSize: 14, lineHeight: 20 },
-  replyBox: { marginTop: 16, padding: 12, backgroundColor: '#2A2A2A', borderRadius: 6, borderLeftWidth: 3, borderLeftColor: C.gold },
-  replyLabel: { color: C.gold, fontSize: 12, fontWeight: '700', marginBottom: 4 },
-  replyText: { color: '#eee', fontSize: 14, lineHeight: 20, marginBottom: 8 }
+  historySubject: { color: '#111216', fontSize: 16, fontWeight: '700', flex: 1, marginRight: 8 },
+  historyStatus: (status) => ({ color: status === 'REPLIED' ? '#16A34A' : '#6B7280', fontSize: 12, fontWeight: '700' }),
+  historyDate: { color: '#6B7280', fontSize: 12, marginBottom: 10 },
+  historyMessage: { color: '#374151', fontSize: 14, lineHeight: 20 },
+  replyBox: { marginTop: 14, padding: 12, backgroundColor: '#F5F5F7', borderRadius: 10, borderLeftWidth: 3, borderLeftColor: '#111216' },
+  replyLabel: { color: '#111216', fontSize: 12, fontWeight: '700', marginBottom: 4 },
+  replyText: { color: '#111216', fontSize: 14, lineHeight: 20, marginBottom: 8 }
 });

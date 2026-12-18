@@ -121,15 +121,15 @@ export default function ExpenseCategoriesScreen({ navigation }) {
           onSubmitEditing={handleAdd}
         />
         <TouchableOpacity style={s.addBtn} onPress={handleAdd} disabled={adding} activeOpacity={0.8}>
-          {adding ? <ActivityIndicator size="small" color="#000" /> : <Plus size={24} color="#000" />}
+          {adding ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Plus size={24} color="#FFFFFF" />}
         </TouchableOpacity>
       </View>
 
       {errorMsg ? <Text style={s.errorText}>{errorMsg}</Text> : null}
 
-      <ScrollView contentContainerStyle={s.list}>
+      <ScrollView contentContainerStyle={s.list} keyboardShouldPersistTaps="handled">
         {loading ? (
-          <ActivityIndicator size="large" color={C.gold} style={{ marginTop: 40 }} />
+          <ActivityIndicator size="large" color="#111216" style={{ marginTop: 40 }} />
         ) : categories.length === 0 ? (
           <Text style={s.emptyText}>No custom categories added yet.</Text>
         ) : (
@@ -137,7 +137,7 @@ export default function ExpenseCategoriesScreen({ navigation }) {
             <View key={c.id} style={s.catRow}>
               <Text style={s.catName}>{c.name}</Text>
               <TouchableOpacity style={s.delBtn} onPress={() => handleDelete(c.id, c.name)}>
-                <Trash2 size={20} color="#ff4444" />
+                <Trash2 size={20} color="#DC2626" />
               </TouchableOpacity>
             </View>
           ))
@@ -148,14 +148,14 @@ export default function ExpenseCategoriesScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#06080D' },
+  safeArea: { flex: 1, backgroundColor: '#F5F5F7' },
   addSection: { flexDirection: 'row', padding: 20, gap: 12 },
-  input: { flex: 1, height: 52, backgroundColor: 'rgba(17, 21, 30, 0.85)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.12)', borderRadius: 12, color: C.white, paddingHorizontal: 16, fontSize: 16 },
-  addBtn: { backgroundColor: C.gold || '#F0A500', width: 52, height: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  errorText: { color: '#ff4444', textAlign: 'center', marginHorizontal: 20, marginBottom: 10 },
+  input: { flex: 1, height: 52, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 14, color: '#111216', paddingHorizontal: 16, fontSize: 16 },
+  addBtn: { backgroundColor: '#111216', width: 52, height: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  errorText: { color: '#DC2626', textAlign: 'center', marginHorizontal: 20, marginBottom: 10 },
   list: { padding: 20, paddingTop: 0 },
-  catRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1a1a1a', padding: 16, borderRadius: 8, marginBottom: 12, borderWidth: 1, borderColor: '#333' },
-  catName: { flex: 1, color: C.white, fontSize: 16, fontWeight: '500' },
+  catRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', padding: 16, borderRadius: 14, marginBottom: 12, borderWidth: 1, borderColor: '#E5E7EB' },
+  catName: { flex: 1, color: '#111216', fontSize: 16, fontWeight: '600' },
   delBtn: { padding: 8, marginRight: -8 },
-  emptyText: { color: C.textSecondary || '#aaa', textAlign: 'center', marginTop: 40, fontSize: 14 }
+  emptyText: { color: '#6B7280', textAlign: 'center', marginTop: 40, fontSize: 14 }
 });

@@ -35,10 +35,10 @@ export default function RecycleBinScreen({ navigation }) {
   };
 
   const getFileIcon = (type) => {
-    if (type.includes('image')) return <ImageIcon size={24} color="#42A5F5" />;
-    if (type.includes('video')) return <Video size={24} color="#EC407A" />;
-    if (type.includes('pdf')) return <FileWarning size={24} color="#EF5350" />;
-    return <FileText size={24} color={C.textSecondary} />;
+    if (type.includes('image')) return <ImageIcon size={24} color="#111216" />;
+    if (type.includes('video')) return <Video size={24} color="#111216" />;
+    if (type.includes('pdf')) return <FileWarning size={24} color="#DC2626" />;
+    return <FileText size={24} color="#6B7280" />;
   };
 
   const handleRestore = async (item) => {
@@ -110,7 +110,7 @@ export default function RecycleBinScreen({ navigation }) {
       <ScrollView contentContainerStyle={s.list}>
         {items.length === 0 && !loading ? (
           <View style={s.emptyState}>
-            <Trash2 size={48} color="#333" />
+            <Trash2 size={48} color="#DC2626" />
             <Text style={s.emptyText}>Recycle Bin is empty.</Text>
           </View>
         ) : (
@@ -125,11 +125,11 @@ export default function RecycleBinScreen({ navigation }) {
               </View>
               <View style={s.actions}>
                 <TouchableOpacity style={s.restoreBtn} onPress={() => handleRestore(item)}>
-                  <RefreshCcw size={16} color="#fff" />
+                  <RefreshCcw size={16} color="#FFFFFF" />
                   <Text style={s.restoreText}>Restore</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={s.deleteBtn} onPress={() => confirmDelete(item)}>
-                  <Trash2 size={16} color="#ff4444" />
+                  <Trash2 size={16} color="#DC2626" />
                 </TouchableOpacity>
               </View>
             </View>
@@ -141,22 +141,22 @@ export default function RecycleBinScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#06080D' },
+  container: { flex: 1, backgroundColor: '#F5F5F7' },
   headerContainer: { padding: 20, paddingBottom: 10 },
-  subText: { color: C.textSecondary, fontSize: 13, lineHeight: 18 },
+  subText: { color: '#6B7280', fontSize: 13, lineHeight: 18 },
   list: { padding: 20 },
-  card: { backgroundColor: '#1a1a1a', borderRadius: 12, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: '#333' },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: '#E5E7EB' },
   cardRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
-  iconBox: { width: 48, height: 48, borderRadius: 8, backgroundColor: '#2a2a2a', justifyContent: 'center', alignItems: 'center', marginRight: 16 },
+  iconBox: { width: 48, height: 48, borderRadius: 12, backgroundColor: '#F2F2F7', justifyContent: 'center', alignItems: 'center', marginRight: 16 },
   cardDetails: { flex: 1 },
-  fileName: { color: '#fff', fontSize: 16, fontWeight: '500', marginBottom: 4 },
-  fileMeta: { color: '#888', fontSize: 12 },
-  actions: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#333', paddingTop: 12 },
-  restoreBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#333', paddingVertical: 8, paddingHorizontal: 16, borderRadius: 6 },
-  restoreText: { color: '#fff', fontSize: 14, marginLeft: 8, fontWeight: '500' },
-  deleteBtn: { padding: 8 },
+  fileName: { color: '#111216', fontSize: 16, fontWeight: '700', marginBottom: 4 },
+  fileMeta: { color: '#6B7280', fontSize: 12 },
+  actions: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#F2F2F7', paddingTop: 12 },
+  restoreBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#111216', paddingVertical: 8, paddingHorizontal: 16, borderRadius: 10 },
+  restoreText: { color: '#FFFFFF', fontSize: 14, marginLeft: 8, fontWeight: '700' },
+  deleteBtn: { padding: 8, backgroundColor: '#FEF2F2', borderRadius: 10 },
   emptyState: { alignItems: 'center', marginTop: 60 },
-  emptyText: { color: '#666', marginTop: 16, fontSize: 16 },
-  devBtn: { backgroundColor: '#FF9800', margin: 20, marginBottom: 0, padding: 12, borderRadius: 8, alignItems: 'center' },
+  emptyText: { color: '#6B7280', marginTop: 16, fontSize: 16, fontWeight: '600' },
+  devBtn: { backgroundColor: '#111216', margin: 20, marginBottom: 0, padding: 12, borderRadius: 10, alignItems: 'center' },
   devBtnText: { color: '#fff', fontWeight: 'bold' }
 });

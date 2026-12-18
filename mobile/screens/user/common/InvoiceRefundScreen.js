@@ -111,13 +111,13 @@ export default function InvoiceRefundScreen({ navigation }) {
       <ScrollView
         contentContainerStyle={s.scroll}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.gold} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#111216" />}
       >
         {/* Entitlement Summary Card */}
         <View style={s.summaryCard}>
           <View style={s.summaryRow}>
             <View style={s.summaryIcon}>
-              <ReceiptText size={22} color={C.gold} />
+              <ReceiptText size={22} color="#111216" />
             </View>
             <View style={{ flex: 1, marginLeft: 12 }}>
               <Text style={s.summaryTitle}>
@@ -188,7 +188,7 @@ export default function InvoiceRefundScreen({ navigation }) {
 
                 {ticket?.status && (
                   <View style={s.ticketBanner}>
-                    <Clock size={14} color={C.gold} />
+                    <Clock size={14} color="#111216" />
                     <Text style={s.ticketBannerText}>Refund Ticket Status: {ticket.status}</Text>
                   </View>
                 )}
@@ -221,7 +221,7 @@ export default function InvoiceRefundScreen({ navigation }) {
                     }}
                     activeOpacity={0.8}
                   >
-                    <RotateCcw size={15} color={C.gold} />
+                    <RotateCcw size={15} color="#111216" />
                     <Text style={s.refundBtnText}>
                       {ticket ? 'Send Follow-Up Reply' : 'Request 7-Day Refund'}
                     </Text>
@@ -271,10 +271,10 @@ export default function InvoiceRefundScreen({ navigation }) {
                 activeOpacity={0.85}
               >
                 {submitting ? (
-                  <ActivityIndicator color="#000" size="small" />
+                  <ActivityIndicator color="#FFFFFF" size="small" />
                 ) : (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Send size={15} color="#000" />
+                    <Send size={15} color="#FFFFFF" />
                     <Text style={s.submitBtnText}>Submit to Support</Text>
                   </View>
                 )}
@@ -288,98 +288,98 @@ export default function InvoiceRefundScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
   scroll: { padding: 16, paddingBottom: 40 },
   summaryCard: {
-    backgroundColor: 'rgba(17, 21, 30, 0.85)',
+    backgroundColor: '#FFFFFF',
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: 'rgba(240, 165, 0, 0.3)',
+    borderColor: '#E5E7EB',
     marginBottom: 20,
   },
   summaryRow: { flexDirection: 'row', alignItems: 'center' },
   summaryIcon: {
     width: 44, height: 44, borderRadius: 14,
-    backgroundColor: 'rgba(240, 165, 0, 0.14)',
-    borderWidth: 1, borderColor: 'rgba(240, 165, 0, 0.3)',
+    backgroundColor: '#F2F2F7',
+    borderWidth: 1, borderColor: '#E5E7EB',
     alignItems: 'center', justifyContent: 'center',
   },
-  summaryTitle: { color: '#FFFFFF', fontSize: 16.5, fontWeight: '700' },
-  summarySub: { color: '#636366', fontSize: 12.5, marginTop: 2 },
+  summaryTitle: { color: '#111216', fontSize: 16.5, fontWeight: '700' },
+  summarySub: { color: '#6B7280', fontSize: 12.5, marginTop: 2 },
   sectionTitle: {
-    color: '#636366', fontSize: 11, fontWeight: '600',
+    color: '#6B7280', fontSize: 11, fontWeight: '700',
     letterSpacing: 0.6, marginBottom: 10, marginLeft: 4,
   },
   emptyCard: {
-    backgroundColor: 'rgba(17, 21, 30, 0.85)',
+    backgroundColor: '#FFFFFF',
     borderRadius: 18, padding: 28, alignItems: 'center',
-    borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1, borderColor: '#E5E7EB',
   },
-  emptyTitle: { color: '#FFFFFF', fontSize: 16.5, fontWeight: '700', marginTop: 12 },
-  emptySub: { color: '#636366', fontSize: 13, textAlign: 'center', marginTop: 6, lineHeight: 19 },
+  emptyTitle: { color: '#111216', fontSize: 16.5, fontWeight: '700', marginTop: 12 },
+  emptySub: { color: '#6B7280', fontSize: 13, textAlign: 'center', marginTop: 6, lineHeight: 19 },
   upgradeBtn: {
-    marginTop: 18, backgroundColor: C.gold, paddingHorizontal: 18,
+    marginTop: 18, backgroundColor: '#111216', paddingHorizontal: 18,
     paddingVertical: 12, borderRadius: 14, minHeight: 44, justifyContent: 'center',
   },
-  upgradeBtnText: { color: '#000', fontWeight: '700', fontSize: 14 },
+  upgradeBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 },
   invoiceCard: {
-    backgroundColor: 'rgba(17, 21, 30, 0.85)',
+    backgroundColor: '#FFFFFF',
     borderRadius: 18, padding: 16, marginBottom: 12,
-    borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1, borderColor: '#E5E7EB',
   },
   invTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  invOrderId: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
-  invDate: { color: '#636366', fontSize: 12, marginTop: 2 },
+  invOrderId: { color: '#111216', fontSize: 15, fontWeight: '700' },
+  invDate: { color: '#6B7280', fontSize: 12, marginTop: 2 },
   statusPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, borderWidth: 1 },
   statusPillText: { fontSize: 11, fontWeight: '700' },
   invMetaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 },
-  invPlan: { color: '#D0D0D0', fontSize: 13.5, fontWeight: '500' },
-  invAmt: { color: C.gold, fontSize: 17, fontWeight: '700' },
-  invRef: { color: '#636366', fontSize: 12, marginTop: 6 },
+  invPlan: { color: '#4B5563', fontSize: 13.5, fontWeight: '600' },
+  invAmt: { color: '#111216', fontSize: 17, fontWeight: '800' },
+  invRef: { color: '#6B7280', fontSize: 12, marginTop: 6 },
   ticketBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: 'rgba(240, 165, 0, 0.10)', borderRadius: 10,
+    backgroundColor: '#F2F2F7', borderRadius: 10,
     paddingHorizontal: 10, paddingVertical: 7, marginTop: 10,
   },
-  ticketBannerText: { color: C.gold, fontSize: 12, fontWeight: '600' },
+  ticketBannerText: { color: '#111216', fontSize: 12, fontWeight: '700' },
   replyBox: {
     marginTop: 12, paddingTop: 10,
-    borderTopWidth: 1, borderTopColor: 'rgba(255, 255, 255, 0.06)',
+    borderTopWidth: 1, borderTopColor: '#E5E7EB',
   },
-  replyHeading: { color: '#636366', fontSize: 10.5, fontWeight: '600', letterSpacing: 0.5, marginBottom: 8 },
+  replyHeading: { color: '#6B7280', fontSize: 10.5, fontWeight: '700', letterSpacing: 0.5, marginBottom: 8 },
   msgItem: { borderRadius: 12, padding: 10, marginBottom: 6, borderWidth: 1 },
-  msgAdmin: { backgroundColor: 'rgba(240, 165, 0, 0.09)', borderColor: 'rgba(240, 165, 0, 0.25)' },
-  msgUser: { backgroundColor: 'rgba(255, 255, 255, 0.04)', borderColor: 'rgba(255, 255, 255, 0.08)' },
-  msgSender: { color: C.gold, fontSize: 11, fontWeight: '700', marginBottom: 2 },
-  msgText: { color: '#FFFFFF', fontSize: 13, lineHeight: 18 },
+  msgAdmin: { backgroundColor: '#F5F5F7', borderColor: '#D1D5DB' },
+  msgUser: { backgroundColor: '#FFFFFF', borderColor: '#E5E7EB' },
+  msgSender: { color: '#111216', fontSize: 11, fontWeight: '700', marginBottom: 2 },
+  msgText: { color: '#374151', fontSize: 13, lineHeight: 18 },
   refundBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     marginTop: 12, borderRadius: 12, minHeight: 44,
-    backgroundColor: 'rgba(240, 165, 0, 0.12)',
-    borderWidth: 1, borderColor: 'rgba(240, 165, 0, 0.35)',
+    backgroundColor: '#F2F2F7',
+    borderWidth: 1, borderColor: '#E5E7EB',
   },
-  refundBtnText: { color: C.gold, fontSize: 13.5, fontWeight: '700' },
+  refundBtnText: { color: '#111216', fontSize: 13.5, fontWeight: '700' },
   modalBackdrop: {
-    flex: 1, backgroundColor: 'rgba(0,0,0,0.8)',
+    flex: 1, backgroundColor: 'rgba(0,0,0,0.55)',
     justifyContent: 'center', alignItems: 'center', padding: 20,
   },
   modalCard: {
-    backgroundColor: '#11151E', borderRadius: 20, padding: 20,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: '#FFFFFF', borderRadius: 20, padding: 20,
+    borderWidth: 1, borderColor: '#E5E7EB',
   },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  modalTitle: { color: '#FFFFFF', fontSize: 17, fontWeight: '700' },
+  modalTitle: { color: '#111216', fontSize: 17, fontWeight: '800' },
   closeBtn: { padding: 6 },
-  modalSub: { color: '#636366', fontSize: 12.5, marginBottom: 12 },
+  modalSub: { color: '#6B7280', fontSize: 12.5, marginBottom: 12 },
   textArea: {
-    backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 14,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)',
-    color: '#FFFFFF', fontSize: 14, padding: 12, minHeight: 96, textAlignVertical: 'top',
+    backgroundColor: '#F5F5F7', borderRadius: 14,
+    borderWidth: 1, borderColor: '#E5E7EB',
+    color: '#111216', fontSize: 14, padding: 12, minHeight: 96, textAlignVertical: 'top',
   },
   submitBtn: {
-    backgroundColor: C.gold, borderRadius: 14, minHeight: 46,
+    backgroundColor: '#111216', borderRadius: 14, minHeight: 46,
     justifyContent: 'center', alignItems: 'center', marginTop: 14,
   },
-  submitBtnText: { color: '#000', fontSize: 14.5, fontWeight: '700' },
+  submitBtnText: { color: '#FFFFFF', fontSize: 14.5, fontWeight: '700' },
 });

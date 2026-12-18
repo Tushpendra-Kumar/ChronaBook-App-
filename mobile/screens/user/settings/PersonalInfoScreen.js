@@ -1,6 +1,7 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, SafeAreaView, ScrollView, ActivityIndicator, Alert } from 'react-native';
-import { ArrowLeft, Save, CheckCircle2 } from 'lucide-react-native';
+import { Save, CheckCircle2 } from 'lucide-react-native';
+import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthContext } from '../../../context/AuthContext';
 import { C } from '../../../constants/theme';
@@ -8,6 +9,7 @@ import ParticleBackground from '../../../components/ParticleBackground';
 
 export default function PersonalInfoScreen({ navigation }) {
   const { user, updateUserProfile } = useContext(AuthContext);
+  const keyboardHeight = useKeyboardHeight();
   
   // Initialize with display_name if it exists, otherwise fallback to full_name
   const initialName = user?.display_name || user?.full_name || '';
@@ -78,14 +80,7 @@ export default function PersonalInfoScreen({ navigation }) {
     <SafeAreaView style={s.safeArea}>
       <ParticleBackground />
       
-      {/* Centered Header */}
-      <View style={s.header}>
-        <View style={s.placeholder} />
-        <Text style={s.headerTitle}>Personal Information</Text>
-        <View style={s.placeholder} />
-      </View>
-      
-      <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[s.content, { paddingBottom: 40 + keyboardHeight }]} keyboardShouldPersistTaps="handled">
         
         {/* Read-only Info Card */}
         <View style={s.infoCard}>
@@ -130,9 +125,9 @@ export default function PersonalInfoScreen({ navigation }) {
           activeOpacity={0.8}
         >
           {isSaving ? (
-            <ActivityIndicator color="#000" style={s.btnIcon} />
+            <ActivityIndicator color="#FFFFFF" style={s.btnIcon} />
           ) : (
-            <Save size={20} color={'#000'} style={s.btnIcon} />
+            <Save size={20} color="#FFFFFF" style={s.btnIcon} />
           )}
           <Text style={s.saveBtnText}>{isSaving ? 'Saving...' : 'Save Changes'}</Text>
         </TouchableOpacity>
@@ -143,57 +138,44 @@ export default function PersonalInfoScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: C.bg }, // Matching global dark background
-  header: { 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    justifyContent: 'space-between',
-    paddingHorizontal: 20, 
-    paddingTop: 16, 
-    paddingBottom: 16, 
-    borderBottomWidth: 1, 
-    borderBottomColor: '#222' 
-  },
-  backBtn: { padding: 4 },
-  placeholder: { width: 32 }, // Matches back button width to center title perfectly
-  headerTitle: { fontSize: 18, fontWeight: 'bold', color: C.white, textAlign: 'center' },
+  safeArea: { flex: 1, backgroundColor: '#F5F5F7' },
   content: { padding: 20, paddingBottom: 40 },
   infoCard: { 
-    backgroundColor: '#111', 
+    backgroundColor: '#FFFFFF', 
     padding: 20, 
-    borderRadius: 16, 
-    marginBottom: 30,
+    borderRadius: 18, 
+    marginBottom: 24,
     borderWidth: 1,
-    borderColor: '#222'
+    borderColor: '#E5E7EB'
   },
-  label: { color: C.textSecondary || '#aaa', fontSize: 12, marginBottom: 4, marginTop: 14 },
-  value: { color: C.white, fontSize: 16, fontWeight: 'bold' },
+  label: { color: '#6B7280', fontSize: 12, fontWeight: '600', marginBottom: 4, marginTop: 14 },
+  value: { color: '#111216', fontSize: 16, fontWeight: '700' },
   formGroup: { marginBottom: 24 },
-  formLabel: { color: C.textSecondary || '#aaa', fontSize: 13, marginBottom: 8, fontWeight: 'bold' },
+  formLabel: { color: '#6B7280', fontSize: 13, marginBottom: 8, fontWeight: '700' },
   input: { 
-    backgroundColor: '#111', 
-    color: C.white, 
-    borderRadius: 12, 
+    backgroundColor: '#FFFFFF', 
+    color: '#111216', 
+    borderRadius: 14, 
     padding: 16, 
     fontSize: 16, 
     borderWidth: 1, 
-    borderColor: '#333',
+    borderColor: '#E5E7EB',
     outlineStyle: 'none'
   },
-  inputError: { borderColor: C.error || '#ef4444' },
-  errorText: { color: C.error || '#ef4444', fontSize: 12, marginTop: 8, fontWeight: 'bold' },
+  inputError: { borderColor: '#DC2626' },
+  errorText: { color: '#DC2626', fontSize: 12, marginTop: 8, fontWeight: '700' },
   successBox: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
-  successText: { color: C.success || '#4ade80', fontSize: 12, fontWeight: 'bold' },
+  successText: { color: '#16A34A', fontSize: 12, fontWeight: '700' },
   saveBtn: { 
-    backgroundColor: C.gold || '#F5A900', 
+    backgroundColor: '#111216', 
     flexDirection: 'row', 
     alignItems: 'center', 
     justifyContent: 'center', 
     padding: 16, 
-    borderRadius: 12,
+    borderRadius: 14,
     elevation: 2
   },
   saveBtnDisabled: { opacity: 0.7 },
   btnIcon: { marginRight: 8 },
-  saveBtnText: { color: '#000', fontSize: 16, fontWeight: 'bold' }
+  saveBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' }
 });
