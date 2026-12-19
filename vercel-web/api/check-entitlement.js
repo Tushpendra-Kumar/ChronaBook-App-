@@ -27,11 +27,13 @@ module.exports = async function handler(req, res) {
       .map((d) => ({ id: d.id, ...d.data() }))
       .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
 
-    // Reconcile most recent PENDING order with Cashfree PG in case webhook was delayed
-    const latestPending = invoices.find((i) => String(i.status || '').toUpperCase() === 'PENDING');
-    if (latestPending?.orderId) {
+    // Reconcile most recent PAID or PENDING order with Cashfree PG (detects both completions and direct Cashfree refunds)
+    const latestToReconcile =
+      invoices.find((i) => String(i.status || '').toUpperCase() === 'PAID') ||
+      invoices.find((i) => String(i.status || '').toUpperCase() === 'PENDING');
+    if (latestToReconcile?.orderId) {
       try {
-        await reconcileOrderWithCashfree(latestPending.orderId, { customerEmail: emailLower });
+        await reconcileOrderWithCashfree(latestToReconcile.orderId, { customerEmail: emailLower });
         const refreshedTx = await db
           .collection('payment_transactions')
           .where('customerEmail', '==', emailLower)
