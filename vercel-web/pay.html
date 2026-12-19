@@ -124,7 +124,7 @@
         if (data.success && data.status === 'PAID') {
           const email = data.transaction?.customerEmail || params.get('email') || '';
           titleEl.textContent = 'Payment Successful!';
-          subEl.textContent = 'ChronaBook Lifetime Pro is now unlocked.';
+          subEl.textContent = 'ChronaBook Lifetime Pro is now unlocked. Switch back to the ChronaBook app to continue.';
           okBox.textContent = 'Order ' + orderId + ' verified (' + email + ').';
           okBox.style.display = 'block';
           if (window.ReactNativeWebView) {

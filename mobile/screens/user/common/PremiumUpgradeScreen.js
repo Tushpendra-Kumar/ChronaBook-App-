@@ -1,4 +1,4 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -13,6 +13,7 @@ import {
   Modal,
   Linking,
   StatusBar,
+  AppState,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -33,9 +34,34 @@ import { C } from '../../../constants/theme';
 import { AuthContext } from '../../../context/AuthContext';
 import { PAYMENT_CONFIG } from '../../../config/paymentConfig';
 import {
+  createCashfreeCheckoutOrder,
   verifyCashfreeOrder,
   openUpiDeepLinkSafely,
 } from '../../../services/paymentService';
+
+let CFPaymentGatewayService = null;
+let CFEnvironment = null;
+let CFSession = null;
+let CFDropCheckoutPayment = null;
+let CFPaymentComponentBuilder = null;
+let CFPaymentModes = null;
+let CFThemeBuilder = null;
+
+if (Platform.OS !== 'web') {
+  try {
+    const cfSdk = require('react-native-cashfree-pg-sdk');
+    const cfContract = require('cashfree-pg-api-contract');
+    CFPaymentGatewayService = cfSdk.CFPaymentGatewayService;
+    CFEnvironment = cfContract.CFEnvironment;
+    CFSession = cfContract.CFSession;
+    CFDropCheckoutPayment = cfContract.CFDropCheckoutPayment;
+    CFPaymentComponentBuilder = cfContract.CFPaymentComponentBuilder;
+    CFPaymentModes = cfContract.CFPaymentModes;
+    CFThemeBuilder = cfContract.CFThemeBuilder;
+  } catch (e) {
+    CFPaymentGatewayService = null;
+  }
+}
 
 let NativeWebView = null;
 if (Platform.OS !== 'web') {
@@ -55,10 +81,64 @@ export default function PremiumUpgradeScreen({ navigation }) {
 
   const [phone, setPhone] = useState(user?.phone || '');
   const [loading, setLoading] = useState(false);
+  const [paying, setPaying] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState(null);
+  const awaitingBrowserPaymentRef = useRef(false);
 
   const isAlreadyPremium = Boolean(user?.is_premium);
   const amount = PAYMENT_CONFIG.amount || 5;
+
+  useEffect(() => {
+    if (Platform.OS === 'web' || !CFPaymentGatewayService?.setCallback) return;
+
+    CFPaymentGatewayService.setCallback({
+      onVerify: async (orderID) => {
+        setPaying(true);
+        try {
+          const res = await verifyCashfreeOrder(orderID, user?.email);
+          if (res?.status === 'PAID') {
+            await activateLifetimePremium({ orderId: orderID, activatedAt: new Date().toISOString() });
+            Alert.alert('🎉 Lifetime VIP Activated!', `Order ${orderID} verified via Cashfree PG. All Premium tools & Pro Logo are now unlocked!`);
+          } else {
+            await refreshEntitlement();
+            Alert.alert('Payment Status', `Order ${orderID} status: ${res?.status || 'PENDING'}.`);
+          }
+        } catch (err) {
+          Alert.alert('Verification', err?.message || 'Unable to verify order right now. Tap Sync to refresh.');
+        } finally {
+          setPaying(false);
+        }
+      },
+      onError: (error, orderID) => {
+        setPaying(false);
+        const msg = error?.message || error?.getMessage?.() || 'Payment was cancelled or could not be completed.';
+        Alert.alert('Payment Incomplete', msg);
+      },
+    });
+
+    return () => {
+      try {
+        CFPaymentGatewayService.removeCallback?.();
+      } catch {}
+    };
+  }, [user?.email, activateLifetimePremium, refreshEntitlement]);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', async (nextState) => {
+      if (nextState === 'active' && awaitingBrowserPaymentRef.current) {
+        awaitingBrowserPaymentRef.current = false;
+        setLoading(true);
+        try {
+          const synced = await refreshEntitlement();
+          if (synced?.isPremium) {
+            Alert.alert('🎉 Lifetime VIP Activated!', 'Your payment is verified and all Premium features + Pro Logo are now unlocked!');
+          }
+        } catch {}
+        setLoading(false);
+      }
+    });
+    return () => sub?.remove?.();
+  }, [refreshEntitlement]);
 
   const buildCheckoutUrl = () => {
     const cleanPhone = String(user?.phone || '').replace(/\D/g, '').slice(-10);
@@ -72,20 +152,70 @@ export default function PremiumUpgradeScreen({ navigation }) {
     return `${PAYMENT_CONFIG.vercelBaseUrl}/pay?${qs.toString()}`;
   };
 
-  const handleOpenCashfreeCheckout = () => {
+  const handleOpenCashfreeCheckout = async () => {
+    if (paying) return;
     const cleanEmail = String(user?.email || '').trim().toLowerCase();
     if (!cleanEmail || !cleanEmail.includes('@')) {
       Alert.alert('Account Required', 'Please sign in with a valid email account before upgrading.');
       return;
     }
-    const url = buildCheckoutUrl();
-    if (Platform.OS === 'web' || !NativeWebView) {
-      Linking.openURL(url).catch(() => {
-        Alert.alert('Checkout URL', `Open in browser:\n${url}`);
-      });
-      return;
+
+    // 100% In-App Native Cashfree Android SDK Checkout
+    if (Platform.OS !== 'web' && CFPaymentGatewayService && CFSession && CFEnvironment) {
+      setPaying(true);
+      try {
+        const cleanPhone = String(user?.phone || '').replace(/\D/g, '').slice(-10);
+        const order = await createCashfreeCheckoutOrder({
+          customerName: user?.full_name || 'ChronaBook User',
+          customerEmail: cleanEmail,
+          customerPhone: cleanPhone.length === 10 ? cleanPhone : '9999999999',
+          uid: user?.user_id || cleanEmail,
+        });
+
+        const cfEnv = order?.env === 'sandbox' ? CFEnvironment.SANDBOX : CFEnvironment.PRODUCTION;
+        const session = new CFSession(order.paymentSessionId, order.orderId, cfEnv);
+
+        if (CFDropCheckoutPayment && CFPaymentComponentBuilder && CFPaymentModes && CFThemeBuilder && CFPaymentGatewayService.doPayment) {
+          const paymentModes = new CFPaymentComponentBuilder()
+            .add(CFPaymentModes.UPI)
+            .add(CFPaymentModes.CARD)
+            .add(CFPaymentModes.NB)
+            .add(CFPaymentModes.WALLET)
+            .build();
+          const theme = new CFThemeBuilder()
+            .setNavigationBarBackgroundColor('#111216')
+            .setNavigationBarTextColor('#FFFFFF')
+            .setButtonBackgroundColor('#111216')
+            .setButtonTextColor('#FFFFFF')
+            .setPrimaryTextColor('#111216')
+            .setSecondaryTextColor('#6B7280')
+            .build();
+          const dropPayment = new CFDropCheckoutPayment(session, paymentModes, theme);
+          CFPaymentGatewayService.doPayment(dropPayment);
+        } else {
+          CFPaymentGatewayService.doWebPayment(session);
+        }
+        return;
+      } catch (err) {
+        setPaying(false);
+        Alert.alert('Checkout Error', err?.message || 'Unable to start Cashfree payment.');
+        return;
+      }
     }
-    setCheckoutUrl(url);
+
+    // Web / Fallback
+    const url = buildCheckoutUrl();
+    awaitingBrowserPaymentRef.current = true;
+    try {
+      await Linking.openURL(url);
+    } catch {
+      awaitingBrowserPaymentRef.current = false;
+      if (Platform.OS !== 'web' && NativeWebView) {
+        setCheckoutUrl(url);
+      } else {
+        Alert.alert('Checkout URL', `Open in browser:\n${url}`);
+      }
+    }
   };
 
   const handleRestore = async () => {
@@ -225,13 +355,19 @@ export default function PremiumUpgradeScreen({ navigation }) {
                 Linked Email: {user?.email || 'Sign in to link account'}
               </Text>
               <TouchableOpacity
-                style={s.payBtn}
+                style={[s.payBtn, paying && { opacity: 0.7 }]}
                 onPress={handleOpenCashfreeCheckout}
+                disabled={paying}
                 activeOpacity={0.85}
               >
-                <Lock size={16} color="#FFFFFF" />
-                <Text style={s.payBtnText}>Pay ₹{amount} via Cashfree PG</Text>
-                <ExternalLink size={15} color="#FFFFFF" />
+                {paying ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Lock size={16} color="#FFFFFF" />
+                )}
+                <Text style={s.payBtnText}>
+                  {paying ? 'Opening Cashfree...' : `Pay ₹${amount} via Cashfree PG`}
+                </Text>
               </TouchableOpacity>
               <View style={s.shieldRow}>
                 <ShieldCheck size={14} color="#34C759" />
