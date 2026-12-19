@@ -91,7 +91,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
     return `${PAYMENT_CONFIG.vercelBaseUrl}/pay?${qs.toString()}`;
   };
 
-  const handleOpenCashfreeCheckout = () => {
+  const handleOpenCashfreeCheckout = async () => {
     const cleanEmail = String(user?.email || '').trim().toLowerCase();
     if (!cleanEmail || !cleanEmail.includes('@')) {
       Alert.alert('Account Required', 'Please sign in with a valid email account before upgrading.');
@@ -99,17 +99,19 @@ export default function PremiumUpgradeScreen({ navigation }) {
     }
 
     const url = buildCheckoutUrl();
-    if (Platform.OS !== 'web' && NativeWebView) {
-      // 100% In-App Cashfree Checkout via dedicated /pay WebView (works on sideloaded APKs without Play Store block)
-      setCheckoutUrl(url);
-      return;
-    }
-
+    // Open in Chrome / system browser so Cashfree displays all UPI Intent apps (GPay, PhonePe, Paytm, Navi, Any UPI)
+    // just like codebytushu.com/donate, then auto-verify via AppState on return.
     awaitingBrowserPaymentRef.current = true;
-    Linking.openURL(url).catch(() => {
+    try {
+      await Linking.openURL(url);
+    } catch {
       awaitingBrowserPaymentRef.current = false;
-      Alert.alert('Checkout URL', `Open in browser:\n${url}`);
-    });
+      if (Platform.OS !== 'web' && NativeWebView) {
+        setCheckoutUrl(url);
+      } else {
+        Alert.alert('Checkout URL', `Open in browser:\n${url}`);
+      }
+    }
   };
 
   const handleRestore = async () => {
