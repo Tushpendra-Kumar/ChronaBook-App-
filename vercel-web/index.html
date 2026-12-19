@@ -22,13 +22,32 @@
       <div class="nav-right">
         <nav class="nav-links" aria-label="Main navigation">
           <a href="#features">Features</a>
-          <a href="#products">Products</a>
-          <a href="#pro-plan">Pricing (INR)</a>
-          <a href="/terms">Terms</a>
+          <a href="#products">Pricing</a>
           <a href="/refunds">Refunds</a>
-          <a href="/contact">Contact Us</a>
+          <a href="/contact">Contact</a>
         </nav>
-        <a href="#pro-plan" class="pill-btn" id="navCtaBtn">Get Pro — ₹5</a>
+        <div class="nav-actions">
+          <button type="button" id="soundToggleBtn" class="icon-pill-btn" aria-label="Toggle UI Sound" title="Toggle Sound">
+            <svg id="soundIconOn" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="soundIconOff" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <a href="#pro-plan" class="nav-signin-btn" id="navCtaBtn">Sign In</a>
+          <a
+            href="https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest/download/ChronaBook.apk"
+            class="pill-btn"
+            id="navDownloadBtn"
+          >
+            Download APK ↗
+          </a>
+        </div>
       </div>
     </div>
   </header>
@@ -36,24 +55,34 @@
   <main class="container">
     <!-- 1. Hero Section -->
     <section class="hero">
-      <div class="hero-pill">
-        <span class="live-dot" aria-hidden="true"></span>
-        <span>CodeByTushu • Official ChronaBook Portal</span>
+      <div class="hero-logo-stage">
+        <div class="hero-logo-glow" id="heroLogoGlow" aria-hidden="true"></div>
+        <button
+          type="button"
+          class="hero-logo-btn"
+          id="heroLogoBtn"
+          aria-label="Click to toggle Standard and Pro ChronaBook Logo"
+          title="Click to switch Standard / Pro Logo"
+        >
+          <img src="/assets/icon.png" alt="ChronaBook App Icon" class="hero-logo-img" id="heroLogoImg" />
+        </button>
       </div>
-      <h1>Your Time. Your Ledger.<br />Your Life.</h1>
+      <div class="hero-logo-hint" id="heroLogoHint">Tap icon to preview Pro Logo</div>
+      <h1>Your Time. Your Ledger.<br /><em>Your Life.</em></h1>
       <p class="hero-sub">
         All-in-one offline-first Android app uniting Khata Book, Daily Planner, Expense &amp; Budget Tracker, EMI Reminders, Family Hub, and an Encrypted Private Vault.
       </p>
       <div class="hero-actions">
-        <a href="#pro-plan" class="btn-primary" id="heroProBtn">Upgrade / Get Pro — ₹5</a>
         <a
           id="apkBtn"
           href="https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest/download/ChronaBook.apk"
-          class="btn-secondary"
+          class="btn-primary"
         >
-          Download Android APK
+          Download APK ↗
         </a>
+        <a href="#pro-plan" class="btn-secondary" id="heroProBtn">Upgrade / Get Pro — ₹5</a>
       </div>
+      <div class="hero-meta-line">FREE ON ANDROID • AUTOMATIC IN-APP UPDATES</div>
     </section>
 
     <!-- 2. Features Section (3-Column Card Grid) -->
@@ -400,6 +429,66 @@
         setStatus('error', err.message || 'Unable to verify payment right now.');
         showModal('Verification Error', err.message || 'Unable to verify payment right now.');
       }
+    }
+
+    // Interactive Hero Logo Toggle + Sound Effect
+    let soundEnabled = true;
+    let isProPreview = false;
+    let audioCtx = null;
+
+    function playClickChime(upgrading) {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(upgrading ? 520 : 660, now);
+        osc.frequency.exponentialRampToValueAtTime(upgrading ? 880 : 440, now + 0.12);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      } catch {}
+    }
+
+    const soundBtn = document.getElementById('soundToggleBtn');
+    const soundOnIcon = document.getElementById('soundIconOn');
+    const soundOffIcon = document.getElementById('soundIconOff');
+    if (soundBtn) {
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        if (soundOnIcon) soundOnIcon.style.display = soundEnabled ? 'block' : 'none';
+        if (soundOffIcon) soundOffIcon.style.display = soundEnabled ? 'none' : 'block';
+        if (soundEnabled) playClickChime(true);
+      });
+    }
+
+    const heroLogoBtn = document.getElementById('heroLogoBtn');
+    const heroLogoImg = document.getElementById('heroLogoImg');
+    const heroLogoGlow = document.getElementById('heroLogoGlow');
+    const heroLogoHint = document.getElementById('heroLogoHint');
+    if (heroLogoBtn && heroLogoImg) {
+      heroLogoBtn.addEventListener('click', () => {
+        isProPreview = !isProPreview;
+        playClickChime(isProPreview);
+        heroLogoBtn.classList.remove('is-switching');
+        void heroLogoBtn.offsetWidth;
+        heroLogoBtn.classList.add('is-switching');
+        heroLogoImg.src = isProPreview ? '/assets/pro-icon.png' : '/assets/icon.png';
+        if (heroLogoGlow) heroLogoGlow.classList.toggle('is-pro', isProPreview);
+        if (heroLogoHint) {
+          heroLogoHint.textContent = isProPreview
+            ? 'Lifetime Pro Logo Active ✨ (Tap to switch)'
+            : 'Tap icon to preview Pro Logo';
+        }
+      });
     }
 
     if (params.get('order_id')) {
