@@ -181,8 +181,34 @@ export const syncEntitlementAndInvoices = async (user) => {
   let latestEnt = await getCachedEntitlement(cacheKey);
   let latestInvoices = await getCachedInvoices(cacheKey);
 
-  // 1. Check Firestore pro_entitlements/{emailLower}
+  // 1. Check Vercel Admin-backed /api/check-entitlement (bypasses Firestore client rules & self-heals PENDING orders)
   if (emailLower) {
+    try {
+      const controller = new AbortController();
+      const tid = setTimeout(() => controller.abort(), 5000);
+      const res = await fetch(
+        `${PAYMENT_CONFIG.vercelBaseUrl}/api/check-entitlement?email=${encodeURIComponent(emailLower)}`,
+        { signal: controller.signal }
+      );
+      clearTimeout(tid);
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success && json.entitlement) {
+          latestEnt = json.entitlement;
+          await saveCachedEntitlement(cacheKey, latestEnt);
+          if (Array.isArray(json.invoices)) {
+            latestInvoices = json.invoices;
+            await saveCachedInvoices(cacheKey, latestInvoices);
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('[paymentService] check-entitlement fallback:', e?.message || e);
+    }
+  }
+
+  // 1b. Direct Firestore REST fallback if needed
+  if (emailLower && !latestEnt?.isPremium) {
     const fsEnt = await fetchFirestoreEntitlement(emailLower);
     if (fsEnt) {
       latestEnt = fsEnt;
