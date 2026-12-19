@@ -197,40 +197,42 @@ a {
   transform: translateY(-1px);
 }
 
-/* ── Hero Section ── */
+/* ── Hero Section & Interactive Emblem Stage ── */
 .hero {
   text-align: center;
-  padding: 56px 0 42px;
+  padding: 46px 0 42px;
 }
 
-.hero-logo-stage {
+.hero-emblem-stage {
   position: relative;
-  display: inline-flex;
+  width: 140px;
+  height: 112px;
+  margin: 0 auto 14px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 12px;
 }
 
-.hero-logo-glow {
+.hero-glow {
   position: absolute;
-  width: 150px;
-  height: 150px;
+  width: 170px;
+  height: 170px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(17, 18, 22, 0.14) 0%, rgba(17, 18, 22, 0.04) 48%, transparent 72%);
-  filter: blur(12px);
-  transition: all 0.35s ease;
+  filter: blur(14px);
+  transition: all 0.4s ease;
   pointer-events: none;
 }
 
-.hero-logo-glow.is-pro {
-  background: radial-gradient(circle, rgba(240, 165, 0, 0.32) 0%, rgba(17, 18, 22, 0.10) 52%, transparent 75%);
+.hero-glow.is-pro {
+  background: radial-gradient(circle, rgba(240, 165, 0, 0.34) 0%, rgba(17, 18, 22, 0.10) 52%, transparent 75%);
   transform: scale(1.12);
 }
 
-.hero-logo-btn {
+.hero-emblem {
   position: relative;
-  width: 82px;
-  height: 82px;
+  width: 84px;
+  height: 84px;
   padding: 0;
   border-radius: 22px;
   border: 2px solid rgba(17, 18, 22, 0.12);
@@ -241,42 +243,122 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.2s ease;
+  z-index: 2;
 }
 
-.hero-logo-btn:hover {
+.hero-emblem:hover {
   transform: translateY(-2px) scale(1.04);
   box-shadow: 0 16px 34px rgba(0, 0, 0, 0.16);
 }
 
-.hero-logo-btn:active {
-  transform: scale(0.91);
+.hero-emblem:active,
+.hero-emblem.is-pressing {
+  transform: scale(0.90);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
-.hero-logo-btn.is-switching {
-  animation: logoPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+.hero-emblem.is-pro {
+  border-color: rgba(240, 165, 0, 0.55);
 }
 
-@keyframes logoPop {
+.hero-emblem.pop-in {
+  animation: emblemPop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes emblemPop {
   0% { transform: scale(0.88); }
   55% { transform: scale(1.08); }
   100% { transform: scale(1); }
 }
 
-.hero-logo-img {
+.emblem-starter,
+.emblem-pro {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
+  transition: opacity 0.26s ease, transform 0.26s ease;
 }
 
-.hero-logo-hint {
-  font-size: 11.5px;
+.emblem-starter {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.emblem-pro {
+  opacity: 0;
+  transform: scale(0.92);
+}
+
+.hero-emblem.is-pro .emblem-starter {
+  opacity: 0;
+  transform: scale(0.92);
+}
+
+.hero-emblem.is-pro .emblem-pro {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.click-ripple {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  border-radius: 24px;
+  border: 2px solid rgba(17, 18, 22, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.click-ripple.pop {
+  animation: rippleExpand 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes rippleExpand {
+  0% { transform: scale(0.95); opacity: 0.75; }
+  100% { transform: scale(1.48); opacity: 0; }
+}
+
+.sample-cursor {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  right: -6px;
+  bottom: -6px;
+  opacity: 0;
+  transform: translate(26px, 24px) scale(1);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.22));
+}
+
+.sample-cursor.hovering {
+  opacity: 1;
+  transform: translate(-30px, -26px) scale(1);
+}
+
+.sample-cursor.clicking {
+  transform: translate(-32px, -28px) scale(0.84);
+}
+
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  font-size: 12px;
   font-weight: 600;
-  color: var(--text-muted);
-  margin-bottom: 18px;
   letter-spacing: 0.01em;
+  color: var(--text);
+  margin-bottom: 18px;
 }
 
 .hero h1 em {
@@ -291,6 +373,17 @@ a {
   letter-spacing: 0.08em;
   color: var(--text-muted);
   text-transform: uppercase;
+}
+
+@media (max-width: 640px) {
+  .nav-inner { min-height: 60px; gap: 8px; }
+  .brand { font-size: 16px; gap: 8px; }
+  .brand-icon { width: 32px; height: 32px; }
+  .nav-right { gap: 8px; }
+  .nav-actions { gap: 6px; }
+  .icon-pill-btn { width: 34px; height: 34px; }
+  .nav-signin-btn { padding: 7px 11px; min-height: 34px; font-size: 12px; }
+  .pill-btn { padding: 7px 12px; min-height: 34px; font-size: 12px; }
 }
 
 .hero-pill {

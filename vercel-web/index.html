@@ -55,19 +55,27 @@
   <main class="container">
     <!-- 1. Hero Section -->
     <section class="hero">
-      <div class="hero-logo-stage">
-        <div class="hero-logo-glow" id="heroLogoGlow" aria-hidden="true"></div>
+      <div class="hero-emblem-stage">
+        <div class="hero-glow" id="heroLogoGlow" aria-hidden="true"></div>
         <button
           type="button"
-          class="hero-logo-btn"
-          id="heroLogoBtn"
+          class="hero-emblem"
+          id="heroEmblem"
           aria-label="Click to toggle Standard and Pro ChronaBook Logo"
-          title="Click to switch Standard / Pro Logo"
+          title="Click to preview Standard ↔ Pro Logo"
         >
-          <img src="/assets/icon.png" alt="ChronaBook App Icon" class="hero-logo-img" id="heroLogoImg" />
+          <img src="/assets/icon.png" alt="ChronaBook Standard Logo" class="emblem-starter" />
+          <img src="/assets/pro-icon.png" alt="ChronaBook Pro Crown Logo" class="emblem-pro" />
         </button>
+        <span class="click-ripple" id="emblemRipple" aria-hidden="true"></span>
+        <svg class="sample-cursor" id="sampleCursor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5.5 3.21V20.8c0 .45.54.67.85.35l4.86-4.86a.5.5 0 0 1 .35-.15h6.87c.48 0 .72-.58.38-.92L6.35 2.86a.5.5 0 0 0-.85.35Z" fill="#FFFFFF" stroke="#111216" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
       </div>
-      <div class="hero-logo-hint" id="heroLogoHint">Tap icon to preview Pro Logo</div>
+      <div class="hero-pill">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>CodeByTushu • Official ChronaBook Portal</span>
+      </div>
       <h1>Your Time. Your Ledger.<br /><em>Your Life.</em></h1>
       <p class="hero-sub">
         All-in-one offline-first Android app uniting Khata Book, Daily Planner, Expense &amp; Budget Tracker, EMI Reminders, Family Hub, and an Encrypted Private Vault.
@@ -431,7 +439,7 @@
       }
     }
 
-    // Interactive Hero Logo Toggle + Sound Effect
+    // Interactive Hero Emblem + Automatic Virtual Mouse Cursor Loop + Sound Effect
     let soundEnabled = true;
     let isProPreview = false;
     let audioCtx = null;
@@ -470,26 +478,54 @@
       });
     }
 
-    const heroLogoBtn = document.getElementById('heroLogoBtn');
-    const heroLogoImg = document.getElementById('heroLogoImg');
+    const heroEmblem = document.getElementById('heroEmblem');
     const heroLogoGlow = document.getElementById('heroLogoGlow');
-    const heroLogoHint = document.getElementById('heroLogoHint');
-    if (heroLogoBtn && heroLogoImg) {
-      heroLogoBtn.addEventListener('click', () => {
-        isProPreview = !isProPreview;
-        playClickChime(isProPreview);
-        heroLogoBtn.classList.remove('is-switching');
-        void heroLogoBtn.offsetWidth;
-        heroLogoBtn.classList.add('is-switching');
-        heroLogoImg.src = isProPreview ? '/assets/pro-icon.png' : '/assets/icon.png';
-        if (heroLogoGlow) heroLogoGlow.classList.toggle('is-pro', isProPreview);
-        if (heroLogoHint) {
-          heroLogoHint.textContent = isProPreview
-            ? 'Lifetime Pro Logo Active ✨ (Tap to switch)'
-            : 'Tap icon to preview Pro Logo';
-        }
-      });
+    const emblemRipple = document.getElementById('emblemRipple');
+    const sampleCursor = document.getElementById('sampleCursor');
+
+    function triggerEmblemToggle(playAudio = true) {
+      if (!heroEmblem) return;
+      isProPreview = !isProPreview;
+      heroEmblem.classList.toggle('is-pro', isProPreview);
+      heroEmblem.classList.remove('pop-in');
+      void heroEmblem.offsetWidth;
+      heroEmblem.classList.add('pop-in');
+      if (heroLogoGlow) heroLogoGlow.classList.toggle('is-pro', isProPreview);
+      if (emblemRipple) {
+        emblemRipple.classList.remove('pop');
+        void emblemRipple.offsetWidth;
+        emblemRipple.classList.add('pop');
+      }
+      if (playAudio) playClickChime(isProPreview);
     }
+
+    if (heroEmblem) {
+      heroEmblem.addEventListener('click', () => triggerEmblemToggle(true));
+    }
+
+    // Automatic Virtual Mouse Cursor Demo Loop
+    let cursorTimer = null;
+    function runCursorStep() {
+      if (!sampleCursor || !heroEmblem) return;
+      sampleCursor.classList.remove('clicking');
+      sampleCursor.classList.add('hovering');
+
+      setTimeout(() => {
+        sampleCursor.classList.add('clicking');
+        heroEmblem.classList.add('is-pressing');
+        setTimeout(() => {
+          heroEmblem.classList.remove('is-pressing');
+          triggerEmblemToggle(false);
+        }, 140);
+      }, 650);
+
+      setTimeout(() => {
+        sampleCursor.classList.remove('clicking', 'hovering');
+      }, 1450);
+
+      cursorTimer = setTimeout(runCursorStep, 3200);
+    }
+    setTimeout(runCursorStep, 1100);
 
     if (params.get('order_id')) {
       verifyOrder(params.get('order_id'));
