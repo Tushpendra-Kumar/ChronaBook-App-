@@ -88,7 +88,17 @@
         >
           Download APK ↗
         </a>
-        <a href="#pro-plan" class="btn-secondary" id="heroProBtn">Upgrade / Get Pro — ₹5</a>
+        <button type="button" class="btn-secondary" id="generateQrBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <path d="M14 14h3v3h-3z"></path>
+            <path d="M20 14v7h-3"></path>
+            <path d="M14 20h3"></path>
+          </svg>
+          Generate APK QR
+        </button>
       </div>
       <div class="hero-meta-line">FREE ON ANDROID • AUTOMATIC IN-APP UPDATES</div>
     </section>
@@ -526,6 +536,24 @@
       cursorTimer = setTimeout(runCursorStep, 3200);
     }
     setTimeout(runCursorStep, 1100);
+
+    const qrBtn = document.getElementById('generateQrBtn');
+    if (qrBtn) {
+      qrBtn.addEventListener('click', () => {
+        const apkUrl = CFG.apkDownloadUrl || 'https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest/download/ChronaBook.apk';
+        const qrSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=' + encodeURIComponent(apkUrl);
+        showModal(
+          'Scan to Download ChronaBook',
+          'Point your Android phone camera at this QR code to download the official ChronaBook APK directly.',
+          `<div style="text-align:center;padding:8px 0 4px;">
+            <img src="${qrSrc}" alt="ChronaBook APK QR Code" style="width:200px;height:200px;border-radius:16px;border:1px solid #E5E7EB;background:#FFFFFF;padding:8px;" />
+            <div style="margin-top:12px;">
+              <a href="${apkUrl}" class="btn-primary" style="width:100%;">Download APK Directly ↗</a>
+            </div>
+          </div>`
+        );
+      });
+    }
 
     if (params.get('order_id')) {
       verifyOrder(params.get('order_id'));
