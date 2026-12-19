@@ -183,12 +183,10 @@
         const cashfree = window.Cashfree({ mode: data.env === 'sandbox' ? 'sandbox' : 'production' });
         const result = await cashfree.checkout({
           paymentSessionId: data.paymentSessionId,
-          redirectTarget: '_modal'
+          redirectTarget: '_self'
         });
         if (result && result.error) {
           showError(result.error.message || 'Payment cancelled or incomplete.');
-        } else {
-          await verifyOrder(data.orderId);
         }
       } catch (e) {
         showError(e.message || 'Could not start payment.');

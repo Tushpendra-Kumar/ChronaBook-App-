@@ -39,7 +39,7 @@ module.exports = async function handler(req, res) {
         customer_phone: customerPhone,
       },
       order_meta: {
-        return_url: `${baseUrl}/?order_id={order_id}&source=${encodeURIComponent(source)}`,
+        return_url: `${baseUrl}/pay?order_id={order_id}&source=${encodeURIComponent(source)}`,
         notify_url: `${baseUrl}/api/cashfree-webhook`,
       },
       order_note: `${PLAN_NAME} (${source})`,
