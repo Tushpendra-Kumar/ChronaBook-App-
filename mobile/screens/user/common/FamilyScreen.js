@@ -2,7 +2,7 @@ import React, { useContext, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, RefreshControl } from 'react-native';
 import SecurityFooter from '../../../components/SecurityFooter';
 import { C } from '../../../constants/theme';
-import { useThemeVersion } from '../../../context/ThemeContext';
+import { useTheme, useThemeVersion } from '../../../context/ThemeContext';
 
 import { 
   ChevronRight, Gem,
@@ -26,15 +26,20 @@ const StatCard = ({ icon: Icon, title, value, color, onPress }) => (
   </TouchableOpacity>
 );
 
-const PremiumCategory = ({ title, features, navigation, requireAuthForModule, isPremiumUser }) => (
+const PremiumCategory = ({ title, features, navigation, requireAuthForModule, isPremiumUser, isDark }) => (
   <View style={s.categoryContainer}>
-    <Text style={s.categoryTitle}>{title}</Text>
+    <Text style={[s.categoryTitle, isDark && { color: '#A1A1AA' }]}>{title}</Text>
     {features.map((item, i) => {
       const isWallet = item.label === 'Premium Private Wallet';
       return (
         <TouchableOpacity 
           key={i} 
-          style={[s.featureCard, isWallet && s.featuredWalletCard]} 
+          style={[
+            s.featureCard,
+            isDark && !isWallet && { backgroundColor: '#141418', borderColor: '#27272A' },
+            isWallet && s.featuredWalletCard,
+            isWallet && isDark && { backgroundColor: '#1C1C22', borderColor: '#3F3F46' }
+          ]} 
           activeOpacity={0.75}
           onPress={() => {
             if (!isPremiumUser) {
@@ -87,7 +92,7 @@ const PremiumCategory = ({ title, features, navigation, requireAuthForModule, is
           </View>
           <View style={{ flex: 1, marginLeft: 14 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text style={[s.featureLabel, isWallet && s.featuredWalletLabel]}>{item.label}</Text>
+              <Text style={[s.featureLabel, isDark && !isWallet && { color: '#FFFFFF' }, isWallet && s.featuredWalletLabel]}>{item.label}</Text>
               {!isPremiumUser && (
                 <View style={s.lockBadgePill}>
                   <Text style={s.lockBadgeText}>₹5</Text>
@@ -96,9 +101,9 @@ const PremiumCategory = ({ title, features, navigation, requireAuthForModule, is
             </View>
           </View>
           {!isPremiumUser ? (
-            <Lock size={15} color={isWallet ? '#FFFFFF' : C.gold} />
+            <Lock size={15} color={isWallet ? '#FFFFFF' : (isDark ? '#FFFFFF' : C.gold)} />
           ) : (
-            <ChevronRight size={16} color={isWallet ? '#FFFFFF' : "rgba(17, 18, 22, 0.35)"} />
+            <ChevronRight size={16} color={isWallet ? '#FFFFFF' : (isDark ? '#A1A1AA' : "rgba(17, 18, 22, 0.35)")} />
           )}
         </TouchableOpacity>
       );
@@ -108,6 +113,7 @@ const PremiumCategory = ({ title, features, navigation, requireAuthForModule, is
 
 export default function FamilyScreen({ navigation }) {
   useThemeVersion(); // Re-renders on accent/theme changes
+  const { isDark } = useTheme();
   const { user } = useContext(AuthContext);
   const { requireAuthForModule } = useContext(AppLockContext);
   const isPremiumUser = Boolean(user?.is_premium);
@@ -168,12 +174,12 @@ export default function FamilyScreen({ navigation }) {
   ];
 
   return (
-    <SafeAreaView style={s.safe}>
+    <SafeAreaView style={[s.safe, isDark && { backgroundColor: '#09090B' }]}>
       <ParticleBackground />
       <ScrollView 
         contentContainerStyle={s.scroll} 
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.gold} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={isDark ? '#FFFFFF' : C.gold} />}
       >
         <View style={s.premiumHero}>
             {/* VIP Lifetime Banner */}
@@ -210,11 +216,11 @@ export default function FamilyScreen({ navigation }) {
               </View>
             )}
 
-            <View style={s.heroIconWrap}>
-              <Gem size={34} color={C.gold} />
+            <View style={[s.heroIconWrap, isDark && { backgroundColor: '#141418', borderColor: '#27272A' }]}>
+              <Gem size={34} color={isDark ? '#FFFFFF' : C.gold} />
             </View>
-            <Text style={s.heroTitle}>Premium Tools</Text>
-            <Text style={s.heroDesc}>
+            <Text style={[s.heroTitle, isDark && { color: '#FFFFFF' }]}>Premium Tools</Text>
+            <Text style={[s.heroDesc, isDark && { color: '#A1A1AA' }]}>
               {isPremiumUser 
                 ? 'All luxury vaults, privacy locks & analytics are unlocked.' 
                 : 'Free tier active. Tap any tool below to upgrade to Lifetime VIP.'}
@@ -229,6 +235,7 @@ export default function FamilyScreen({ navigation }) {
                   navigation={navigation} 
                   requireAuthForModule={requireAuthForModule}
                   isPremiumUser={isPremiumUser}
+                  isDark={isDark}
                 />
               ))}
             </View>

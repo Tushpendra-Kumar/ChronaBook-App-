@@ -5,12 +5,14 @@ import { Menu, Settings, ChevronLeft } from 'lucide-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthContext } from '../context/AuthContext';
 import { C } from '../constants/theme';
-import { useThemeVersion } from '../context/ThemeContext';
+import { useTheme, useThemeVersion } from '../context/ThemeContext';
 import NavigationDrawer from './NavigationDrawer';
 
 export default function AppHeader({ navigation, title, isMain, back }) {
   useThemeVersion(); // Re-renders on accent/theme changes
+  const { isDark, colors } = useTheme();
   const { user, logout } = useContext(AuthContext);
+  const iconColor = colors?.text || (isDark ? '#FFFFFF' : '#111216');
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [displayName, setDisplayName] = useState(user?.display_name || user?.full_name || '');
   const [dpUri, setDpUri] = useState(user?.photo || null);
@@ -47,20 +49,31 @@ export default function AppHeader({ navigation, title, isMain, back }) {
   };
 
   return (
-    <View style={[s.headerWrapper, { paddingTop: topInset + 4 }]}>
+    <View style={[
+      s.headerWrapper,
+      {
+        paddingTop: topInset + 4,
+        backgroundColor: isDark ? 'rgba(9, 9, 11, 0.94)' : 'rgba(245, 245, 247, 0.94)',
+        borderBottomColor: isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(0, 0, 0, 0.08)',
+      }
+    ]}>
       <View style={s.header}>
         {isMain ? (
-          <TouchableOpacity onPress={() => setDrawerVisible(true)} style={s.headerBtn} activeOpacity={0.7}>
-            <Menu size={21} color="#111216" strokeWidth={2.2} />
+          <TouchableOpacity
+            onPress={() => setDrawerVisible(true)}
+            style={[s.headerBtn, isDark && { backgroundColor: '#141418', borderColor: '#27272A' }]}
+            activeOpacity={0.7}
+          >
+            <Menu size={21} color={iconColor} strokeWidth={2.2} />
           </TouchableOpacity>
         ) : (
           <View style={{ width: 42 }} />
         )}
 
         <View style={s.titleContainer}>
-          <Text style={s.headerTitle} numberOfLines={1}>{title}</Text>
+          <Text style={[s.headerTitle, { color: iconColor }]} numberOfLines={1}>{title}</Text>
           {(isMain || title === 'Home' || title === 'Premium' || title === 'Profile' || title === 'My Profile') && (
-            <View style={s.headerTitleAccent} />
+            <View style={[s.headerTitleAccent, { backgroundColor: iconColor }]} />
           )}
         </View>
 
@@ -75,10 +88,10 @@ export default function AppHeader({ navigation, title, isMain, back }) {
                   navigation.navigate('HomeTab', { screen: 'Settings' });
                 }
               }}
-              style={s.headerBtn}
+              style={[s.headerBtn, isDark && { backgroundColor: '#141418', borderColor: '#27272A' }]}
               activeOpacity={0.7}
             >
-              <Settings size={20} color="#111216" strokeWidth={2.0} />
+              <Settings size={20} color={iconColor} strokeWidth={2.0} />
             </TouchableOpacity>
           ) : (
             <View style={{ width: 42 }} />

@@ -58,10 +58,18 @@ export default function PublicHomeScreen({ navigation }) {
   // Subscribe to theme version — re-renders when accent/theme/density changes
   useThemeVersion();
   const themeCtx = useTheme();
+  const isDark = Boolean(themeCtx?.isDark);
   const prefs = themeCtx?.prefs;
   const isCompactHome = prefs?.homeView === 'Compact';
   const textScale = C.__textScale ?? 1.0;
   const densityScale = C.__density ?? 1.0;
+
+  const tBg = isDark ? '#09090B' : '#F5F5F7';
+  const tCard = isDark ? '#141418' : '#FFFFFF';
+  const tSurface = isDark ? '#1F1F26' : '#F2F2F7';
+  const tText = isDark ? '#FFFFFF' : '#111216';
+  const tMuted = isDark ? '#A1A1AA' : '#6B7280';
+  const tBorder = isDark ? '#27272A' : 'rgba(0,0,0,0.06)';
 
   const syncProfileFromStorage = useCallback(async () => {
     if (!userId) return;
@@ -104,35 +112,39 @@ export default function PublicHomeScreen({ navigation }) {
 
   // Compact home: list-style cards. Standard: 2-column grid.
   const cardStyle = isCompactHome
-    ? [s.card, { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 14, padding: Math.round(12 * densityScale), marginBottom: 8 }]
-    : [s.card, { padding: Math.round(14 * densityScale) }];
+    ? [s.card, { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 14, padding: Math.round(12 * densityScale), marginBottom: 8, backgroundColor: tCard, borderColor: tBorder }]
+    : [s.card, { padding: Math.round(14 * densityScale), backgroundColor: tCard, borderColor: tBorder }];
   const cardIconBgStyle = isCompactHome
     ? [s.cardIconBg, { width: 38, height: 38, borderRadius: 10 }]
     : s.cardIconBg;
 
   return (
-    <SafeAreaView style={s.safe}>
+    <SafeAreaView style={[s.safe, { backgroundColor: tBg }]}>
       <ParticleBackground />
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
 
 
         <View style={s.greetingSection}>
-          <View style={s.avatarWrap}>
+          <View style={[s.avatarWrap, { backgroundColor: tCard, borderColor: tBorder }]}>
             {effectiveDp ? (
               <Image source={{ uri: effectiveDp }} style={s.dpImage} />
             ) : (
-              <Text style={s.avatarText}>{name[0]?.toUpperCase()}</Text>
+              <Text style={[s.avatarText, { color: tText }]}>{name[0]?.toUpperCase()}</Text>
             )}
           </View>
           <View style={{ flex: 1, marginLeft: 14 }}>
-            <Text style={s.greeting}>{getGreeting()}</Text>
-            <Text style={s.name}>{name}</Text>
-            <Text style={s.sub}>@{((user?.user_id || 'user').includes('privaterelay') || (user?.user_id || '').includes('@')) ? ((user?.full_name || user?.user_id || 'user').toLowerCase().replace(/[^a-z0-9]/g, '')) : (user?.user_id || 'user').replace(/^@+/, '')}</Text>
+            <Text style={[s.greeting, { color: tMuted }]}>{getGreeting()}</Text>
+            <Text style={[s.name, { color: tText }]}>{name}</Text>
+            <Text style={[s.sub, { color: tMuted }]}>@{((user?.user_id || 'user').includes('privaterelay') || (user?.user_id || '').includes('@')) ? ((user?.full_name || user?.user_id || 'user').toLowerCase().replace(/[^a-z0-9]/g, '')) : (user?.user_id || 'user').replace(/^@+/, '')}</Text>
           </View>
         </View>
 
         {/* Khata is always accessible to public users — Apple Obsidian Hero Card */}
-        <TouchableOpacity style={s.khataCard} onPress={() => navigation.navigate('KhataBook')} activeOpacity={0.85}>
+        <TouchableOpacity
+          style={[s.khataCard, isDark && { backgroundColor: '#141418', borderWidth: 1, borderColor: '#27272A' }]}
+          onPress={() => navigation.navigate('KhataBook')}
+          activeOpacity={0.85}
+        >
           <View style={s.khataIconWrap}>
             <BookOpen size={26} color="#FFFFFF" strokeWidth={2.0} />
           </View>
@@ -145,12 +157,12 @@ export default function PublicHomeScreen({ navigation }) {
           </View>
         </TouchableOpacity>
 
-        <View style={[s.searchContainer, isSearchFocused && s.searchContainerFocused]}>
-          <Search size={18} color={isSearchFocused ? '#111216' : '#8E8E93'} />
+        <View style={[s.searchContainer, { backgroundColor: tCard, borderColor: isSearchFocused ? tText : tBorder }, isSearchFocused && s.searchContainerFocused]}>
+          <Search size={18} color={isSearchFocused ? tText : tMuted} />
           <TextInput
-            style={s.searchInput}
+            style={[s.searchInput, { color: tText }]}
             placeholder="Search your stuff..."
-            placeholderTextColor="#6E6E73"
+            placeholderTextColor={tMuted}
             value={searchQuery}
             onChangeText={setSearchQuery}
             onFocus={() => setIsSearchFocused(true)}
@@ -158,20 +170,20 @@ export default function PublicHomeScreen({ navigation }) {
           />
           {searchQuery.length > 0 && (
             <TouchableOpacity onPress={() => setSearchQuery('')} style={{ padding: 4 }}>
-              <X size={18} color="#8E8E93" />
+              <X size={18} color={tMuted} />
             </TouchableOpacity>
           )}
         </View>
 
         <View style={s.sectionHeaderRow}>
-          <Text style={s.sectionHeader}>PERSONAL WORKSPACE</Text>
-          <View style={s.sectionLine} />
+          <Text style={[s.sectionHeader, { color: tMuted }]}>PERSONAL WORKSPACE</Text>
+          <View style={[s.sectionLine, { backgroundColor: tBorder }]} />
         </View>
 
         {filteredModules.length === 0 ? (
           <View style={s.emptyState}>
-            <Text style={s.emptyTitle}>No modules found</Text>
-            <Text style={s.emptySub}>We couldn't find any modules matching "{searchQuery}"</Text>
+            <Text style={[s.emptyTitle, { color: tText }]}>No modules found</Text>
+            <Text style={[s.emptySub, { color: tMuted }]}>We couldn't find any modules matching "{searchQuery}"</Text>
           </View>
         ) : (
           <View style={isCompactHome ? s.list : s.grid}>
@@ -187,28 +199,28 @@ export default function PublicHomeScreen({ navigation }) {
               >
                 {isCompactHome ? (
                   <>
-                    <View style={[cardIconBgStyle, { backgroundColor: '#F2F2F7', borderColor: 'rgba(0,0,0,0.06)' }]}>
-                      <m.icon size={18} color="#111216" />
+                    <View style={[cardIconBgStyle, { backgroundColor: tSurface, borderColor: tBorder }]}>
+                      <m.icon size={18} color={tText} />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={[s.moduleTitle, { fontSize: Math.round(14 * textScale) }]} numberOfLines={1}>{m.label}</Text>
-                      <Text style={[s.moduleSub, { fontSize: Math.round(11 * textScale) }]} numberOfLines={1}>{m.sub}</Text>
+                      <Text style={[s.moduleTitle, { color: tText, fontSize: Math.round(14 * textScale) }]} numberOfLines={1}>{m.label}</Text>
+                      <Text style={[s.moduleSub, { color: tMuted, fontSize: Math.round(11 * textScale) }]} numberOfLines={1}>{m.sub}</Text>
                     </View>
-                    <ChevronRight size={16} color="#9CA3AF" />
+                    <ChevronRight size={16} color={tMuted} />
                   </>
                 ) : (
                   <View style={s.cardInner}>
                     <View style={s.cardTopRow}>
-                      <View style={[cardIconBgStyle, { backgroundColor: '#F2F2F7', borderColor: 'rgba(0,0,0,0.06)' }]}>
-                        <m.icon size={21} color="#111216" strokeWidth={2.0} />
+                      <View style={[cardIconBgStyle, { backgroundColor: tSurface, borderColor: tBorder }]}>
+                        <m.icon size={21} color={tText} strokeWidth={2.0} />
                       </View>
-                      <View style={s.chevronBadge}>
-                        <ChevronRight size={14} color="#6E6E73" strokeWidth={2.4} />
+                      <View style={[s.chevronBadge, { backgroundColor: tSurface }]}>
+                        <ChevronRight size={14} color={tMuted} strokeWidth={2.4} />
                       </View>
                     </View>
                     <View style={s.cardBottom}>
-                      <Text style={[s.moduleTitle, { fontSize: Math.round(14.5 * textScale) }]} numberOfLines={1}>{m.label}</Text>
-                      <Text style={[s.moduleSub, { fontSize: Math.round(11.5 * textScale) }]} numberOfLines={1}>{m.sub}</Text>
+                      <Text style={[s.moduleTitle, { color: tText, fontSize: Math.round(14.5 * textScale) }]} numberOfLines={1}>{m.label}</Text>
+                      <Text style={[s.moduleSub, { color: tMuted, fontSize: Math.round(11.5 * textScale) }]} numberOfLines={1}>{m.sub}</Text>
                     </View>
                   </View>
                 )}

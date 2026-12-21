@@ -1,23 +1,28 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Shield, Lock } from 'lucide-react-native';
-import { C } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
 export default function SecurityFooter({ style, compact = true }) {
+  const theme = useTheme();
+  const isDark = Boolean(theme?.isDark);
+  const fg = isDark ? '#FFFFFF' : '#111216';
+  const muted = isDark ? '#A1A1AA' : '#6B7280';
+
   return (
     <View style={[styles.footerContainer, compact && styles.compactContainer, style]}>
-      <Text style={[styles.footerText, compact && styles.compactFooterText]}>
-        Powered by <Text style={styles.footerBrand}>CodeByTushu</Text>
+      <Text style={[styles.footerText, compact && styles.compactFooterText, { color: muted }]}>
+        Powered by <Text style={[styles.footerBrand, { color: fg }]}>CodeByTushu</Text>
       </Text>
       
       <View style={[styles.shieldIconContainer, compact && styles.compactShieldContainer]}>
-        <Shield size={compact ? 24 : 36} color="#111216" strokeWidth={1.8} />
+        <Shield size={compact ? 24 : 36} color={fg} strokeWidth={1.8} />
         <View style={[styles.lockWrapper, compact && styles.compactLockWrapper]}>
-          <Lock size={compact ? 10 : 14} color="#111216" strokeWidth={2.2} />
+          <Lock size={compact ? 10 : 14} color={fg} strokeWidth={2.2} />
         </View>
       </View>
       
-      <Text style={[styles.securityText, compact && styles.compactSecurityText]}>
+      <Text style={[styles.securityText, compact && styles.compactSecurityText, { color: muted }]}>
         Secure. Reliable. Trusted.
       </Text>
     </View>

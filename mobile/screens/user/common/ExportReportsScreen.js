@@ -15,7 +15,7 @@ import { AuthContext } from '../../../context/AuthContext';
 import SecurityFooter from '../../../components/SecurityFooter';
 import {
   REPORT_MODULES, generateReport, toCSV, toJSON, toHTML,
-  downloadOnWeb, printOnWeb, shareNative,
+  downloadOnWeb, printOnWeb, shareNative, sharePdfNative, buildReportPdfPayload,
   getReportHistory, addReportToHistory, deleteReportFromHistory,
   fmtCur
 } from '../../../services/reportService';
@@ -139,9 +139,13 @@ export default function ExportReportsScreen({ navigation }) {
         if (Platform.OS === 'web') result = { success: downloadOnWeb(json, `${safeName}.json`, 'application/json') };
         else result = await shareNative(json, `${safeName}.json`, 'application/json', 'Save / Share JSON Report');
       } else if (format === 'PDF') {
-        const html = toHTML(report);
-        if (Platform.OS === 'web') result = { success: printOnWeb(html) };
-        else result = await shareNative(html, `${safeName}.html`, 'text/html', 'Save / Share PDF Report');
+        if (Platform.OS === 'web') {
+          const html = toHTML(report);
+          result = { success: printOnWeb(html) };
+        } else {
+          const payload = buildReportPdfPayload(report, `${safeName}.pdf`);
+          result = await sharePdfNative(payload, 'Save / Share PDF Report');
+        }
       }
       const success = result === true || result?.success === true;
       if (success) {

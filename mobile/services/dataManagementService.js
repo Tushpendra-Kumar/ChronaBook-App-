@@ -300,8 +300,70 @@ export const exportData = async (userId, selectedKeys, format = 'PDF', options =
       } catch (e) { return { success: false, error: e.message }; }
     } else {
       try {
-        const { shareNative } = require('./reportService');
-        const res = await shareNative(html, filename, 'text/html', 'Share / Save PDF Report');
+        const { sharePdfNative } = require('./reportService');
+        const pdfFilename = `ChronaBook_Report_${new Date().toISOString().slice(0, 10)}.pdf`;
+        const pdfSections = [];
+
+        for (const sec of sections) {
+          if (sec.key === 'khata') {
+            if (!sec.records.length) {
+              pdfSections.push({
+                title: 'Khata Book',
+                countLabel: '0 people',
+                type: 'table',
+                columns: [],
+                rows: [],
+                emptyText: 'No Khata Book records found.',
+              });
+            } else {
+              for (const c of sec.records) {
+                const txns = Array.isArray(c.transactions) ? c.transactions : [];
+                const totalGave = txns.filter(t => t.type === 'gave' || t.type === 'GAVE').reduce((s, t) => s + (parseFloat(t.amount) || 0), 0);
+                const totalGot = txns.filter(t => t.type === 'got' || t.type === 'GOT').reduce((s, t) => s + (parseFloat(t.amount) || 0), 0);
+                const net = totalGave - totalGot;
+                pdfSections.push({
+                  title: `Khata — ${c.name || 'Person'}`,
+                  countLabel: net >= 0 ? `To Receive: Rs.${net}` : `To Pay: Rs.${Math.abs(net)}`,
+                  type: 'table',
+                  columns: ['Date', 'Type', 'Amount', 'Note'],
+                  rows: txns.map(t => [
+                    t.date || (t.createdAt ? new Date(t.createdAt).toLocaleDateString('en-IN') : '-'),
+                    (t.type || '').toUpperCase() === 'GAVE' ? 'You Gave' : 'You Got',
+                    `Rs.${parseFloat(t.amount || 0).toLocaleString('en-IN')}`,
+                    t.note || t.description || '-',
+                  ]),
+                  emptyText: `No transactions recorded for ${c.name || 'this person'}.`,
+                });
+              }
+            }
+          } else {
+            const recs = sec.records || [];
+            const rows = recs.map(r => [
+              r.title || r.name || r.subject || r.label || '-',
+              r.category || r.type || r.status || '-',
+              r.amount !== undefined ? `Rs.${parseFloat(r.amount || 0).toLocaleString('en-IN')}` : (r.quantity || '-'),
+              r.date || r.dueDate || (r.createdAt ? new Date(r.createdAt).toLocaleDateString('en-IN') : '-'),
+            ]);
+            pdfSections.push({
+              title: sec.label,
+              countLabel: `${recs.length} records`,
+              type: 'table',
+              columns: ['Title / Item', 'Category / Status', 'Amount / Qty', 'Date'],
+              rows,
+              emptyText: `No records found in ${sec.label}.`,
+            });
+          }
+        }
+
+        const payload = {
+          filename: pdfFilename,
+          title,
+          subtitle: `Modules included: ${sections.length}`,
+          meta: `Generated: ${new Date().toLocaleString('en-IN')}`,
+          footer: 'Powered by CodeByTushu · Secure. Reliable. Trusted.',
+          sections: pdfSections,
+        };
+        const res = await sharePdfNative(payload, 'Share / Save PDF Report');
         if (res === true || res?.success === true) {
           await logActivity(userId, 'export', activityNote);
           return { success: true };

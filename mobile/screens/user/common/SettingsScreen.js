@@ -1,6 +1,7 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, Switch, Alert, Platform } from 'react-native';
 import { AuthContext } from '../../../context/AuthContext';
+import { useTheme, useThemeVersion } from '../../../context/ThemeContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as notifService from '../../../services/notificationService';
 import * as dataService from '../../../services/personalDataService';
@@ -15,20 +16,20 @@ import SecurityFooter from '../../../components/SecurityFooter';
 import ParticleBackground from '../../../components/ParticleBackground';
 import BrandLogo from '../../../components/BrandLogo';
 
-const SectionTitle = ({ title }) => (
-  <Text style={s.sectionTitle}>{title}</Text>
+const SectionTitle = ({ title, isDark }) => (
+  <Text style={[s.sectionTitle, isDark && { color: '#A1A1AA' }]}>{title}</Text>
 );
 
-const SettingRow = ({ icon: Icon, title, desc, onPress }) => (
+const SettingRow = ({ icon: Icon, title, desc, onPress, isDark }) => (
   <TouchableOpacity style={s.row} onPress={onPress} activeOpacity={0.7}>
-    <View style={s.iconWrap}>
-      <Icon size={20} color="#111216" />
+    <View style={[s.iconWrap, isDark && { backgroundColor: '#1F1F26' }]}>
+      <Icon size={20} color={isDark ? '#FFFFFF' : '#111216'} />
     </View>
     <View style={s.rowContent}>
-      <Text style={s.rowTitle}>{title}</Text>
-      {desc ? <Text style={s.rowDesc}>{desc}</Text> : null}
+      <Text style={[s.rowTitle, isDark && { color: '#FFFFFF' }]}>{title}</Text>
+      {desc ? <Text style={[s.rowDesc, isDark && { color: '#A1A1AA' }]}>{desc}</Text> : null}
     </View>
-    <ChevronRight size={18} color="#9CA3AF" />
+    <ChevronRight size={18} color={isDark ? '#71717A' : '#9CA3AF'} />
   </TouchableOpacity>
 );
 
@@ -49,24 +50,26 @@ const SettingToggle = ({ title, desc, value, onValueChange }) => (
 
 const AUTO_REMINDER_TIMINGS = ['1w', '24h', '1h'];
 
-const ReminderSettingRow = ({ title, desc, value, onValueChange }) => (
+const ReminderSettingRow = ({ title, desc, value, onValueChange, isDark }) => (
   <View style={s.row}>
     <View style={s.rowContent}>
-      <Text style={s.rowTitle}>{title}</Text>
-      {desc ? <Text style={s.rowDesc}>{desc}</Text> : null}
+      <Text style={[s.rowTitle, isDark && { color: '#FFFFFF' }]}>{title}</Text>
+      {desc ? <Text style={[s.rowDesc, isDark && { color: '#A1A1AA' }]}>{desc}</Text> : null}
     </View>
     <Switch
       value={value}
       onValueChange={onValueChange}
-      trackColor={{ false: '#D1D5DB', true: '#111216' }}
-      thumbColor="#FFFFFF"
+      trackColor={{ false: isDark ? '#3F3F46' : '#D1D5DB', true: isDark ? '#FFFFFF' : '#111216' }}
+      thumbColor={isDark && value ? '#111216' : '#FFFFFF'}
     />
   </View>
 );
 
-const Divider = ({ full = false }) => <View style={[s.divider, full && { marginLeft: 16 }]} />;
+const Divider = ({ full = false, isDark = false }) => <View style={[s.divider, full && { marginLeft: 16 }, isDark && { backgroundColor: '#27272A' }]} />;
 
 export default function SettingsScreen({ navigation }) {
+  useThemeVersion();
+  const { isDark } = useTheme();
   const { user } = useContext(AuthContext);
   const hasKhata = user?.has_khata;
 
@@ -104,26 +107,28 @@ export default function SettingsScreen({ navigation }) {
   const navTo = (route) => navigation.navigate(route);
 
   return (
-    <SafeAreaView style={s.safe}>
+    <SafeAreaView style={[s.safe, isDark && { backgroundColor: '#09090B' }]}>
       <ParticleBackground />
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         {/* 1. ACCOUNT */}
-        <SectionTitle title="ACCOUNT" />
-        <View style={s.card}>
-          <SettingRow icon={User} title="My Profile" desc="View and manage your account & profile details" onPress={() => navTo('MyProfileSettings')} />
+        <SectionTitle title="ACCOUNT" isDark={isDark} />
+        <View style={[s.card, isDark && { backgroundColor: '#141418', borderColor: '#27272A' }]}>
+          <SettingRow isDark={isDark} icon={User} title="My Profile" desc="View and manage your account & profile details" onPress={() => navTo('MyProfileSettings')} />
         </View>
 
         {/* 2. MEMBERSHIP & BILLING */}
-        <SectionTitle title="MEMBERSHIP & BILLING" />
-        <View style={s.card}>
+        <SectionTitle title="MEMBERSHIP & BILLING" isDark={isDark} />
+        <View style={[s.card, isDark && { backgroundColor: '#141418', borderColor: '#27272A' }]}>
           <SettingRow
+            isDark={isDark}
             icon={Gem}
             title={user?.is_premium ? '👑 Lifetime VIP Active' : 'Upgrade to Lifetime VIP (₹5)'}
             desc={user?.is_premium ? 'Lifetime access unlocked across all updates' : 'One-time payment for lifetime access to all 21+ tools'}
             onPress={() => navTo('PremiumUpgrade')}
           />
-          <Divider />
+          <Divider isDark={isDark} />
           <SettingRow
+            isDark={isDark}
             icon={CreditCard}
             title="Invoices & 7-Day Refund Request"
             desc="View payment receipts, live refund status & support replies"
@@ -132,23 +137,26 @@ export default function SettingsScreen({ navigation }) {
         </View>
 
         {/* 3. NOTIFICATIONS & REMINDERS (ON/OFF automatically schedules 1w, 24h, 1h) */}
-        <SectionTitle title="NOTIFICATIONS & REMINDERS" />
-        <View style={s.card}>
+        <SectionTitle title="NOTIFICATIONS & REMINDERS" isDark={isDark} />
+        <View style={[s.card, isDark && { backgroundColor: '#141418', borderColor: '#27272A' }]}>
           <ReminderSettingRow
+            isDark={isDark}
             title="Task Reminders"
             desc="Auto-notifies 1 week, 24 hours & 1 hour before"
             value={toggles.taskReminders}
             onValueChange={() => handleToggle('taskReminders')}
           />
-          <Divider full />
+          <Divider full isDark={isDark} />
           <ReminderSettingRow
+            isDark={isDark}
             title="Birthday Reminders"
             desc="Auto-notifies 1 week, 24 hours & 1 hour before"
             value={toggles.bdayReminders}
             onValueChange={() => handleToggle('bdayReminders')}
           />
-          <Divider full />
+          <Divider full isDark={isDark} />
           <ReminderSettingRow
+            isDark={isDark}
             title={hasKhata ? 'Expense & Khata Reminders' : 'Expense Reminders'}
             desc={hasKhata ? 'Auto-notifies 1 week, 24h & 1h before dues' : 'Auto-notifies 1 week, 24h & 1h before bills'}
             value={hasKhata ? (toggles.expenseReminders || toggles.khataReminders) : toggles.expenseReminders}
@@ -161,43 +169,43 @@ export default function SettingsScreen({ navigation }) {
               });
             }}
           />
-          <Divider full />
-          <SettingRow icon={Users} title="Family Notifications" desc="Preferences for shared events" onPress={() => navTo('FamilyNotifications')} />
-          <Divider />
-          <SettingRow icon={Calendar} title="Event Reminders" desc="Family gatherings & dates" onPress={() => navTo('EventReminders')} />
+          <Divider full isDark={isDark} />
+          <SettingRow isDark={isDark} icon={Users} title="Family Notifications" desc="Preferences for shared events" onPress={() => navTo('FamilyNotifications')} />
+          <Divider isDark={isDark} />
+          <SettingRow isDark={isDark} icon={Calendar} title="Event Reminders" desc="Family gatherings & dates" onPress={() => navTo('EventReminders')} />
         </View>
 
         {/* 4. PREFERENCES & DATA */}
-        <SectionTitle title="PREFERENCES & DATA" />
-        <View style={s.card}>
+        <SectionTitle title="PREFERENCES & DATA" isDark={isDark} />
+        <View style={[s.card, isDark && { backgroundColor: '#141418', borderColor: '#27272A' }]}>
           {hasKhata && (
             <>
-              <SettingRow icon={BookMarked} title="Expense Categories" desc="Manage your ledger categories" onPress={() => navTo('ExpenseCategories')} />
-              <Divider />
+              <SettingRow isDark={isDark} icon={BookMarked} title="Expense Categories" desc="Manage your ledger categories" onPress={() => navTo('ExpenseCategories')} />
+              <Divider isDark={isDark} />
             </>
           )}
-          <SettingRow icon={Languages} title="App Language" desc="English" onPress={() => navTo('AppLanguage')} />
-          <Divider />
-          <SettingRow icon={Database} title="Recycle Bin" desc="Recover deleted files before permanent deletion" onPress={() => navTo('RecycleBin')} />
+          <SettingRow isDark={isDark} icon={Languages} title="App Language" desc="English" onPress={() => navTo('AppLanguage')} />
+          <Divider isDark={isDark} />
+          <SettingRow isDark={isDark} icon={Database} title="Recycle Bin" desc="Recover deleted files before permanent deletion" onPress={() => navTo('RecycleBin')} />
         </View>
 
         {/* 5. HELP & APP UPDATES */}
-        <SectionTitle title="HELP & APP UPDATES" />
-        <View style={[s.card, { marginBottom: 14 }]}>
-          <SettingRow icon={HelpCircle} title="Help Center" desc="Guides and FAQ" onPress={() => navTo('HelpCenter')} />
-          <Divider />
-          <SettingRow icon={User} title="Contact Admin" desc="Reach out to your family admin" onPress={() => navTo('ContactAdmin')} />
+        <SectionTitle title="HELP & APP UPDATES" isDark={isDark} />
+        <View style={[s.card, { marginBottom: 14 }, isDark && { backgroundColor: '#141418', borderColor: '#27272A' }]}>
+          <SettingRow isDark={isDark} icon={HelpCircle} title="Help Center" desc="Guides and FAQ" onPress={() => navTo('HelpCenter')} />
+          <Divider isDark={isDark} />
+          <SettingRow isDark={isDark} icon={User} title="Contact Admin" desc="Reach out to your family admin" onPress={() => navTo('ContactAdmin')} />
         </View>
         <AppUpdatesCard style={{ marginBottom: 4 }} />
 
         {/* 6. PRIVACY, LEGAL & ABOUT */}
-        <SectionTitle title="PRIVACY, LEGAL & ABOUT" />
-        <View style={s.card}>
-          <SettingRow icon={ShieldCheck} title="Account Privacy" desc="Control your data visibility" onPress={() => navTo('AccountPrivacy')} />
-          <Divider />
-          <SettingRow icon={ShieldCheck} title="Privacy Policy" onPress={() => navTo('PrivacyPolicy')} />
-          <Divider />
-          <SettingRow icon={Info} title="Terms of Service" onPress={() => navTo('TermsOfService')} />
+        <SectionTitle title="PRIVACY, LEGAL & ABOUT" isDark={isDark} />
+        <View style={[s.card, isDark && { backgroundColor: '#141418', borderColor: '#27272A' }]}>
+          <SettingRow isDark={isDark} icon={ShieldCheck} title="Account Privacy" desc="Control your data visibility" onPress={() => navTo('AccountPrivacy')} />
+          <Divider isDark={isDark} />
+          <SettingRow isDark={isDark} icon={ShieldCheck} title="Privacy Policy" onPress={() => navTo('PrivacyPolicy')} />
+          <Divider isDark={isDark} />
+          <SettingRow isDark={isDark} icon={Info} title="Terms of Service" onPress={() => navTo('TermsOfService')} />
           <Divider />
           <View style={s.aboutRow}>
             <BrandLogo size={44} />

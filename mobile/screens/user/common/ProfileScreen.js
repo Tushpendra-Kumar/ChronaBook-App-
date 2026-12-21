@@ -6,32 +6,38 @@ import { useNavigation } from '@react-navigation/native';
 import { AuthContext } from '../../../context/AuthContext';
 import SecurityFooter from '../../../components/SecurityFooter';
 import { C } from '../../../constants/theme';
-import { useThemeVersion } from '../../../context/ThemeContext';
+import { useTheme, useThemeVersion } from '../../../context/ThemeContext';
 
 import { Camera, Edit2, ChevronRight, User, Shield, Image as ImageIcon, LogOut, Layers } from 'lucide-react-native';
 import ParticleBackground from '../../../components/ParticleBackground';
 
-const MenuItemRow = ({ icon: Icon, title, description, color = C.gold, onPress }) => (
+const MenuItemRow = ({ icon: Icon, title, description, color = C.gold, onPress, isDark }) => (
   <TouchableOpacity style={s.menuItemRow} onPress={onPress} activeOpacity={0.75}>
-    <View style={[s.menuItemIconWrap, { backgroundColor: color + '18', borderColor: color + '30' }]}>
-      <Icon size={20} color={color} strokeWidth={2} />
+    <View style={[s.menuItemIconWrap, { backgroundColor: isDark ? '#1F1F26' : (color + '18'), borderColor: isDark ? '#27272A' : (color + '30') }]}>
+      <Icon size={20} color={isDark && color === '#111216' ? '#FFFFFF' : color} strokeWidth={2} />
     </View>
     <View style={s.menuItemContent}>
-      <Text style={s.menuItemTitle}>{title}</Text>
-      {description ? <Text style={s.menuItemDesc}>{description}</Text> : null}
+      <Text style={[s.menuItemTitle, isDark && { color: '#FFFFFF' }]}>{title}</Text>
+      {description ? <Text style={[s.menuItemDesc, isDark && { color: '#A1A1AA' }]}>{description}</Text> : null}
     </View>
-    <ChevronRight size={17} color="#111216" strokeWidth={2.3} />
+    <ChevronRight size={17} color={isDark ? '#A1A1AA' : '#111216'} strokeWidth={2.3} />
   </TouchableOpacity>
 );
 
 export default function ProfileScreen() {
   useThemeVersion(); // Re-renders on accent/theme changes
+  const { isDark } = useTheme();
   const { user, logout, updateUserProfile } = useContext(AuthContext);
   const navigation = useNavigation();
 
   const userId = user?.user_id;
   const isLady = user?.gender === 'female';
-  const avatarAccent = '#111216';
+  const avatarAccent = isDark ? '#FFFFFF' : '#111216';
+  const tBg = isDark ? '#09090B' : '#F5F5F7';
+  const tCard = isDark ? '#141418' : '#FFFFFF';
+  const tText = isDark ? '#FFFFFF' : '#111216';
+  const tMuted = isDark ? '#A1A1AA' : '#6B7280';
+  const tBorder = isDark ? '#27272A' : '#E5E7EB';
 
   const [displayName, setDisplayName] = useState(user?.display_name || user?.full_name || '');
   const [dpUri, setDpUri] = useState(user?.photo || null);
@@ -111,18 +117,18 @@ export default function ProfileScreen() {
   const initials = displayName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
 
   return (
-    <SafeAreaView style={s.safe}>
+    <SafeAreaView style={[s.safe, { backgroundColor: tBg }]}>
       <ParticleBackground />
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         {/* ────────── PROFILE HERO SECTION ────────── */}
-        <View style={s.profileSection}>
+        <View style={[s.profileSection, isDark && { backgroundColor: tCard, borderColor: tBorder }]}>
           <View style={s.profileTopRow}>
             <TouchableOpacity onPress={handlePickImage} activeOpacity={0.85} style={s.avatarWrap}>
               <View style={[s.avatarContainer, { borderColor: avatarAccent + '80' }]}>
                 {dpUri ? (
                   <RNImage source={{ uri: dpUri }} style={s.dpImage} resizeMode="cover" />
                 ) : (
-                  <View style={[s.avatarCircle, { backgroundColor: avatarAccent + '18' }]}>
+                  <View style={[s.avatarCircle, { backgroundColor: isDark ? '#1F1F26' : (avatarAccent + '18') }]}>
                     <Text style={[s.avatarText, { color: avatarAccent }]}>{initials}</Text>
                   </View>
                 )}
@@ -133,29 +139,29 @@ export default function ProfileScreen() {
             </TouchableOpacity>
 
             <View style={s.profileDetails}>
-              <Text style={s.displayName} numberOfLines={1}>{displayName}</Text>
-              <Text style={s.userId}>@{((user?.user_id || 'user').includes('privaterelay') || (user?.user_id || '').includes('@')) ? ((user?.full_name || displayName || user?.user_id || 'user').toLowerCase().replace(/[^a-z0-9]/g, '')) : (user?.user_id || 'user').replace(/^@+/, '')}</Text>
+              <Text style={[s.displayName, { color: tText }]} numberOfLines={1}>{displayName}</Text>
+              <Text style={[s.userId, { color: tMuted }]}>@{((user?.user_id || 'user').includes('privaterelay') || (user?.user_id || '').includes('@')) ? ((user?.full_name || displayName || user?.user_id || 'user').toLowerCase().replace(/[^a-z0-9]/g, '')) : (user?.user_id || 'user').replace(/^@+/, '')}</Text>
               <TouchableOpacity
                 onPress={() => { setTempName(displayName); setRenameModal(true); }}
-                style={s.editProfileBtn}
+                style={[s.editProfileBtn, isDark && { backgroundColor: '#FFFFFF' }]}
                 activeOpacity={0.75}
               >
-                <Edit2 size={13} color="#FFFFFF" strokeWidth={2.2} />
-                <Text style={s.editProfileBtnText}>Edit Profile</Text>
+                <Edit2 size={13} color={isDark ? '#111216' : '#FFFFFF'} strokeWidth={2.2} />
+                <Text style={[s.editProfileBtnText, isDark && { color: '#111216' }]}>Edit Profile</Text>
               </TouchableOpacity>
             </View>
           </View>
 
           {/* ── Badges ── */}
           <View style={s.badgesRow}>
-            <View style={[s.badge, isLady ? s.badgeLadies : s.badgeGents]}>
-              <Layers size={13} color="#111216" strokeWidth={2.2} />
-              <Text style={[s.badgeText, isLady ? s.badgeTextLadies : s.badgeTextGents]}>
+            <View style={[s.badge, isLady ? s.badgeLadies : s.badgeGents, isDark && { backgroundColor: '#1F1F26', borderColor: '#27272A' }]}>
+              <Layers size={13} color={tText} strokeWidth={2.2} />
+              <Text style={[s.badgeText, isLady ? s.badgeTextLadies : s.badgeTextGents, isDark && { color: '#FFFFFF' }]}>
                 {isLady ? 'Ladies Interface' : 'Gents Interface'}
               </Text>
             </View>
-            <View style={[s.badge, s.badgeRole]}>
-              <Text style={[s.badgeText, s.badgeTextRole]}>
+            <View style={[s.badge, s.badgeRole, isDark && { backgroundColor: '#FFFFFF' }]}>
+              <Text style={[s.badgeText, s.badgeTextRole, isDark && { color: '#111216' }]}>
                 {user?.is_premium ? 'LIFETIME VIP' : 'MEMBER'}
               </Text>
             </View>
@@ -165,23 +171,25 @@ export default function ProfileScreen() {
         {/* ────────── ACCOUNT SECTION ────────── */}
         <View style={s.menuGroup}>
           <View style={s.sectionTitleRow}>
-            <View style={s.sectionBar} />
-            <Text style={s.sectionTitle}>ACCOUNT</Text>
+            <View style={[s.sectionBar, isDark && { backgroundColor: '#FFFFFF' }]} />
+            <Text style={[s.sectionTitle, { color: tMuted }]}>ACCOUNT</Text>
           </View>
-          <View style={s.menuCard}>
+          <View style={[s.menuCard, isDark && { backgroundColor: tCard, borderColor: tBorder }]}>
             <MenuItemRow
               icon={Edit2}
               title="Rename Display Name"
               description="Change how your name appears"
               color="#111216"
+              isDark={isDark}
               onPress={() => { setTempName(displayName); setRenameModal(true); }}
             />
-            <View style={s.menuDivider} />
+            <View style={[s.menuDivider, isDark && { backgroundColor: tBorder }]} />
             <MenuItemRow
               icon={ImageIcon}
               title="Profile Picture"
               description="Upload from your gallery"
               color="#111216"
+              isDark={isDark}
               onPress={handlePickImage}
             />
           </View>
@@ -190,28 +198,28 @@ export default function ProfileScreen() {
         {/* ────────── ACCOUNT DETAILS SECTION (Merged from Personal Info) ────────── */}
         <View style={s.menuGroup}>
           <View style={s.sectionTitleRow}>
-            <View style={s.sectionBar} />
-            <Text style={s.sectionTitle}>ACCOUNT DETAILS</Text>
+            <View style={[s.sectionBar, isDark && { backgroundColor: '#FFFFFF' }]} />
+            <Text style={[s.sectionTitle, { color: tMuted }]}>ACCOUNT DETAILS</Text>
           </View>
-          <View style={s.menuCard}>
+          <View style={[s.menuCard, isDark && { backgroundColor: tCard, borderColor: tBorder }]}>
             <View style={{ paddingHorizontal: 18, paddingVertical: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Text style={{ fontSize: 13.5, color: '#6B7280', fontWeight: '600' }}>Original Name</Text>
-              <Text style={{ fontSize: 14.5, color: '#111216', fontWeight: '700' }}>{user?.full_name || 'N/A'}</Text>
+              <Text style={{ fontSize: 13.5, color: tMuted, fontWeight: '600' }}>Original Name</Text>
+              <Text style={{ fontSize: 14.5, color: tText, fontWeight: '700' }}>{user?.full_name || 'N/A'}</Text>
             </View>
-            <View style={s.menuDivider} />
+            <View style={[s.menuDivider, isDark && { backgroundColor: tBorder }]} />
             <View style={{ paddingHorizontal: 18, paddingVertical: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Text style={{ fontSize: 13.5, color: '#6B7280', fontWeight: '600' }}>Email</Text>
-              <Text style={{ fontSize: 14, color: '#111216', fontWeight: '600', maxWidth: '62%' }} numberOfLines={1}>{user?.email || 'N/A'}</Text>
+              <Text style={{ fontSize: 13.5, color: tMuted, fontWeight: '600' }}>Email</Text>
+              <Text style={{ fontSize: 14, color: tText, fontWeight: '600', maxWidth: '62%' }} numberOfLines={1}>{user?.email || 'N/A'}</Text>
             </View>
-            <View style={s.menuDivider} />
+            <View style={[s.menuDivider, isDark && { backgroundColor: tBorder }]} />
             <View style={{ paddingHorizontal: 18, paddingVertical: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Text style={{ fontSize: 13.5, color: '#6B7280', fontWeight: '600' }}>Account Type</Text>
-              <Text style={{ fontSize: 14.5, color: '#111216', fontWeight: '700' }}>{user?.is_premium ? 'Lifetime VIP' : (user?.account_type || 'Standard')}</Text>
+              <Text style={{ fontSize: 13.5, color: tMuted, fontWeight: '600' }}>Account Type</Text>
+              <Text style={{ fontSize: 14.5, color: tText, fontWeight: '700' }}>{user?.is_premium ? 'Lifetime VIP' : (user?.account_type || 'Standard')}</Text>
             </View>
-            <View style={s.menuDivider} />
+            <View style={[s.menuDivider, isDark && { backgroundColor: tBorder }]} />
             <View style={{ paddingHorizontal: 18, paddingVertical: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Text style={{ fontSize: 13.5, color: '#6B7280', fontWeight: '600' }}>Role &amp; Relation</Text>
-              <Text style={{ fontSize: 14.5, color: '#111216', fontWeight: '700' }}>
+              <Text style={{ fontSize: 13.5, color: tMuted, fontWeight: '600' }}>Role &amp; Relation</Text>
+              <Text style={{ fontSize: 14.5, color: tText, fontWeight: '700' }}>
                 {user?.family_relation || (user?.role === 'GENTS' ? 'Father / Husband' : user?.role === 'LADIES' ? 'Mother / Wife' : user?.role === 'KIDS' ? 'Child' : 'Member')} ({user?.role || 'USER'})
               </Text>
             </View>
@@ -221,13 +229,14 @@ export default function ProfileScreen() {
         {/* ────────── SECURITY SECTION ────────── */}
         <View style={s.menuGroup}>
           <View style={s.sectionTitleRow}>
-            <View style={s.sectionBar} />
-            <Text style={s.sectionTitle}>SECURITY</Text>
+            <View style={[s.sectionBar, isDark && { backgroundColor: '#FFFFFF' }]} />
+            <Text style={[s.sectionTitle, { color: tMuted }]}>SECURITY</Text>
           </View>
-          <View style={s.menuCard}>
+          <View style={[s.menuCard, isDark && { backgroundColor: tCard, borderColor: tBorder }]}>
             <MenuItemRow
               icon={LogOut}
               title="Logout"
+              isDark={isDark}
               description="Sign out of your account"
               color="#DC2626"
               onPress={handleLogout}

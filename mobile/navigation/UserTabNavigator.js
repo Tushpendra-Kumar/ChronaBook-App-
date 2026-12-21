@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from 'react';
-import { useThemeVersion } from '../context/ThemeContext';
+import { useTheme, useThemeVersion } from '../context/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import * as notifService from '../services/notificationService';
@@ -225,38 +225,43 @@ function ProfileStack() {
 }
 
 // ─── TAB ICON ─────────────────────────────────────────────────────────────────
-const TabIcon = ({ Icon, label, focused }) => (
-  <View style={tabStyles.iconWrap}>
-    <Icon 
-      size={21} 
-      color={focused ? '#111216' : '#8E8E93'} 
-      strokeWidth={focused ? 2.4 : 1.9}
-    />
-    <Text 
-      style={[
-        tabStyles.label, 
-        { 
-          color: focused ? '#111216' : '#8E8E93', 
-          fontWeight: focused ? '700' : '500' 
-        }
-      ]}  
-      numberOfLines={1}
-      ellipsizeMode="clip"
-    >
-      {label}
-    </Text>
-    <View 
-      style={[
-        tabStyles.activeIndicator, 
-        focused && tabStyles.activeIndicatorFocused
-      ]} 
-    />
-  </View>
-);
+const TabIcon = ({ Icon, label, focused, isDark }) => {
+  const activeColor = isDark ? '#FFFFFF' : '#111216';
+  const inactiveColor = isDark ? '#71717A' : '#8E8E93';
+  return (
+    <View style={tabStyles.iconWrap}>
+      <Icon 
+        size={21} 
+        color={focused ? activeColor : inactiveColor} 
+        strokeWidth={focused ? 2.4 : 1.9}
+      />
+      <Text 
+        style={[
+          tabStyles.label, 
+          { 
+            color: focused ? activeColor : inactiveColor, 
+            fontWeight: focused ? '700' : '500' 
+          }
+        ]}  
+        numberOfLines={1}
+        ellipsizeMode="clip"
+      >
+        {label}
+      </Text>
+      <View 
+        style={[
+          tabStyles.activeIndicator, 
+          focused && { backgroundColor: activeColor }
+        ]} 
+      />
+    </View>
+  );
+};
 
 // ─── MAIN TAB NAVIGATOR ───────────────────────────────────────────────────────
 export default function UserTabNavigator() {
   const { user } = useContext(AuthContext);
+  const { isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const bottomInset = insets.bottom > 0 ? insets.bottom : 8;
   const tabHeight = 58 + bottomInset;
@@ -279,14 +284,16 @@ export default function UserTabNavigator() {
           { 
             height: tabHeight, 
             paddingBottom: bottomInset,
+            backgroundColor: isDark ? 'rgba(14, 14, 18, 0.96)' : 'rgba(255, 255, 255, 0.96)',
+            borderTopColor: isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(0, 0, 0, 0.08)',
           }
         ], 
         tabBarShowLabel: false 
       }}
     >
-      <Tab.Screen name="HomeTab" component={HomeStack} options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={Home} label="Home" focused={focused} /> }} />
-      <Tab.Screen name="FamilyTab" component={FamilyStack} options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={Gem} label="Premium" focused={focused} /> }} />
-      <Tab.Screen name="ProfileTab" component={ProfileStack} options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={UserRound} label="Profile" focused={focused} /> }} />
+      <Tab.Screen name="HomeTab" component={HomeStack} options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={Home} label="Home" focused={focused} isDark={isDark} /> }} />
+      <Tab.Screen name="FamilyTab" component={FamilyStack} options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={Gem} label="Premium" focused={focused} isDark={isDark} /> }} />
+      <Tab.Screen name="ProfileTab" component={ProfileStack} options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={UserRound} label="Profile" focused={focused} isDark={isDark} /> }} />
     </Tab.Navigator>
   );
 }

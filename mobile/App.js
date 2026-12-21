@@ -11,7 +11,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import BrandLogo from './components/BrandLogo';
 import { AuthProvider, AuthContext } from './context/AuthContext';
 import { AppLockProvider } from './context/AppLockContext';
-import { ThemeProvider } from './context/ThemeContext';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import UpdatePromptModal from './components/UpdatePromptModal';
 
@@ -164,33 +164,40 @@ class GlobalErrorBoundary extends React.Component {
 
 function AppNavigator() {
   const { user, isLoading } = useContext(AuthContext);
+  const { isDark, colors } = useTheme();
+  const bgColor = colors?.bg || (isDark ? '#09090B' : '#F5F5F7');
+  const textColor = colors?.text || (isDark ? '#FFFFFF' : '#111216');
 
   if (isLoading) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#F5F5F7', justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color="#111216" />
+      <View style={{ flex: 1, backgroundColor: bgColor, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color={textColor} />
       </View>
     );
   }
 
   const navTheme = {
     ...DefaultTheme,
+    dark: isDark,
     colors: {
       ...DefaultTheme.colors,
-      background: '#F5F5F7',
+      background: bgColor,
+      card: colors?.card || (isDark ? '#141418' : '#FFFFFF'),
+      text: textColor,
+      border: colors?.border || (isDark ? '#27272A' : '#E5E7EB'),
     },
   };
 
   return (
     <NavigationContainer theme={navTheme}>
-      <StatusBar style="dark" translucent backgroundColor="transparent" />
+      <StatusBar style={isDark ? 'light' : 'dark'} translucent backgroundColor="transparent" />
       <Stack.Navigator 
         screenOptions={{
-          headerStyle: { backgroundColor: '#F5F5F7' },
-          headerTintColor: '#111216',
-          headerTitleStyle: { fontWeight: '700', color: '#111216', fontSize: 16 },
+          headerStyle: { backgroundColor: bgColor },
+          headerTintColor: textColor,
+          headerTitleStyle: { fontWeight: '700', color: textColor, fontSize: 16 },
           headerShadowVisible: false,
-          contentStyle: { backgroundColor: '#F5F5F7' },
+          contentStyle: { backgroundColor: bgColor },
         }}
       >
         {user == null ? (

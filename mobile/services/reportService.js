@@ -430,6 +430,71 @@ export const printOnWeb = (html) => {
   } catch { return false; }
 };
 
+// ── Native real PDF export via Android PdfGeneratorModule ────────────────────
+export const sharePdfNative = async (payload, dialogTitle = 'Save / Share PDF Report') => {
+  try {
+    const { NativeModules } = require('react-native');
+    const Sharing = require('expo-sharing');
+    const { PdfGeneratorModule } = NativeModules;
+
+    if (!PdfGeneratorModule || typeof PdfGeneratorModule.generatePdf !== 'function') {
+      return { success: false, error: 'PDF generator is not available in this build. Please update the app.' };
+    }
+
+    const pdfUri = await PdfGeneratorModule.generatePdf(JSON.stringify(payload));
+    const canShare = await Sharing.isAvailableAsync();
+    if (!canShare) {
+      return { success: false, error: 'Sharing is not available on this device.' };
+    }
+    await Sharing.shareAsync(pdfUri, {
+      mimeType: 'application/pdf',
+      dialogTitle,
+      UTI: 'com.adobe.pdf',
+    });
+    return { success: true, uri: pdfUri };
+  } catch (e) {
+    return { success: false, error: e?.message || 'PDF export failed. Please try again.' };
+  }
+};
+
+export const buildReportPdfPayload = (report, filename) => {
+  const { moduleLabel, range, start, end, generatedAt, summary, details, columns } = report;
+  const summaryRows = Object.entries(summary || {})
+    .filter(([, v]) => typeof v !== 'object' || v === null)
+    .map(([k, v]) => [
+      k.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()),
+      v === undefined || v === null || v === '' ? '-' : String(v),
+    ]);
+
+  const cols = details?.length > 0 ? (columns || []).filter((c) => c in (details[0] || {})) : [];
+  const colLabels = cols.map((c) => c.replace(/([A-Z])/g, ' $1').replace(/^./, (ch) => ch.toUpperCase()));
+  const tableRows = (details || []).map((row) => cols.map((c) => (row[c] === undefined || row[c] === null || row[c] === '' ? '-' : String(row[c]))));
+
+  return {
+    filename: filename.endsWith('.pdf') ? filename : `${filename}.pdf`,
+    title: `${moduleLabel} Report`,
+    subtitle: `Period: ${range}  |  ${start} to ${end}`,
+    meta: `Generated: ${new Date(generatedAt).toLocaleString('en-IN')}`,
+    footer: 'Powered by CodeByTushu · Secure. Reliable. Trusted.',
+    sections: [
+      {
+        title: 'Summary',
+        type: 'kv',
+        rows: summaryRows,
+        emptyText: 'No summary metrics available.',
+      },
+      {
+        title: 'Details',
+        countLabel: `${(details || []).length} records`,
+        type: 'table',
+        columns: colLabels,
+        rows: tableRows,
+        emptyText: 'No records found for the selected module and period.',
+      },
+    ],
+  };
+};
+
 // ── Native share (CSV/JSON/HTML-PDF) compatible with Expo SDK 57 & legacy ────
 export const shareNative = async (content, filename, mimeType = 'text/plain', dialogTitle = 'Save / Share Report') => {
   try {
