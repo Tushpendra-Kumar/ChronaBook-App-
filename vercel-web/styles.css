@@ -1210,3 +1210,81 @@ a {
     display: none;
   }
 }
+
+/* ── Dark Theme (Strict Black ↔ White Inversion) ── */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #111216;
+  --surface-solid: #111216;
+  --gold-card: #111216;
+  --border: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.65);
+  --gold: #FFFFFF;
+  --gold-hover: #E5E7EB;
+  --gold-dim: rgba(255, 255, 255, 0.10);
+  --gold-border: rgba(255, 255, 255, 0.28);
+  --emerald-bg: rgba(22, 163, 74, 0.16);
+  --emerald-border: rgba(22, 163, 74, 0.38);
+  --error-bg: rgba(220, 38, 38, 0.16);
+  --error-border: rgba(220, 38, 38, 0.38);
+  --text: #FFFFFF;
+  --text-secondary: #D1D5DB;
+  --text-muted: #9CA3AF;
+  --input-bg: rgba(255, 255, 255, 0.08);
+  --input-border: rgba(255, 255, 255, 0.16);
+}
+
+html[data-theme="dark"] .nav {
+  background: rgba(0, 0, 0, 0.85);
+}
+
+html[data-theme="dark"] .pill-btn,
+html[data-theme="dark"] .btn-primary,
+html[data-theme="dark"] .submit-btn,
+html[data-theme="dark"] .go-check,
+html[data-theme="dark"] .step-num,
+html[data-theme="dark"] .pass-badge:not(.pass-badge-green) {
+  background: #FFFFFF;
+  color: #111216;
+  border-color: #FFFFFF;
+}
+
+html[data-theme="dark"] .pill-btn:hover,
+html[data-theme="dark"] .btn-primary:hover,
+html[data-theme="dark"] .submit-btn:hover {
+  background: #E5E7EB;
+  border-color: #E5E7EB;
+}
+
+html[data-theme="dark"] .icon-pill-btn:hover,
+html[data-theme="dark"] .nav-signin-btn:hover,
+html[data-theme="dark"] .pass-popular,
+html[data-theme="dark"] .pricing-card.featured {
+  border-color: #FFFFFF;
+}
+
+html[data-theme="dark"] .hero-emblem {
+  background: #111216;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+html[data-theme="dark"] .hero-glow {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 48%, transparent 72%);
+}
+
+html[data-theme="dark"] .cf-info-box,
+html[data-theme="dark"] .info-row {
+  background: #181A20;
+}
+
+html[data-theme="dark"] .cf-info-box code {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme="dark"] .form-input:focus {
+  border-color: #FFFFFF;
+  background: #181A20;
+}

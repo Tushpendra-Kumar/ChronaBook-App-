@@ -8,7 +8,14 @@
   <link rel="icon" type="image/png" href="/assets/favicon.png" />
   <link rel="icon" type="image/x-icon" href="/assets/favicon.ico" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
-  <link rel="stylesheet" href="/styles.css?v=2" />
+  <link rel="stylesheet" href="/styles.css?v=3" />
+  <script>
+    try {
+      if (localStorage.getItem('chronabook_theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  </script>
   <script src="/app-config.js"></script>
   <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
 </head>
@@ -27,6 +34,22 @@
           <a href="/contact">Contact</a>
         </nav>
         <div class="nav-actions">
+          <button type="button" id="themeToggleBtn" class="icon-pill-btn" aria-label="Toggle Light/Dark Theme" title="Toggle Theme">
+            <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </button>
           <button type="button" id="soundToggleBtn" class="icon-pill-btn" aria-label="Toggle UI Sound" title="Toggle Sound">
             <svg id="soundIconOn" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -297,15 +320,42 @@
     import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
     const CFG = window.APP_PORTAL_CONFIG;
-    document.getElementById('yr').textContent = new Date().getFullYear();
-    document.getElementById('navAppName').textContent = CFG.appName;
-    document.getElementById('footerApp').textContent = CFG.appName;
-    document.getElementById('tierPlanTitle').textContent = CFG.planName;
-    document.getElementById('tierPriceText').textContent = CFG.priceInr;
     const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setTxt('yr', new Date().getFullYear());
+    setTxt('navAppName', CFG.appName);
+    setTxt('footerApp', CFG.appName);
+    setTxt('tierPlanTitle', CFG.planName);
+    setTxt('tierPriceText', CFG.priceInr);
     setTxt('planNameHeading', CFG.planName);
     setTxt('planPriceText', CFG.priceInr);
     setTxt('paySubmitBtn', `Pay ₹${CFG.priceInr} with Cashfree`);
+
+    // Light / Dark Theme Toggle (Strict Black <-> White Inversion)
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIconMoon = document.getElementById('themeIconMoon');
+    const themeIconSun = document.getElementById('themeIconSun');
+    function syncThemeIcons(theme) {
+      const isDark = theme === 'dark';
+      if (themeIconMoon) themeIconMoon.style.display = isDark ? 'none' : 'block';
+      if (themeIconSun) themeIconSun.style.display = isDark ? 'block' : 'none';
+      if (themeToggleBtn) {
+        themeToggleBtn.setAttribute('title', isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme');
+      }
+    }
+    const currentTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    syncThemeIcons(currentTheme);
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        if (next === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+        }
+        try { localStorage.setItem('chronabook_theme', next); } catch (e) {}
+        syncThemeIcons(next);
+      });
+    }
     const apkBtnEl = document.getElementById('apkBtn');
     if (apkBtnEl) apkBtnEl.href = CFG.apkDownloadUrl;
     const navDlEl = document.getElementById('navDownloadBtn');
