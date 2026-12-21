@@ -3,8 +3,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const THEME_KEY = (uid) => `tushu_personalization_${uid}`;
 
 export const DEFAULT_PERSONALIZATION = {
-  theme: 'Dark', // 'Dark', 'Light', 'System'
-  accent: 'Gold', // 'Gold', 'Blue', 'Green', 'Purple', 'Red'
+  theme: 'Light', // 'Light', 'Dark', 'System' — Light is default for new users
+  accent: 'Monochrome', // 'Monochrome', 'Blue', 'Green', 'Purple', 'Red'
   textSize: 'Medium', // 'Small', 'Medium', 'Large'
   density: 'Comfortable', // 'Compact', 'Comfortable', 'Spacious'
   reduceMotion: false,
@@ -35,13 +35,17 @@ export const clearPersonalization = async (uid) => {
 };
 
 // Map accent name to actual hex colors (using existing theme structure)
-export const getAccentColor = (accentName) => {
+export const getAccentColor = (accentName, isDark = false) => {
   switch (accentName) {
-    case 'Blue': return { primary: '#3B82F6', border: 'rgba(59,130,246,0.35)', bg: 'rgba(59,130,246,0.15)' };
-    case 'Green': return { primary: '#10B981', border: 'rgba(16,185,129,0.35)', bg: 'rgba(16,185,129,0.15)' };
-    case 'Purple': return { primary: '#8B5CF6', border: 'rgba(139,92,246,0.35)', bg: 'rgba(139,92,246,0.15)' };
-    case 'Red': return { primary: '#EF4444', border: 'rgba(239,68,68,0.35)', bg: 'rgba(239,68,68,0.15)' };
-    case 'Gold': 
-    default: return { primary: '#F0A500', border: 'rgba(240,165,0,0.35)', bg: 'rgba(240,165,0,0.15)' };
+    case 'Blue': return { primary: '#2563EB', onPrimary: '#FFFFFF', border: 'rgba(37,99,235,0.35)', bg: 'rgba(37,99,235,0.12)' };
+    case 'Green': return { primary: '#16A34A', onPrimary: '#FFFFFF', border: 'rgba(22,163,74,0.35)', bg: 'rgba(22,163,74,0.12)' };
+    case 'Purple': return { primary: '#7C3AED', onPrimary: '#FFFFFF', border: 'rgba(124,58,237,0.35)', bg: 'rgba(124,58,237,0.12)' };
+    case 'Red': return { primary: '#DC2626', onPrimary: '#FFFFFF', border: 'rgba(220,38,38,0.35)', bg: 'rgba(220,38,38,0.12)' };
+    case 'Monochrome':
+    case 'Gold':
+    default:
+      return isDark
+        ? { primary: '#FFFFFF', onPrimary: '#111216', border: 'rgba(255,255,255,0.3)', bg: 'rgba(255,255,255,0.12)' }
+        : { primary: '#111216', onPrimary: '#FFFFFF', border: 'rgba(17,18,22,0.25)', bg: 'rgba(17,18,22,0.08)' };
   }
 };

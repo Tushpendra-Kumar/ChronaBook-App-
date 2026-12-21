@@ -17,11 +17,12 @@ import { AuthContext } from '../../../context/AuthContext';
 import SecurityFooter from '../../../components/SecurityFooter';
 import {
   DATA_MODULES, computeDataOverview, exportData,
-  validateImportBundle, importData, clearModuleData,
+  clearModuleData,
   getBackupSummary, getActivity, fmtBytes, fmtTs
 } from '../../../services/dataManagementService';
+import { getKhataContacts } from '../../../services/personalDataService';
 
-const TABS = ['Overview', 'Export', 'Import', 'Manage', 'Activity'];
+const TABS = ['Overview', 'Export', 'Manage', 'Activity'];
 
 const OverviewTab = ({ loading, stats, onModuleClick }) => {
   if (loading) return <View style={s.center}><ActivityIndicator color="#111216" size="large" /></View>;
@@ -71,13 +72,21 @@ const OverviewTab = ({ loading, stats, onModuleClick }) => {
   );
 };
 
-// ── EXPORT TAB
-const ExportTab = ({ user, stats, onExportDone }) => {
-  const [format, setFormat] = useState('JSON'); // or CSV
-  const [mode, setMode] = useState('all'); // all or specific
-  const [selected, setSelected] = useState(new Set(DATA_MODULES.map(m=>m.key)));
+const ExportTab = ({ user, onExportDone }) => {
+  const [mode, setMode] = useState('specific'); // all | specific
+  const [selected, setSelected] = useState(new Set(['khata']));
+  const [khataContacts, setKhataContacts] = useState([]);
+  const [selectedKhataId, setSelectedKhataId] = useState('ALL');
   const [exporting, setExporting] = useState(false);
   const [msg, setMsg] = useState(null);
+
+  React.useEffect(() => {
+    if (user?.user_id) {
+      getKhataContacts(user.user_id)
+        .then(list => setKhataContacts(Array.isArray(list) ? list : []))
+        .catch(() => setKhataContacts([]));
+    }
+  }, [user?.user_id]);
 
   const toggleSelect = (key) => {
     const next = new Set(selected);
@@ -85,37 +94,45 @@ const ExportTab = ({ user, stats, onExportDone }) => {
     setSelected(next);
   };
 
+  const showKhataPicker = (mode === 'all' || selected.has('khata')) && khataContacts.length > 0;
+
   const doExport = async () => {
-    const keys = mode === 'all' ? DATA_MODULES.map(m=>m.key) : Array.from(selected);
+    const keys = mode === 'all' ? DATA_MODULES.map(m => m.key) : Array.from(selected);
     if (keys.length === 0) { setMsg({ err: true, text: 'Select at least one module.' }); return; }
-    setExporting(true); setMsg(null);
-    const res = await exportData(user.user_id, keys, format);
+    setExporting(true);
+    setMsg(null);
+    const res = await exportData(user.user_id, keys, 'PDF', { khataContactId: selectedKhataId });
     if (res.success) {
-      setMsg({ err: false, text: `Data exported successfully as ${format}.` });
+      setMsg({ err: false, text: 'Clean PDF report generated! You can save or share it on WhatsApp.' });
       if (onExportDone) onExportDone();
+    } else {
+      setMsg({ err: true, text: res.error || 'Export failed.' });
     }
-    else setMsg({ err: true, text: res.error || 'Export failed.' });
     setExporting(false);
   };
 
   return (
     <View style={s.tabContent}>
-      <Text style={s.pText}>Export your personal data to your device for backup or analysis. Private keys and PINs are securely excluded.</Text>
+      <Text style={s.pText}>
+        Download a clean, shareable PDF report of your records (hisaab) to share on WhatsApp, email, or print.
+      </Text>
 
       <Text style={s.secTitle}>EXPORT FORMAT</Text>
-      <View style={s.fmtRow}>
-        {['JSON', 'CSV'].map(f => (
-          <TouchableOpacity key={f} style={[s.fmtBtn, format===f && s.fmtBtnOn]} onPress={() => setFormat(f)}>
-            <Text style={[s.fmtText, format===f && s.fmtTextOn]}>{f}</Text>
-          </TouchableOpacity>
-        ))}
+      <View style={s.selBox}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <View style={s.modIcon}><FileText color="#111216" size={18} /></View>
+          <View style={{ flex: 1 }}>
+            <Text style={s.modName}>PDF Report (Clean & Shareable)</Text>
+            <Text style={s.modSub}>Easy to read on any phone — no technical files.</Text>
+          </View>
+        </View>
       </View>
 
-      <Text style={s.secTitle}>MODULE SELECTION</Text>
+      <Text style={s.secTitle}>CHOOSE MODULE</Text>
       <View style={s.fmtRow}>
-        {['all', 'specific'].map(m => (
-          <TouchableOpacity key={m} style={[s.fmtBtn, mode===m && s.fmtBtnOn]} onPress={() => setMode(m)}>
-            <Text style={[s.fmtText, mode===m && s.fmtTextOn]}>{m === 'all' ? 'Export All Data' : 'Select Modules'}</Text>
+        {[{ k: 'specific', l: 'Select Module' }, { k: 'all', l: 'All Data' }].map(m => (
+          <TouchableOpacity key={m.k} style={[s.fmtBtn, mode === m.k && s.fmtBtnOn]} onPress={() => setMode(m.k)}>
+            <Text style={[s.fmtText, mode === m.k && s.fmtTextOn]}>{m.l}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -124,7 +141,7 @@ const ExportTab = ({ user, stats, onExportDone }) => {
         <View style={s.selBox}>
           <View style={s.selHead}>
             <Text style={s.selHeadText}>Available Modules</Text>
-            <TouchableOpacity onPress={() => setSelected(new Set(DATA_MODULES.map(x=>x.key)))}>
+            <TouchableOpacity onPress={() => setSelected(new Set(DATA_MODULES.map(x => x.key)))}>
               <Text style={s.selActText}>Select All</Text>
             </TouchableOpacity>
           </View>
@@ -139,16 +156,39 @@ const ExportTab = ({ user, stats, onExportDone }) => {
         </View>
       )}
 
+      {showKhataPicker && (
+        <View style={s.selBox}>
+          <Text style={[s.selHeadText, { marginBottom: 10 }]}>Khata Book — Select Person</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            <TouchableOpacity
+              style={[s.tabBtn, selectedKhataId === 'ALL' && s.tabBtnOn]}
+              onPress={() => setSelectedKhataId('ALL')}
+            >
+              <Text style={[s.tabText, selectedKhataId === 'ALL' && s.tabTextOn]}>All People</Text>
+            </TouchableOpacity>
+            {khataContacts.map(c => (
+              <TouchableOpacity
+                key={c.id}
+                style={[s.tabBtn, selectedKhataId === c.id && s.tabBtnOn]}
+                onPress={() => setSelectedKhataId(c.id)}
+              >
+                <Text style={[s.tabText, selectedKhataId === c.id && s.tabTextOn]}>{c.name || 'Person'}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      )}
+
       {msg && (
         <View style={[s.msgBox, msg.err ? s.msgErr : s.msgOk]}>
           {msg.err ? <AlertTriangle color="#DC2626" size={16} /> : <CheckCircle color="#16A34A" size={16} />}
-          <Text style={[s.msgText, msg.err ? {color:'#DC2626'} : {color:'#16A34A'}]}>{msg.text}</Text>
+          <Text style={[s.msgText, msg.err ? { color: '#DC2626' } : { color: '#16A34A' }]}>{msg.text}</Text>
         </View>
       )}
 
       <TouchableOpacity style={[s.primaryBtn, exporting && { opacity: 0.6 }]} onPress={doExport} disabled={exporting}>
         {exporting ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Download color="#FFFFFF" size={18} />}
-        <Text style={s.primaryBtnText}>{exporting ? 'Exporting...' : 'Export Data'}</Text>
+        <Text style={s.primaryBtnText}>{exporting ? 'Preparing PDF...' : 'Download / Share PDF Report'}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -409,7 +449,6 @@ export default function AdvancedDataManagementScreen({ navigation }) {
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {tab === 'Overview' && <OverviewTab loading={loading} stats={stats} onModuleClick={setDetailMod} />}
         {tab === 'Export'   && <ExportTab user={user} stats={stats} onExportDone={loadAll} />}
-        {tab === 'Import'   && <ImportTab user={user} onImportDone={loadAll} />}
         {tab === 'Manage'   && <ManageTab user={user} stats={stats} onClearDone={loadAll} />}
         {tab === 'Activity' && <ActivityTab activities={activities} />}
 
@@ -431,8 +470,12 @@ export default function AdvancedDataManagementScreen({ navigation }) {
       </ScrollView>
 
       {detailMod && (
-        <View style={s.overlay}>
-          <View style={s.sheet}>
+        <TouchableOpacity
+          activeOpacity={1}
+          onPress={() => setDetailMod(null)}
+          style={s.overlay}
+        >
+          <TouchableOpacity activeOpacity={1} onPress={() => {}} style={s.sheet}>
             <View style={s.sheetHead}>
               <Text style={s.sheetTitle}>{detailMod.label}</Text>
               <TouchableOpacity onPress={() => setDetailMod(null)}><X color="#111216" size={22} /></TouchableOpacity>
@@ -450,10 +493,10 @@ export default function AdvancedDataManagementScreen({ navigation }) {
                 <Text style={s.sheetStatLbl}>Last Updated</Text>
                 <Text style={s.sheetStatVal}>{fmtTs(detailMod.latest)}</Text>
               </View>
-              <Text style={s.sheetNote}>Raw data preview is disabled for privacy and security. Use Export to view actual records.</Text>
+              <Text style={s.sheetNote}>Tap anywhere outside to close. Use the Export tab to download a clean PDF report.</Text>
             </View>
-          </View>
-        </View>
+          </TouchableOpacity>
+        </TouchableOpacity>
       )}
 
     </SafeAreaView>

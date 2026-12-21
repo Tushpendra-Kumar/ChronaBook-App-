@@ -354,6 +354,10 @@ export const toCSV = (report) => {
     details.forEach(row => {
       lines.push(cols.map(c => `"${String(row[c]||'').replace(/"/g,'""')}"`).join(','));
     });
+  } else {
+    lines.push('');
+    lines.push('--- DETAILS ---');
+    lines.push('No records found for the selected module and period.');
   }
   return lines.join('\n');
 };
@@ -381,10 +385,11 @@ export const toHTML = (report) => {
     h1{font-size:20px;margin-bottom:4px}h2{font-size:14px;color:#555;font-weight:normal;margin:0 0 16px}
     h3{font-size:14px;margin:20px 0 8px}
     table{width:100%;border-collapse:collapse;margin-bottom:20px}
-    th{background:#f0a500;color:#000;padding:8px;text-align:left;font-size:12px}
+    th{background:#111216;color:#FFFFFF;padding:8px;text-align:left;font-size:12px}
     td{padding:7px 8px;border-bottom:1px solid #eee;font-size:12px}
     tr:nth-child(even){background:#fafafa}
     .meta{color:#666;font-size:12px;margin-bottom:20px}
+    .empty{color:#6B7280;font-style:italic;font-size:12px;margin:8px 0}
     @media print{body{padding:0}}
   </style></head><body>
   <h1>${moduleLabel} Report</h1>
@@ -392,8 +397,9 @@ export const toHTML = (report) => {
   <p class="meta">Generated: ${new Date(generatedAt).toLocaleString()}</p>
   <h3>Summary</h3>
   <table><tbody>${summaryRows}</tbody></table>
-  ${details.length > 0 ? `<h3>Details (${details.length} records)</h3>
-  <table><thead><tr>${tableHeader}</tr></thead><tbody>${tableRows}</tbody></table>` : ''}
+  ${details.length > 0
+    ? `<h3>Details (${details.length} records)</h3><table><thead><tr>${tableHeader}</tr></thead><tbody>${tableRows}</tbody></table>`
+    : `<h3>Details (0 records)</h3><p class="empty">No records found for the selected module and period.</p>`}
   </body></html>`;
 };
 
@@ -424,14 +430,57 @@ export const printOnWeb = (html) => {
   } catch { return false; }
 };
 
-// ── Native share (CSV/JSON) via expo-sharing ──────────────────────────────────
-export const shareNative = async (content, filename) => {
+// ── Native share (CSV/JSON/HTML-PDF) compatible with Expo SDK 57 & legacy ────
+export const shareNative = async (content, filename, mimeType = 'text/plain', dialogTitle = 'Save / Share Report') => {
   try {
-    const FileSystem = require('expo-file-system');
-    const Sharing    = require('expo-sharing');
-    const path = FileSystem.cacheDirectory + filename;
-    await FileSystem.writeAsStringAsync(path, content, { encoding: FileSystem.EncodingType.UTF8 });
-    await Sharing.shareAsync(path);
-    return true;
-  } catch { return false; }
+    const Sharing = require('expo-sharing');
+    const safeContent = (content === undefined || content === null || String(content).length === 0) ? ' ' : String(content);
+    let fileUri = null;
+
+    // 1. Try expo-file-system/legacy (Expo SDK 54+ / 57)
+    try {
+      const LegacyFS = require('expo-file-system/legacy');
+      const baseDir = LegacyFS.cacheDirectory || LegacyFS.documentDirectory;
+      if (baseDir && typeof LegacyFS.writeAsStringAsync === 'function') {
+        fileUri = `${baseDir}${filename}`;
+        await LegacyFS.writeAsStringAsync(fileUri, safeContent, {
+          encoding: LegacyFS.EncodingType?.UTF8 || 'utf8',
+        });
+      }
+    } catch {}
+
+    // 2. Try new Expo SDK 57 File/Paths API
+    if (!fileUri) {
+      try {
+        const FS = require('expo-file-system');
+        if (FS.Paths && FS.File) {
+          const targetDir = FS.Paths.cache || FS.Paths.document;
+          const file = new FS.File(targetDir, filename);
+          if (!file.exists) file.create({ overwrite: true });
+          file.write(safeContent);
+          fileUri = file.uri;
+        }
+      } catch {}
+    }
+
+    // 3. Fallback to root expo-file-system legacy-style API
+    if (!fileUri) {
+      const FS = require('expo-file-system');
+      const baseDir = FS.cacheDirectory || FS.documentDirectory;
+      if (!baseDir) throw new Error('Storage directory unavailable.');
+      fileUri = `${baseDir}${filename}`;
+      await FS.writeAsStringAsync(fileUri, safeContent, {
+        encoding: FS.EncodingType?.UTF8 || 'utf8',
+      });
+    }
+
+    const canShare = await Sharing.isAvailableAsync();
+    if (!canShare) {
+      return { success: false, error: 'Sharing is not available on this device.' };
+    }
+    await Sharing.shareAsync(fileUri, { mimeType, dialogTitle });
+    return { success: true };
+  } catch (e) {
+    return { success: false, error: e?.message || 'Export could not be completed. Please try again.' };
+  }
 };

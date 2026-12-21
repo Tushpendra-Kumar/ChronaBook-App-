@@ -129,23 +129,21 @@ export default function ExportReportsScreen({ navigation }) {
     setExportMsg('');
     try {
       const safeName = `${report.moduleLabel.replace(/\s+/g,'_')}_${report.start}_${report.end}`;
-      let success = false;
+      let result = { success: false, error: 'Export could not be completed. Please try again.' };
       if (format === 'CSV') {
         const csv = toCSV(report);
-        if (Platform.OS === 'web') success = downloadOnWeb(csv, `${safeName}.csv`, 'text/csv');
-        else success = await shareNative(csv, `${safeName}.csv`);
+        if (Platform.OS === 'web') result = { success: downloadOnWeb(csv, `${safeName}.csv`, 'text/csv') };
+        else result = await shareNative(csv, `${safeName}.csv`, 'text/csv', 'Save / Share CSV Report');
       } else if (format === 'JSON') {
         const json = toJSON(report);
-        if (Platform.OS === 'web') success = downloadOnWeb(json, `${safeName}.json`, 'application/json');
-        else success = await shareNative(json, `${safeName}.json`);
+        if (Platform.OS === 'web') result = { success: downloadOnWeb(json, `${safeName}.json`, 'application/json') };
+        else result = await shareNative(json, `${safeName}.json`, 'application/json', 'Save / Share JSON Report');
       } else if (format === 'PDF') {
         const html = toHTML(report);
-        if (Platform.OS === 'web') success = printOnWeb(html);
-        else {
-          // Native: share as HTML file
-          success = await shareNative(html, `${safeName}.html`);
-        }
+        if (Platform.OS === 'web') result = { success: printOnWeb(html) };
+        else result = await shareNative(html, `${safeName}.html`, 'text/html', 'Save / Share PDF Report');
       }
+      const success = result === true || result?.success === true;
       if (success) {
         setExportMsg(`${format} exported successfully.`);
         // Save to history
@@ -161,7 +159,7 @@ export default function ExportReportsScreen({ navigation }) {
         const updated = await addReportToHistory(user.user_id, meta);
         setHistory(updated);
       } else {
-        setExportMsg('Export could not be completed. Please try again.');
+        setExportMsg(result?.error || 'Export could not be completed. Please try again.');
       }
     } catch (e) {
       setExportMsg('Export failed: ' + (e.message || 'Unknown error'));

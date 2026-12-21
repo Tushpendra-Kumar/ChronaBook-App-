@@ -10,7 +10,8 @@ class GoogleAccountPickerPackage : ReactPackage {
     listOf(
       GoogleAccountPickerModule(reactContext),
       InAppUpdateModule(reactContext),
-      AppIconModule(reactContext)
+      AppIconModule(reactContext),
+      AudioPlayerModule(reactContext)
     )
 
   override fun createViewManagers(

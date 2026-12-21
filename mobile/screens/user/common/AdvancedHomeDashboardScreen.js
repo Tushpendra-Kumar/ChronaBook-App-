@@ -37,11 +37,11 @@ const SECTION_ICONS = {
 };
 
 const QUICK_ACTIONS = [
-  { label: 'Add Task', icon: ListTodo, route: 'TaskManagerScreen' },
+  { label: 'Add Task', icon: ListTodo, route: 'TaskManager' },
   { label: 'Reminder', icon: Bell, route: 'AdvancedReminders' },
   { label: 'Event', icon: Calendar, route: 'AdvancedCalendar' },
-  { label: 'Expense', icon: Wallet, route: 'ExpenseTrackerScreen' },
-  { label: 'Note', icon: FileText, route: 'QuickNotesScreen' },
+  { label: 'Expense', icon: Wallet, route: 'ExpenseTracker' },
+  { label: 'Note', icon: FileText, route: 'QuickNotes' },
   { label: 'Search', icon: Globe, route: 'AdvancedSearch' },
 ];
 
@@ -49,10 +49,16 @@ const MODULE_SHORTCUTS = [
   { label: 'Reminders', icon: Bell, route: 'AdvancedReminders' },
   { label: 'Calendar', icon: Calendar, route: 'AdvancedCalendar' },
   { label: 'Search', icon: Globe, route: 'AdvancedSearch' },
-  { label: 'Tasks', icon: ListTodo, route: 'TaskManagerScreen' },
-  { label: 'Notes', icon: FileText, route: 'QuickNotesScreen' },
+  { label: 'Tasks', icon: ListTodo, route: 'TaskManager' },
+  { label: 'Notes', icon: FileText, route: 'QuickNotes' },
   { label: 'Files', icon: Paperclip, route: 'ExtraStorage' },
 ];
+
+const HOME_STACK_ROUTES = new Set([
+  'TaskManager', 'QuickNotes', 'ExpenseTracker', 'VehicleManager', 'MyMusic',
+  'ShoppingList', 'MonthlyBudget', 'BillsPayments', 'EMIReminder', 'GoalsSavings',
+  'KhataBook', 'PasswordVault', 'WebsiteLinks', 'MediaVault'
+]);
 
 // ── Reusable sub-components ──
 const SectionHeader = ({ title, icon, onPress }) => (
@@ -106,20 +112,35 @@ export default function AdvancedHomeDashboardScreen({ navigation }) {
 
   const load = useCallback(async (isRefresh = false) => {
     if (!user?.user_id) return;
-    if (isRefresh) setRefreshing(true); else setLoading(true);
+    if (isRefresh) setRefreshing(true);
+    else if (!data) setLoading(true);
     try {
       const result = await loadDashboard(user.user_id);
       setData(result);
     } catch (e) {}
     setLoading(false);
     setRefreshing(false);
-  }, [user?.user_id]);
+  }, [user?.user_id, data]);
 
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  useFocusEffect(useCallback(() => { load(false); }, [user?.user_id]));
 
   const safeNav = (route, params = {}) => {
     if (!route) return;
-    try { navigation.navigate(route, params); } catch (e) {}
+    const aliases = {
+      TaskManagerScreen: 'TaskManager',
+      QuickNotesScreen: 'QuickNotes',
+      ExpenseTrackerScreen: 'ExpenseTracker',
+      VehicleManagerScreen: 'VehicleManager',
+      MyMusicScreen: 'MyMusic',
+    };
+    const target = aliases[route] || route;
+    try {
+      if (HOME_STACK_ROUTES.has(target)) {
+        navigation.navigate('HomeTab', { screen: target, params });
+      } else {
+        navigation.navigate(target, params);
+      }
+    } catch (e) {}
   };
 
   const greeting = () => {

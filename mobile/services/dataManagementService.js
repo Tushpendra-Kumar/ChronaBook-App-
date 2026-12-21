@@ -109,9 +109,208 @@ export const fmtTs = (ts) => {
     : d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
 };
 
-// ── Export all/selected ───────────────────────────────────────────────────────
-export const exportData = async (userId, selectedKeys, format) => {
+// ── Escape HTML safely ───────────────────────────────────────────────────────
+const esc = (v) => String(v ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
+
+const formatINR = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+
+// ── Build Clean Monochrome Printable PDF / HTML Report ───────────────────────
+export const buildPDFReportHTML = (moduleSections, reportTitle = 'ChronaBook Data Report') => {
+  const generatedStr = new Date().toLocaleString('en-IN', {
+    day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+  });
+
+  const sectionsHtml = moduleSections.map(sec => {
+    if (sec.key === 'khata') {
+      const contacts = sec.records || [];
+      if (contacts.length === 0) {
+        return `<div class="section"><h2>${esc(sec.label)}</h2><p class="empty">No records found.</p></div>`;
+      }
+      const contactCards = contacts.map(c => {
+        const txns = Array.isArray(c.transactions) ? c.transactions : [];
+        let given = 0, got = 0;
+        const rows = txns.map(t => {
+          const amt = parseFloat(t.amount) || 0;
+          const isGive = t.type === 'give' || t.type === 'gave' || t.type === 'given';
+          if (isGive) given += amt; else got += amt;
+          const dt = t.date ? new Date(t.date).toLocaleDateString('en-IN') : '-';
+          return `
+            <tr>
+              <td>${esc(dt)}</td>
+              <td>${esc(t.note || t.description || '-')}</td>
+              <td class="num neg">${isGive ? formatINR(amt) : '-'}</td>
+              <td class="num pos">${!isGive ? formatINR(amt) : '-'}</td>
+            </tr>`;
+        }).join('');
+        const net = got - given;
+        const netLabel = net >= 0 ? `To Receive / Settled: ${formatINR(Math.abs(net))}` : `Pending Balance: ${formatINR(Math.abs(net))}`;
+        return `
+          <div class="khata-card">
+            <div class="khata-head">
+              <div>
+                <div class="khata-name">${esc(c.name || 'Unnamed Person')}</div>
+                ${c.phone ? `<div class="khata-phone">${esc(c.phone)}</div>` : ''}
+              </div>
+              <div class="khata-net ${net >= 0 ? 'pos' : 'neg'}">${esc(netLabel)}</div>
+            </div>
+            <div class="summary-row">
+              <div class="pill">You Gave: <strong>${formatINR(given)}</strong></div>
+              <div class="pill">You Got: <strong>${formatINR(got)}</strong></div>
+              <div class="pill">Entries: <strong>${txns.length}</strong></div>
+            </div>
+            ${txns.length > 0 ? `
+              <table>
+                <thead><tr><th>Date</th><th>Note</th><th class="num">You Gave</th><th class="num">You Got</th></tr></thead>
+                <tbody>${rows}</tbody>
+              </table>
+            ` : `<p class="empty">No transactions yet.</p>`}
+          </div>`;
+      }).join('');
+      return `<div class="section"><h2>${esc(sec.label)}</h2>${contactCards}</div>`;
+    }
+
+    const records = Array.isArray(sec.records) ? sec.records : [];
+    if (records.length === 0) {
+      return `<div class="section"><h2>${esc(sec.label)}</h2><p class="empty">No records found.</p></div>`;
+    }
+    const skip = new Set(['id', 'user_id', 'userId', 'transactions', 'localUri', 'uri']);
+    const cols = [...new Set(records.flatMap(r => (r && typeof r === 'object') ? Object.keys(r) : []))]
+      .filter(k => !skip.has(k))
+      .slice(0, 6);
+
+    const head = cols.map(c => `<th>${esc(c.replace(/[_]/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase()))}</th>`).join('');
+    const body = records.map(r => {
+      const cells = cols.map(c => {
+        let val = r[c];
+        if (val && typeof val === 'object') val = Array.isArray(val) ? `${val.length} items` : JSON.stringify(val);
+        return `<td>${esc(val ?? '-')}</td>`;
+      }).join('');
+      return `<tr>${cells}</tr>`;
+    }).join('');
+
+    return `
+      <div class="section">
+        <div class="sec-head">
+          <h2>${esc(sec.label)}</h2>
+          <span class="count">${records.length} record${records.length !== 1 ? 's' : ''}</span>
+        </div>
+        <table>
+          <thead><tr>${head}</tr></thead>
+          <tbody>${body}</tbody>
+        </table>
+      </div>`;
+  }).join('');
+
+  return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${esc(reportTitle)}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 28px; background: #F5F5F7; color: #111216; }
+    .doc { max-width: 820px; margin: 0 auto; background: #FFFFFF; border-radius: 16px; border: 1px solid #E5E7EB; padding: 28px; }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #111216; padding-bottom: 16px; margin-bottom: 22px; }
+    h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+    .sub { color: #6B7280; font-size: 12px; margin-top: 4px; }
+    .badge { background: #111216; color: #FFFFFF; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
+    .section { margin-bottom: 24px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    h2 { margin: 0 0 10px; font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; }
+    .sec-head h2 { margin: 0; }
+    .count { font-size: 11.5px; color: #6B7280; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12.5px; }
+    th { text-align: left; background: #F5F5F7; color: #374151; font-weight: 700; padding: 9px 10px; border: 1px solid #E5E7EB; }
+    td { padding: 8px 10px; border: 1px solid #E5E7EB; vertical-align: top; word-break: break-word; }
+    tr:nth-child(even) td { background: #FAFAFB; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pos { color: #16A34A; font-weight: 700; }
+    .neg { color: #DC2626; font-weight: 700; }
+    .khata-card { border: 1px solid #E5E7EB; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .khata-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .khata-name { font-size: 16px; font-weight: 800; }
+    .khata-phone { font-size: 12px; color: #6B7280; margin-top: 2px; }
+    .khata-net { font-size: 13px; font-weight: 800; }
+    .summary-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .pill { background: #F5F5F7; border: 1px solid #E5E7EB; border-radius: 8px; padding: 4px 10px; font-size: 11.5px; }
+    .empty { color: #6B7280; font-size: 12.5px; font-style: italic; margin: 6px 0; }
+    .footer { text-align: center; border-top: 1px solid #E5E7EB; margin-top: 24px; padding-top: 14px; font-size: 11.5px; color: #6B7280; }
+    @media print { body { background: #FFFFFF; padding: 0; } .doc { border: none; padding: 10px; } }
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <div class="top">
+      <div>
+        <h1>${esc(reportTitle)}</h1>
+        <div class="sub">Generated on ${esc(generatedStr)}</div>
+      </div>
+      <div class="badge">PDF Report</div>
+    </div>
+    ${sectionsHtml}
+    <div class="footer">Powered by <strong>CodeByTushu</strong> · Secure. Reliable. Trusted.</div>
+  </div>
+</body>
+</html>`;
+};
+
+// ── Export all/selected (PDF Report default + Khata Person filter) ───────────
+export const exportData = async (userId, selectedKeys, format = 'PDF', options = {}) => {
   const modules = DATA_MODULES.filter(m => selectedKeys.includes(m.key) && !SENSITIVE_KEYS.has(m.key));
+  const khataContactId = options?.khataContactId || null;
+
+  if (format === 'PDF') {
+    const sections = [];
+    let activityNote = `Exported ${modules.length} module(s) as PDF Report`;
+    for (const m of modules) {
+      let records = await safe(() => m.fn(userId));
+      if (!Array.isArray(records)) records = records ? [records] : [];
+      if (m.key === 'khata' && khataContactId && khataContactId !== 'ALL') {
+        const match = records.filter(c => c.id === khataContactId);
+        records = match;
+        if (match[0]?.name) {
+          activityNote = `Exported Khata Book (${match[0].name}) as PDF Report`;
+        }
+      }
+      sections.push({ key: m.key, label: m.label, records });
+    }
+
+    const title = modules.length === 1
+      ? `${modules[0].label}${khataContactId && khataContactId !== 'ALL' && sections[0]?.records?.[0]?.name ? ' — ' + sections[0].records[0].name : ''} Report`
+      : 'ChronaBook Full Data Report';
+    const html = buildPDFReportHTML(sections, title);
+    const filename = `ChronaBook_Report_${new Date().toISOString().slice(0, 10)}.html`;
+
+    if (Platform.OS === 'web') {
+      try {
+        const w = window.open('', '_blank');
+        if (w) {
+          w.document.open();
+          w.document.write(html);
+          w.document.close();
+          setTimeout(() => { try { w.print(); } catch {} }, 400);
+        }
+        await logActivity(userId, 'export', activityNote);
+        return { success: true };
+      } catch (e) { return { success: false, error: e.message }; }
+    } else {
+      try {
+        const { shareNative } = require('./reportService');
+        const res = await shareNative(html, filename, 'text/html', 'Share / Save PDF Report');
+        if (res === true || res?.success === true) {
+          await logActivity(userId, 'export', activityNote);
+          return { success: true };
+        }
+        return { success: false, error: res?.error || 'Export failed.' };
+      } catch (e) { return { success: false, error: e.message }; }
+    }
+  }
+
   const bundle  = { exportedAt: new Date().toISOString(), userId: 'private', version: 1, modules: {} };
   for (const m of modules) {
     bundle.modules[m.key] = await safe(() => m.fn(userId));
@@ -124,7 +323,6 @@ export const exportData = async (userId, selectedKeys, format) => {
     content  = JSON.stringify(bundle, null, 2);
     filename += '.json';
   } else {
-    // CSV — one section per module
     const lines = [`# ChronaBook Data Export — ${bundle.exportedAt}`, ''];
     for (const [modKey, records] of Object.entries(bundle.modules)) {
       const label = DATA_MODULES.find(m=>m.key===modKey)?.label || modKey;

@@ -6,7 +6,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  ChevronRight, Lightbulb, AlertTriangle,
+  ChevronRight, ChevronDown, ChevronUp, Lightbulb, AlertTriangle,
   Wallet, ListTodo, Bell, Calendar, Target, FileText,
   CheckCircle, Clock, ArrowUpRight, Star, Info
 } from 'lucide-react-native';
@@ -126,7 +126,7 @@ export default function SmartInsightsScreen({ navigation }) {
 
         <TouchableOpacity style={s.rangeBtn} onPress={() => setShowRange(p => !p)}>
           <Text style={s.rangeBtnText}>{range}</Text>
-          <ChevronRight color="#111216" size={16} style={{ transform: [{ rotate: showRange ? '-90deg' : '90deg' }] }} />
+          {showRange ? <ChevronUp color="#111216" size={16} /> : <ChevronDown color="#111216" size={16} />}
         </TouchableOpacity>
         {showRange && (
           <View style={s.rangeMenu}>

@@ -11,7 +11,7 @@ import { useColorScheme } from 'react-native';
 import { AuthContext } from './AuthContext';
 import {
   getPersonalization, savePersonalization, clearPersonalization,
-  DEFAULT_PERSONALIZATION,
+  DEFAULT_PERSONALIZATION, getAccentColor,
 } from '../services/personalizationService';
 import { applyThemeTokens } from '../constants/theme';
 
@@ -24,13 +24,35 @@ export const ThemeProvider = ({ children }) => {
   const [themeVersion, setThemeVersion] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  // Resolve actual theme from prefs + system
+  // Resolve actual theme from prefs + system (Light is always default)
   const resolveTheme = useCallback((p, scheme) => {
     if (p.theme === 'System' || p.theme === 'System Default') {
-      return scheme === 'light' ? 'Light' : 'Dark';
+      return scheme === 'dark' ? 'Dark' : 'Light';
     }
-    return p.theme || 'Dark';
+    return p.theme === 'Dark' ? 'Dark' : 'Light';
   }, []);
+
+  const resolvedTheme = resolveTheme(prefs, systemScheme);
+  const isDark = resolvedTheme === 'Dark';
+  const accentObj = getAccentColor(prefs.accent, isDark);
+
+  const colors = {
+    bg: isDark ? '#09090B' : '#F5F5F7',
+    headerBg: isDark ? '#111216' : '#FFFFFF',
+    card: isDark ? '#141418' : '#FFFFFF',
+    surface: isDark ? '#1F1F26' : '#F2F2F7',
+    text: isDark ? '#FFFFFF' : '#111216',
+    textMuted: isDark ? '#A1A1AA' : '#6B7280',
+    border: isDark ? '#27272A' : '#E5E7EB',
+    divider: isDark ? '#27272A' : '#F3F4F6',
+    accent: accentObj.primary,
+    onAccent: accentObj.onPrimary,
+    accentSoft: accentObj.bg,
+    switchTrackOff: isDark ? '#3F3F46' : '#D1D5DB',
+  };
+
+  const textScale = prefs.textSize === 'Small' ? 0.92 : prefs.textSize === 'Large' ? 1.12 : 1;
+  const densityPad = prefs.density === 'Compact' ? 10 : prefs.density === 'Spacious' ? 18 : 14;
 
   // Apply theme tokens and bump version
   const applyAndBump = useCallback((p, scheme) => {
@@ -64,10 +86,11 @@ export const ThemeProvider = ({ children }) => {
 
   // Update a single or multiple preferences
   const updatePrefs = useCallback(async (updates) => {
-    if (!user?.user_id) return;
     setPrefs(prev => {
       const next = { ...prev, ...updates };
-      savePersonalization(user.user_id, next).catch(() => {});
+      if (user?.user_id) {
+        savePersonalization(user.user_id, next).catch(() => {});
+      }
       applyAndBump(next, systemScheme);
       return next;
     });
@@ -75,15 +98,19 @@ export const ThemeProvider = ({ children }) => {
 
   // Reset all preferences to defaults
   const resetPrefs = useCallback(async () => {
-    if (!user?.user_id) return;
     const defaults = { ...DEFAULT_PERSONALIZATION };
     setPrefs(defaults);
-    await clearPersonalization(user.user_id);
+    if (user?.user_id) {
+      await clearPersonalization(user.user_id);
+    }
     applyAndBump(defaults, systemScheme);
   }, [user?.user_id, systemScheme, applyAndBump]);
 
   return (
-    <ThemeContext.Provider value={{ prefs, themeVersion, updatePrefs, resetPrefs, loading }}>
+    <ThemeContext.Provider value={{
+      prefs, themeVersion, updatePrefs, resetPrefs, loading,
+      resolvedTheme, isDark, colors, textScale, densityPad
+    }}>
       {children}
     </ThemeContext.Provider>
   );

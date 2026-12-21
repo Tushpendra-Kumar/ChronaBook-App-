@@ -4,6 +4,7 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import { AuthContext } from './AuthContext';
 import { getAppLockConfig, verifyPin, recordAppBackgroundTime } from '../services/appLockService';
 import { Lock, Fingerprint, X } from 'lucide-react-native';
+import SecurityFooter from '../components/SecurityFooter';
 
 export const AppLockContext = createContext();
 
@@ -12,6 +13,8 @@ export const AppLockProvider = ({ children }) => {
   const [isLocked, setIsLocked] = useState(false);
   const [config, setConfig] = useState(null);
   const appState = useRef(AppState.currentState);
+  const hasLockedOnLaunch = useRef(false);
+  const isAuthenticating = useRef(false);
   const [pinInput, setPinInput] = useState('');
   const [errorText, setErrorText] = useState('');
   const [targetModule, setTargetModule] = useState(null);
@@ -20,6 +23,19 @@ export const AppLockProvider = ({ children }) => {
     if (user?.user_id) {
       const c = await getAppLockConfig(user.user_id);
       setConfig(c);
+      if (c?.enabled && !hasLockedOnLaunch.current) {
+        hasLockedOnLaunch.current = true;
+        setIsLocked(true);
+        setPinInput('');
+        setErrorText('');
+        if (c?.useBiometric && Platform.OS !== 'web') {
+          triggerBiometric();
+        }
+      }
+    } else {
+      setConfig(null);
+      setIsLocked(false);
+      hasLockedOnLaunch.current = false;
     }
   };
 
@@ -29,10 +45,19 @@ export const AppLockProvider = ({ children }) => {
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', async nextAppState => {
-      if (appState.current.match(/active/) && nextAppState.match(/inactive|background/)) {
+      if (isAuthenticating.current) {
+        appState.current = nextAppState;
+        return;
+      }
+      if (appState.current === 'active' && nextAppState === 'background') {
         await recordAppBackgroundTime();
+        if (config?.enabled && user?.user_id) {
+          setIsLocked(true);
+          setPinInput('');
+          setErrorText('');
+        }
       } else if (appState.current.match(/inactive|background/) && nextAppState === 'active') {
-        if (config?.enabled && user?.user_id && !isLocked) {
+        if (config?.enabled && user?.user_id) {
           lockApp();
         }
       }
@@ -48,24 +73,31 @@ export const AppLockProvider = ({ children }) => {
       setIsLocked(true);
       setPinInput('');
       setErrorText('');
-      if (config?.useBiometric) {
+      if (config?.useBiometric && !isAuthenticating.current) {
           triggerBiometric();
       }
   };
 
   const triggerBiometric = async () => {
-      if (Platform.OS === 'web') return; // Biometric usually not supported for our web flow seamlessly here
-      const hasHardware = await LocalAuthentication.hasHardwareAsync();
-      const isEnrolled = await LocalAuthentication.isEnrolledAsync();
-      if (hasHardware && isEnrolled) {
-          const result = await LocalAuthentication.authenticateAsync({
-              promptMessage: 'Unlock Application',
-              fallbackLabel: 'Use PIN',
-              cancelLabel: 'Cancel'
-          });
-          if (result.success) {
-              unlockApp();
+      if (Platform.OS === 'web' || isAuthenticating.current) return;
+      isAuthenticating.current = true;
+      try {
+          const hasHardware = await LocalAuthentication.hasHardwareAsync();
+          const isEnrolled = await LocalAuthentication.isEnrolledAsync();
+          if (hasHardware && isEnrolled) {
+              const result = await LocalAuthentication.authenticateAsync({
+                  promptMessage: 'Unlock ChronaBook',
+                  fallbackLabel: 'Use PIN',
+                  cancelLabel: 'Cancel'
+              });
+              if (result.success) {
+                  unlockApp();
+              }
           }
+      } catch (e) {
+          // ignore biometric cancel/error
+      } finally {
+          setTimeout(() => { isAuthenticating.current = false; }, 350);
       }
   };
 
@@ -153,6 +185,10 @@ export const AppLockProvider = ({ children }) => {
                     </TouchableOpacity>
                 )}
             </View>
+
+            <View style={s.footerWrap}>
+              <SecurityFooter />
+            </View>
         </KeyboardAvoidingView>
       </Modal>
     </AppLockContext.Provider>
@@ -161,6 +197,7 @@ export const AppLockProvider = ({ children }) => {
 
 const s = StyleSheet.create({
     lockContainer: { flex: 1, backgroundColor: '#F5F5F7', justifyContent: 'center', alignItems: 'center', padding: 20 },
+    footerWrap: { position: 'absolute', bottom: 24, left: 0, right: 0 },
     content: {
       width: '100%', maxWidth: 380, backgroundColor: '#FFFFFF',
       padding: 28, borderRadius: 24, alignItems: 'center',

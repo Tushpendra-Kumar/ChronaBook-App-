@@ -79,11 +79,11 @@ const PremiumCategory = ({ title, features, navigation, requireAuthForModule, is
           <View style={[
             s.featureIconWrap, 
             { 
-              backgroundColor: isWallet ? 'rgba(240, 165, 0, 0.15)' : (item.color + '18'), 
-              borderColor: isWallet ? 'rgba(240, 165, 0, 0.35)' : (item.color + '30') 
+              backgroundColor: isWallet ? 'rgba(255, 255, 255, 0.14)' : (item.color + '18'), 
+              borderColor: isWallet ? 'rgba(255, 255, 255, 0.25)' : (item.color + '30') 
             }
           ]}>
-            <item.icon size={22} color={isWallet ? C.gold : item.color} />
+            <item.icon size={22} color={isWallet ? '#FFFFFF' : item.color} />
           </View>
           <View style={{ flex: 1, marginLeft: 14 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -96,9 +96,9 @@ const PremiumCategory = ({ title, features, navigation, requireAuthForModule, is
             </View>
           </View>
           {!isPremiumUser ? (
-            <Lock size={15} color={C.gold} />
+            <Lock size={15} color={isWallet ? '#FFFFFF' : C.gold} />
           ) : (
-            <ChevronRight size={16} color={isWallet ? C.gold : "rgba(255, 255, 255, 0.35)"} />
+            <ChevronRight size={16} color={isWallet ? '#FFFFFF' : "rgba(17, 18, 22, 0.35)"} />
           )}
         </TouchableOpacity>
       );

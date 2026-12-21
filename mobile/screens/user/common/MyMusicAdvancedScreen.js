@@ -1,24 +1,31 @@
-import React, { useContext, useState, useCallback, useMemo } from 'react';
+import React, { useContext, useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, SafeAreaView,
   TextInput, Modal, ActivityIndicator, Alert, Platform,
-  Linking, FlatList, KeyboardAvoidingView, ScrollView, StatusBar
+  Linking, FlatList, KeyboardAvoidingView, ScrollView,
+  StatusBar, NativeModules, DeviceEventEmitter
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system';
 import {
   ChevronLeft, Plus, Search, X, Music, Star, ExternalLink,
   Edit3, Trash2, ChevronDown, Filter, ArrowUpDown, CheckCircle,
-  List, ChevronRight
+  List, ChevronRight, Play, Pause, SkipBack, SkipForward,
+  Repeat, Shuffle, FolderPlus, Globe, HardDrive, Upload
 } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
 import SecurityFooter from '../../../components/SecurityFooter';
 import { getMusic, addMusic, updateMusic, deleteMusic } from '../../../services/personalDataService';
 
-// ── Playlist storage helpers ──────────────────────────────────────────────────
+const { AudioPlayerModule } = NativeModules;
+
+// ── Storage Helpers ───────────────────────────────────────────────────────────
 const PLAYLISTS_KEY = (uid) => `tushu_music_playlists_${uid}`;
-const uuid = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
+const uuid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const MUSIC_DIR = FileSystem.documentDirectory ? `${FileSystem.documentDirectory}chronabook_music/` : null;
 
 const getPlaylists = async (uid) => {
   try { const d = await AsyncStorage.getItem(PLAYLISTS_KEY(uid)); return d ? JSON.parse(d) : []; }
@@ -26,107 +33,165 @@ const getPlaylists = async (uid) => {
 };
 const savePlaylists = async (uid, pl) => AsyncStorage.setItem(PLAYLISTS_KEY(uid), JSON.stringify(pl));
 
-// ── URL helpers ───────────────────────────────────────────────────────────────
-const isValidURL = (u) => { try { new URL(u||''); return true; } catch { return false; } };
+const cleanTitleFromFilename = (name) => {
+  if (!name) return 'Untitled Track';
+  return name
+    .replace(/\.(mp3|m4a|wav|aac|ogg|flac|opus|wma|webm)$/i, '')
+    .replace(/[_]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim() || 'Untitled Track';
+};
+
+const formatSize = (bytes) => {
+  if (!bytes || isNaN(bytes)) return '';
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
+const formatTime = (ms) => {
+  if (!ms || isNaN(ms) || ms < 0) return '0:00';
+  const totalSec = Math.floor(ms / 1000);
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+};
+
+const isDirectAudioURL = (u) => {
+  if (!u) return false;
+  return /\.(mp3|m4a|wav|aac|ogg|flac)(\?.*)?$/i.test(u.trim());
+};
+
 const normalizeURL = (u) => {
-  const t = (u||'').trim();
+  const t = (u || '').trim();
   if (!t) return '';
   if (/^https?:\/\//i.test(t)) return t;
   if (/^www\./i.test(t)) return `https://${t}`;
   return t;
 };
-const openURL = async (url) => {
+
+const openExternalURL = async (url) => {
   try {
     if (Platform.OS === 'web') { window.open(url, '_blank', 'noopener,noreferrer'); return true; }
-    const ok = await Linking.canOpenURL(url); if (ok) { await Linking.openURL(url); return true; }
+    const ok = await Linking.canOpenURL(url);
+    if (ok) { await Linking.openURL(url); return true; }
     return false;
   } catch { return false; }
 };
 
-// ── Sort / filter constants ───────────────────────────────────────────────────
+const ensureMusicDir = async () => {
+  if (!MUSIC_DIR) return null;
+  try {
+    const info = await FileSystem.getInfoAsync(MUSIC_DIR);
+    if (!info.exists) {
+      await FileSystem.makeDirectoryAsync(MUSIC_DIR, { intermediates: true });
+    }
+    return MUSIC_DIR;
+  } catch {
+    return null;
+  }
+};
+
 const SORT_OPTIONS = [
-  { key: 'newest',   label: 'Recently Added'    },
-  { key: 'updated',  label: 'Recently Updated'  },
-  { key: 'az',       label: 'Song Name A–Z'     },
-  { key: 'za',       label: 'Song Name Z–A'     },
-  { key: 'artist',   label: 'Artist A–Z'        },
-  { key: 'year_new', label: 'Release Year: Newest' },
-  { key: 'year_old', label: 'Release Year: Oldest' },
+  { key: 'newest', label: 'Recently Added' },
+  { key: 'az', label: 'Name A–Z' },
+  { key: 'za', label: 'Name Z–A' },
+  { key: 'artist', label: 'Artist A–Z' },
 ];
 
-// ── Add/Edit Form ─────────────────────────────────────────────────────────────
-const FORM_INIT = { title:'', artist:'', album:'', genre:'', language:'', year:'', url:'', notes:'' };
+const FILTER_OPTIONS = ['All', 'Offline MP3', 'Online Links', 'Favorites'];
 
-const SongFormModal = ({ visible, editing, onClose, onSave }) => {
-  const [form, setForm] = useState(FORM_INIT);
-  const [errors, setErrors] = useState({});
+// ── Online Link / Edit Modal ──────────────────────────────────────────────────
+const SongMetaModal = ({ visible, editing, onClose, onSave }) => {
+  const [title, setTitle] = useState('');
+  const [artist, setArtist] = useState('');
+  const [url, setUrl] = useState('');
+  const [notes, setNotes] = useState('');
+  const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (visible) {
-      setForm(editing ? {
-        title: editing.title||'', artist: editing.artist||'', album: editing.album||'',
-        genre: editing.genre||'', language: editing.language||'', year: editing.year||'',
-        url: editing.url||'', notes: editing.notes||''
-      } : FORM_INIT);
-      setErrors({}); setSaving(false);
+      setTitle(editing?.title || '');
+      setArtist(editing?.artist || '');
+      setUrl(editing?.url || '');
+      setNotes(editing?.notes || '');
+      setError('');
+      setSaving(false);
     }
   }, [visible, editing]);
 
-  const f = (k, v) => { setForm(p=>({...p,[k]:v})); if(errors[k]) setErrors(p=>({...p,[k]:''})); };
-
-  const validate = () => {
-    const e = {};
-    if (!form.title.trim()) e.title = 'Song title is required.';
-    if (form.year && !/^\d{4}$/.test(form.year.trim())) e.year = 'Enter a valid 4-digit year.';
-    if (form.url.trim() && !isValidURL(normalizeURL(form.url))) e.url = 'Enter a valid URL or leave blank.';
-    return e;
-  };
-
   const handleSave = async () => {
-    const e = validate(); if (Object.keys(e).length) { setErrors(e); return; }
+    if (!title.trim()) { setError('Song name is required.'); return; }
+    if (!editing && !url.trim()) { setError('Please enter an audio or song URL.'); return; }
     setSaving(true);
-    const payload = { ...form, url: form.url.trim() ? normalizeURL(form.url) : '' };
-    await onSave(payload);
+    await onSave({
+      title: title.trim(),
+      artist: artist.trim(),
+      url: url.trim() ? normalizeURL(url) : (editing?.url || ''),
+      notes: notes.trim(),
+      isOffline: editing?.isOffline || false,
+    });
     setSaving(false);
   };
 
-  const Field = ({ label, fkey, placeholder, keyboard, multiline, maxLen=200 }) => (
-    <>
-      <Text style={fm.label}>{label}</Text>
-      <TextInput
-        style={[fm.input, errors[fkey]&&fm.inputErr, multiline&&{height:80,textAlignVertical:'top'}]}
-        placeholder={placeholder} placeholderTextColor="#9CA3AF"
-        value={form[fkey]} onChangeText={v=>f(fkey,v)}
-        keyboardType={keyboard||'default'} autoCapitalize="none" autoCorrect={false}
-        multiline={!!multiline} maxLength={maxLen}
-      />
-      {errors[fkey] ? <Text style={fm.errText}>{errors[fkey]}</Text> : null}
-    </>
-  );
-
   return (
     <Modal visible={visible} animationType="slide" transparent statusBarTranslucent onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':'height'} style={{flex:1}}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <View style={fm.overlay}>
           <View style={fm.sheet}>
             <View style={fm.header}>
-              <Text style={fm.headerTitle}>{editing ? 'Edit Song' : 'Add Song'}</Text>
-              <TouchableOpacity onPress={onClose}><X color="#111216" size={22}/></TouchableOpacity>
+              <Text style={fm.headerTitle}>{editing ? 'Edit Song Info' : 'Add Online Song Link'}</Text>
+              <TouchableOpacity onPress={onClose}><X color="#111216" size={22} /></TouchableOpacity>
             </View>
-            <ScrollView contentContainerStyle={{padding:16,paddingBottom:40}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-              <Text style={fm.req}>* Required</Text>
-              <Field label="Song Title *" fkey="title" placeholder="e.g. Tum Hi Ho" maxLen={150}/>
-              <Field label="Artist / Singer" fkey="artist" placeholder="e.g. Arijit Singh"/>
-              <Field label="Album" fkey="album" placeholder="e.g. Aashiqui 2"/>
-              <Field label="Genre" fkey="genre" placeholder="e.g. Bollywood, Pop, Rock"/>
-              <Field label="Language" fkey="language" placeholder="e.g. Hindi, English"/>
-              <Field label="Release Year" fkey="year" placeholder="e.g. 2013" keyboard="numeric" maxLen={4}/>
-              <Field label="Song / Source URL (optional)" fkey="url" placeholder="https://youtube.com/..." maxLen={500}/>
-              <Field label="Personal Notes" fkey="notes" placeholder="e.g. Workout playlist" multiline maxLen={300}/>
-              <TouchableOpacity style={[fm.saveBtn, saving&&{opacity:0.6}]} onPress={handleSave} disabled={saving}>
-                {saving ? <ActivityIndicator color="#FFFFFF" size="small"/> : <CheckCircle color="#FFFFFF" size={18}/>}
-                <Text style={fm.saveBtnText}>{saving ? 'Saving...' : editing ? 'Update Song' : 'Save Song'}</Text>
+            <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 34 }} keyboardShouldPersistTaps="handled">
+              {error ? <Text style={fm.errText}>{error}</Text> : null}
+
+              <Text style={fm.label}>Song Name *</Text>
+              <TextInput
+                style={fm.input}
+                placeholder="e.g. Tum Hi Ho"
+                placeholderTextColor="#9CA3AF"
+                value={title}
+                onChangeText={v => { setTitle(v); setError(''); }}
+              />
+
+              <Text style={fm.label}>Artist (optional)</Text>
+              <TextInput
+                style={fm.input}
+                placeholder="e.g. Arijit Singh"
+                placeholderTextColor="#9CA3AF"
+                value={artist}
+                onChangeText={setArtist}
+              />
+
+              {(!editing || !editing.localUri) && (
+                <>
+                  <Text style={fm.label}>Online MP3 / Song URL {!editing ? '*' : '(optional)'}</Text>
+                  <TextInput
+                    style={fm.input}
+                    placeholder="https://example.com/song.mp3 or YouTube link"
+                    placeholderTextColor="#9CA3AF"
+                    value={url}
+                    onChangeText={v => { setUrl(v); setError(''); }}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                  />
+                </>
+              )}
+
+              <Text style={fm.label}>Notes (optional)</Text>
+              <TextInput
+                style={[fm.input, { height: 74, textAlignVertical: 'top' }]}
+                placeholder="e.g. Travel / Workout"
+                placeholderTextColor="#9CA3AF"
+                value={notes}
+                onChangeText={setNotes}
+                multiline
+              />
+
+              <TouchableOpacity style={[fm.saveBtn, saving && { opacity: 0.6 }]} onPress={handleSave} disabled={saving}>
+                {saving ? <ActivityIndicator color="#FFFFFF" size="small" /> : <CheckCircle color="#FFFFFF" size={18} />}
+                <Text style={fm.saveBtnText}>{saving ? 'Saving...' : editing ? 'Save Changes' : 'Add Song'}</Text>
               </TouchableOpacity>
             </ScrollView>
           </View>
@@ -136,49 +201,46 @@ const SongFormModal = ({ visible, editing, onClose, onSave }) => {
   );
 };
 
-// ── Playlist Manager Modal ────────────────────────────────────────────────────
-const PlaylistModal = ({ visible, onClose, playlists, songs, userId, onPlaylistsChange }) => {
+// ── Playlist Modal ────────────────────────────────────────────────────────────
+const PlaylistModal = ({ visible, onClose, playlists, songs, userId, onPlaylistsChange, onPlayPlaylist }) => {
   const [newName, setNewName] = useState('');
   const [activePl, setActivePl] = useState(null);
-  const [creating, setCreating] = useState(false);
 
   const handleCreate = async () => {
     if (!newName.trim()) return;
-    setCreating(true);
     const updated = [...playlists, { id: uuid(), name: newName.trim(), songIds: [], createdAt: new Date().toISOString() }];
     await savePlaylists(userId, updated);
     onPlaylistsChange(updated);
-    setNewName(''); setCreating(false);
+    setNewName('');
   };
 
-  const handleDeletePl = async (pl) => {
+  const handleDeletePl = (pItem) => {
     const doIt = async () => {
-      const updated = playlists.filter(p=>p.id!==pl.id);
+      const updated = playlists.filter(p => p.id !== pItem.id);
       await savePlaylists(userId, updated);
       onPlaylistsChange(updated);
-      if (activePl?.id === pl.id) setActivePl(null);
+      if (activePl?.id === pItem.id) setActivePl(null);
     };
-    if (Platform.OS==='web') { if(window.confirm(`Delete playlist "${pl.name}"?`)) doIt(); }
-    else Alert.alert('Delete Playlist',`Delete "${pl.name}"?`,[{text:'Cancel',style:'cancel'},{text:'Delete',style:'destructive',onPress:doIt}]);
+    if (Platform.OS === 'web') {
+      if (window.confirm(`Delete playlist "${pItem.name}"?`)) doIt();
+    } else {
+      Alert.alert('Delete Playlist', `Delete "${pItem.name}"?`, [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Delete', style: 'destructive', onPress: doIt }
+      ]);
+    }
   };
 
-  const handleRenamePl = (pl) => {
-    const doRename = async (name) => {
-      if (!name?.trim()) return;
-      const updated = playlists.map(p=>p.id===pl.id?{...p,name:name.trim()}:p);
-      await savePlaylists(userId, updated);
-      onPlaylistsChange(updated);
-    };
-    if (Platform.OS==='web') { const n=window.prompt('Rename playlist:',pl.name); doRename(n); }
-    else Alert.prompt?.('Rename','New playlist name:',doRename,'plain-text',pl.name) || (() => {})();
-  };
-
-  const toggleSongInPl = async (pl, songId) => {
-    const hasIt = pl.songIds.includes(songId);
-    const updated = playlists.map(p => p.id===pl.id ? {...p, songIds: hasIt ? p.songIds.filter(s=>s!==songId) : [...p.songIds, songId]} : p);
+  const toggleSongInPl = async (pItem, songId) => {
+    const hasIt = pItem.songIds.includes(songId);
+    const updated = playlists.map(p =>
+      p.id === pItem.id
+        ? { ...p, songIds: hasIt ? p.songIds.filter(id => id !== songId) : [...p.songIds, songId] }
+        : p
+    );
     await savePlaylists(userId, updated);
     onPlaylistsChange(updated);
-    setActivePl(updated.find(p=>p.id===pl.id));
+    setActivePl(updated.find(p => p.id === pItem.id));
   };
 
   return (
@@ -186,50 +248,69 @@ const PlaylistModal = ({ visible, onClose, playlists, songs, userId, onPlaylists
       <View style={pl.overlay}>
         <View style={pl.sheet}>
           <View style={pl.header}>
-            <TouchableOpacity onPress={()=>setActivePl(null)} style={{opacity:activePl?1:0}}><ChevronLeft color="#111216" size={22}/></TouchableOpacity>
+            <TouchableOpacity onPress={() => setActivePl(null)} style={{ opacity: activePl ? 1 : 0 }} disabled={!activePl}>
+              <ChevronLeft color="#111216" size={22} />
+            </TouchableOpacity>
             <Text style={pl.headerTitle}>{activePl ? activePl.name : 'My Playlists'}</Text>
-            <TouchableOpacity onPress={onClose}><X color="#111216" size={22}/></TouchableOpacity>
+            <TouchableOpacity onPress={onClose}><X color="#111216" size={22} /></TouchableOpacity>
           </View>
 
           {!activePl ? (
-            <ScrollView contentContainerStyle={{padding:16,paddingBottom:40}} showsVerticalScrollIndicator={false}>
+            <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 36 }}>
               <View style={pl.createRow}>
-                <TextInput style={pl.createInput} placeholder="New playlist name..." placeholderTextColor="#9CA3AF" value={newName} onChangeText={setNewName} maxLength={60}/>
-                <TouchableOpacity style={pl.createBtn} onPress={handleCreate} disabled={creating}>
-                  <Plus color="#FFFFFF" size={18}/>
+                <TextInput
+                  style={pl.createInput}
+                  placeholder="New playlist name..."
+                  placeholderTextColor="#9CA3AF"
+                  value={newName}
+                  onChangeText={setNewName}
+                  maxLength={60}
+                />
+                <TouchableOpacity style={pl.createBtn} onPress={handleCreate}>
+                  <Plus color="#FFFFFF" size={19} />
                 </TouchableOpacity>
               </View>
 
               {playlists.length === 0 ? (
-                <View style={pl.emptyWrap}><Text style={pl.emptyText}>No playlists yet. Create one above.</Text></View>
+                <Text style={pl.emptyText}>No playlists yet. Create one above.</Text>
               ) : playlists.map(p => (
-                <TouchableOpacity key={p.id} style={pl.plCard} onPress={()=>setActivePl(p)}>
-                  <View style={pl.plIconWrap}><List color="#111216" size={18}/></View>
-                  <View style={{flex:1}}>
+                <TouchableOpacity key={p.id} style={pl.plCard} onPress={() => setActivePl(p)}>
+                  <View style={pl.plIconWrap}><List color="#111216" size={18} /></View>
+                  <View style={{ flex: 1 }}>
                     <Text style={pl.plName}>{p.name}</Text>
-                    <Text style={pl.plCount}>{p.songIds.length} song{p.songIds.length!==1?'s':''}</Text>
+                    <Text style={pl.plCount}>{p.songIds.length} song{p.songIds.length !== 1 ? 's' : ''}</Text>
                   </View>
-                  <View style={{flexDirection:'row',gap:8,alignItems:'center'}}>
-                    {Platform.OS==='web'&&<TouchableOpacity onPress={()=>handleRenamePl(p)} style={pl.plAction}><Edit3 color="#111216" size={15}/></TouchableOpacity>}
-                    <TouchableOpacity onPress={()=>handleDeletePl(p)} style={pl.plAction}><Trash2 color="#DC2626" size={15}/></TouchableOpacity>
-                    <ChevronRight color="#9CA3AF" size={16}/>
-                  </View>
+                  <TouchableOpacity onPress={() => handleDeletePl(p)} style={{ padding: 6 }}>
+                    <Trash2 color="#DC2626" size={16} />
+                  </TouchableOpacity>
+                  <ChevronRight color="#9CA3AF" size={16} />
                 </TouchableOpacity>
               ))}
             </ScrollView>
           ) : (
-            <ScrollView contentContainerStyle={{padding:16,paddingBottom:40}} showsVerticalScrollIndicator={false}>
-              <Text style={pl.sectionLabel}>SONGS IN LIBRARY</Text>
-              {songs.length===0 ? <Text style={pl.emptyText}>No songs in library yet.</Text> : songs.map(song => {
+            <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 36 }}>
+              {activePl.songIds.length > 0 && (
+                <TouchableOpacity
+                  style={pl.playAllBtn}
+                  onPress={() => { onPlayPlaylist(activePl); onClose(); }}
+                >
+                  <Play color="#FFFFFF" size={16} fill="#FFFFFF" />
+                  <Text style={pl.playAllText}>Play Playlist ({activePl.songIds.length})</Text>
+                </TouchableOpacity>
+              )}
+              <Text style={pl.sectionLabel}>SELECT SONGS</Text>
+              {songs.length === 0 ? (
+                <Text style={pl.emptyText}>Import MP3 songs first to add them here.</Text>
+              ) : songs.map(song => {
                 const inPl = activePl.songIds.includes(song.id);
                 return (
-                  <TouchableOpacity key={song.id} style={pl.songRow} onPress={()=>toggleSongInPl(activePl,song.id)}>
-                    <View style={[pl.checkbox, inPl&&pl.checkboxOn]}>
-                      {inPl && <CheckCircle color="#FFFFFF" size={14}/>}
+                  <TouchableOpacity key={song.id} style={pl.songRow} onPress={() => toggleSongInPl(activePl, song.id)}>
+                    <View style={[pl.checkbox, inPl && pl.checkboxOn]}>
+                      {inPl && <CheckCircle color="#FFFFFF" size={14} />}
                     </View>
-                    <View style={{flex:1}}>
+                    <View style={{ flex: 1 }}>
                       <Text style={pl.songTitle} numberOfLines={1}>{song.title}</Text>
-                      <Text style={pl.songArtist} numberOfLines={1}>{song.artist||'Unknown Artist'}</Text>
+                      <Text style={pl.songArtist} numberOfLines={1}>{song.artist || (song.localUri ? 'Offline MP3' : 'Online Link')}</Text>
                     </View>
                   </TouchableOpacity>
                 );
@@ -242,324 +323,753 @@ const PlaylistModal = ({ visible, onClose, playlists, songs, userId, onPlaylists
   );
 };
 
-const SongCard = ({ item, onOpen, onEdit, onDelete, onFavorite }) => (
-  <View style={s.card}>
-    <View style={s.cardTop}>
-      <View style={s.cardIcon}><Music color="#111216" size={21}/></View>
-      <View style={{flex:1}}>
-        <Text style={s.cardTitle} numberOfLines={1}>{item.title}</Text>
-        <Text style={s.cardArtist} numberOfLines={1}>{item.artist||'Unknown Artist'}</Text>
+// ── Song Row ──────────────────────────────────────────────────────────────────
+const SongRow = ({ item, isActive, isPlaying, onPlay, onEdit, onDelete, onFavorite }) => {
+  const isOffline = !!item.localUri;
+  const canPlayInApp = isOffline || isDirectAudioURL(item.url);
+
+  return (
+    <TouchableOpacity
+      style={[s.card, isActive && s.cardActive]}
+      onPress={() => onPlay(item)}
+      activeOpacity={0.78}
+    >
+      <View style={[s.playCircle, isActive && s.playCircleActive]}>
+        {isActive && isPlaying ? (
+          <Pause color="#FFFFFF" size={17} fill="#FFFFFF" />
+        ) : canPlayInApp ? (
+          <Play color={isActive ? '#FFFFFF' : '#111216'} size={17} fill={isActive ? '#FFFFFF' : '#111216'} style={{ marginLeft: 2 }} />
+        ) : (
+          <ExternalLink color={isActive ? '#FFFFFF' : '#111216'} size={16} />
+        )}
       </View>
-      <TouchableOpacity onPress={()=>onFavorite(item)} style={s.starBtn}>
-        <Star color={item.favorite?'#111216':'#9CA3AF'} size={18} fill={item.favorite?'#111216':'none'}/>
-      </TouchableOpacity>
-    </View>
 
-    <View style={s.cardMeta}>
-      {item.album && <View style={s.metaPill}><Text style={s.metaText}>{item.album}</Text></View>}
-      {item.genre && <View style={s.metaPill}><Text style={s.metaText}>{item.genre}</Text></View>}
-      {item.language && <View style={s.metaPill}><Text style={s.metaText}>{item.language}</Text></View>}
-      {item.year && <View style={s.metaPill}><Text style={s.metaText}>{item.year}</Text></View>}
-    </View>
+      <View style={s.cardInfo}>
+        <Text style={[s.cardTitle, isActive && s.cardTitleActive]} numberOfLines={1}>{item.title}</Text>
+        <View style={s.metaLine}>
+          <View style={s.sourceBadge}>
+            {isOffline ? <HardDrive color="#16A34A" size={11} /> : <Globe color="#6B7280" size={11} />}
+            <Text style={[s.sourceBadgeText, isOffline && { color: '#16A34A' }]}>
+              {isOffline ? 'Offline' : 'Online'}
+            </Text>
+          </View>
+          {item.artist ? <Text style={s.metaText} numberOfLines={1}>{item.artist}</Text> : null}
+          {item.size ? <Text style={s.metaText}>{formatSize(item.size)}</Text> : null}
+        </View>
+      </View>
 
-    {item.notes ? <Text style={s.cardNotes} numberOfLines={2}>{item.notes}</Text> : null}
-
-    <View style={s.cardActions}>
-      {item.url ? (
-        <TouchableOpacity style={s.openBtn} onPress={()=>onOpen(item)}>
-          <ExternalLink color="#FFFFFF" size={14}/>
-          <Text style={s.openBtnText}>Open Source</Text>
+      <View style={s.rowActions}>
+        <TouchableOpacity onPress={() => onFavorite(item)} style={s.miniAction}>
+          <Star color={item.favorite ? '#111216' : '#9CA3AF'} size={17} fill={item.favorite ? '#111216' : 'none'} />
         </TouchableOpacity>
-      ) : (
-        <View style={s.openBtnGhost}><Text style={s.openBtnGhostText}>No Source URL</Text></View>
-      )}
-      <TouchableOpacity style={s.iconBtn} onPress={()=>onEdit(item)}><Edit3 color="#111216" size={16}/></TouchableOpacity>
-      <TouchableOpacity style={[s.iconBtn, {backgroundColor:'#FEF2F2',borderColor:'#FECACA'}]} onPress={()=>onDelete(item)}><Trash2 color="#DC2626" size={16}/></TouchableOpacity>
-    </View>
-  </View>
-);
+        <TouchableOpacity onPress={() => onEdit(item)} style={s.miniAction}>
+          <Edit3 color="#6B7280" size={16} />
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => onDelete(item)} style={s.miniAction}>
+          <Trash2 color="#DC2626" size={16} />
+        </TouchableOpacity>
+      </View>
+    </TouchableOpacity>
+  );
+};
 
+// ── MAIN SCREEN ───────────────────────────────────────────────────────────────
 export default function MyMusicAdvancedScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
-  const [songs, setSongs]       = useState([]);
+
+  const [songs, setSongs] = useState([]);
   const [playlists, setPlaylists] = useState([]);
-  const [loading, setLoading]   = useState(true);
-  const [search, setSearch]     = useState('');
-  const [filter, setFilter]     = useState('All');
-  const [sort, setSort]         = useState('newest');
+  const [loading, setLoading] = useState(true);
+  const [importing, setImporting] = useState(false);
+  const [importProgress, setImportProgress] = useState('');
+
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('All');
+  const [sort, setSort] = useState('newest');
   const [showSort, setShowSort] = useState(false);
   const [showFilter, setShowFilter] = useState(false);
-  const [modalVisible, setModalVisible] = useState(false);
+
+  const [metaModal, setMetaModal] = useState(false);
+  const [editing, setEditing] = useState(null);
   const [playlistModal, setPlaylistModal] = useState(false);
-  const [editing, setEditing]   = useState(null);
+
+  // Audio player state
+  const [queue, setQueue] = useState([]);
+  const [currentSong, setCurrentSong] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [positionMs, setPositionMs] = useState(0);
+  const [durationMs, setDurationMs] = useState(0);
+  const [isRepeat, setIsRepeat] = useState(false);
+  const [isShuffle, setIsShuffle] = useState(false);
+  const [barWidth, setBarWidth] = useState(240);
+
+  const webAudioRef = useRef(null);
+  const currentSongRef = useRef(null);
+  const queueRef = useRef([]);
+  const repeatRef = useRef(false);
+  const shuffleRef = useRef(false);
+
+  useEffect(() => { currentSongRef.current = currentSong; }, [currentSong]);
+  useEffect(() => { queueRef.current = queue; }, [queue]);
+  useEffect(() => { repeatRef.current = isRepeat; }, [isRepeat]);
+  useEffect(() => { shuffleRef.current = isShuffle; }, [isShuffle]);
 
   const load = useCallback(async () => {
     if (!user?.user_id) return;
-    setLoading(true);
+    if (songs.length === 0) setLoading(true);
     try {
       const [data, pl] = await Promise.all([getMusic(user.user_id), getPlaylists(user.user_id)]);
       setSongs(Array.isArray(data) ? data : []);
       setPlaylists(Array.isArray(pl) ? pl : []);
-    } catch { setSongs([]); setPlaylists([]); }
+    } catch {
+      setSongs([]);
+      setPlaylists([]);
+    }
     setLoading(false);
   }, [user?.user_id]);
 
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  useFocusEffect(useCallback(() => { load(); }, [user?.user_id]));
 
-  // Unique genres & languages for filter chips
-  const genres    = useMemo(() => [...new Set(songs.map(s=>s.genre).filter(Boolean))], [songs]);
-  const languages = useMemo(() => [...new Set(songs.map(s=>s.language).filter(Boolean))], [songs]);
+  // Poll playback progress while playing
+  useEffect(() => {
+    if (!isPlaying) return;
+    const timer = setInterval(async () => {
+      try {
+        if (Platform.OS === 'web' && webAudioRef.current) {
+          setPositionMs((webAudioRef.current.currentTime || 0) * 1000);
+          setDurationMs((webAudioRef.current.duration || 0) * 1000);
+        } else if (AudioPlayerModule?.getStatus) {
+          const st = await AudioPlayerModule.getStatus();
+          if (st?.hasTrack) {
+            setPositionMs(st.positionMs || 0);
+            setDurationMs(st.durationMs || 0);
+            if (!st.isPlaying) setIsPlaying(false);
+          }
+        }
+      } catch {}
+    }, 500);
+    return () => clearInterval(timer);
+  }, [isPlaying]);
 
-  const FILTER_OPTS = useMemo(() => {
-    const base = ['All', 'Favorites'];
-    genres.forEach(g => base.push(`Genre: ${g}`));
-    languages.forEach(l => base.push(`Lang: ${l}`));
-    return base;
-  }, [genres, languages]);
+  // Listen for native track completion -> auto play next / repeat
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const sub = DeviceEventEmitter.addListener('AudioPlayerEnded', () => {
+      handleTrackEnded();
+    });
+    return () => {
+      sub.remove();
+      AudioPlayerModule?.stop?.().catch(() => {});
+    };
+  }, []);
 
+  const stopPlayback = async () => {
+    try {
+      if (Platform.OS === 'web' && webAudioRef.current) {
+        webAudioRef.current.pause();
+        webAudioRef.current = null;
+      } else {
+        await AudioPlayerModule?.stop?.();
+      }
+    } catch {}
+    setIsPlaying(false);
+    setPositionMs(0);
+    setDurationMs(0);
+  };
+
+  const playSong = async (song, customQueue = null) => {
+    if (!song) return;
+    if (customQueue) setQueue(customQueue);
+
+    const playableSource = song.localUri || (isDirectAudioURL(song.url) ? song.url : null);
+    if (!playableSource) {
+      if (song.url) {
+        const ok = await openExternalURL(song.url);
+        if (!ok) Alert.alert('Cannot Open', 'Could not open this song URL.');
+      } else {
+        Alert.alert('No Audio File', 'This track has no offline MP3 file or playable URL.');
+      }
+      return;
+    }
+
+    // If tapping same active song, toggle play/pause
+    if (currentSongRef.current?.id === song.id && durationMs > 0) {
+      togglePlayPause();
+      return;
+    }
+
+    setCurrentSong(song);
+    setPositionMs(0);
+    setDurationMs(0);
+
+    try {
+      if (Platform.OS === 'web') {
+        if (webAudioRef.current) {
+          webAudioRef.current.pause();
+          webAudioRef.current = null;
+        }
+        const audio = new window.Audio(playableSource);
+        audio.onended = () => handleTrackEnded();
+        audio.onloadedmetadata = () => setDurationMs((audio.duration || 0) * 1000);
+        webAudioRef.current = audio;
+        await audio.play();
+        setIsPlaying(true);
+      } else if (AudioPlayerModule?.loadAndPlay) {
+        const res = await AudioPlayerModule.loadAndPlay(playableSource);
+        setDurationMs(res?.durationMs || 0);
+        setIsPlaying(true);
+      } else {
+        Alert.alert('Update Required', 'Please install the latest APK update to use the built-in offline MP3 player.');
+      }
+    } catch (e) {
+      setIsPlaying(false);
+      Alert.alert('Playback Error', 'Could not play this audio file. Make sure the file is a valid MP3/M4A/WAV.');
+    }
+  };
+
+  const togglePlayPause = async () => {
+    if (!currentSongRef.current) return;
+    try {
+      if (isPlaying) {
+        if (Platform.OS === 'web' && webAudioRef.current) webAudioRef.current.pause();
+        else await AudioPlayerModule?.pause?.();
+        setIsPlaying(false);
+      } else {
+        if (Platform.OS === 'web' && webAudioRef.current) await webAudioRef.current.play();
+        else await AudioPlayerModule?.resume?.();
+        setIsPlaying(true);
+      }
+    } catch {}
+  };
+
+  const getPlayableList = () => {
+    const src = queueRef.current.length > 0 ? queueRef.current : songs;
+    return src.filter(item => !!item.localUri || isDirectAudioURL(item.url));
+  };
+
+  const handleTrackEnded = () => {
+    const cur = currentSongRef.current;
+    if (!cur) return;
+    if (repeatRef.current) {
+      playSong(cur);
+      return;
+    }
+    playNext();
+  };
+
+  const playNext = () => {
+    const list = getPlayableList();
+    if (list.length === 0) return;
+    if (shuffleRef.current && list.length > 1) {
+      const others = list.filter(x => x.id !== currentSongRef.current?.id);
+      const next = others[Math.floor(Math.random() * others.length)];
+      playSong(next);
+      return;
+    }
+    const idx = list.findIndex(x => x.id === currentSongRef.current?.id);
+    const next = list[(idx + 1) % list.length];
+    playSong(next);
+  };
+
+  const playPrev = () => {
+    const list = getPlayableList();
+    if (list.length === 0) return;
+    const idx = list.findIndex(x => x.id === currentSongRef.current?.id);
+    const prev = list[(idx - 1 + list.length) % list.length];
+    playSong(prev);
+  };
+
+  const handleSeek = async (evt) => {
+    if (!durationMs || !barWidth) return;
+    const x = Math.max(0, Math.min(evt.nativeEvent.locationX, barWidth));
+    const targetMs = (x / barWidth) * durationMs;
+    setPositionMs(targetMs);
+    try {
+      if (Platform.OS === 'web' && webAudioRef.current) {
+        webAudioRef.current.currentTime = targetMs / 1000;
+      } else {
+        await AudioPlayerModule?.seekTo?.(targetMs);
+      }
+    } catch {}
+  };
+
+  // ── Bulk Offline MP3 Import ─────────────────────────────────────────────────
+  const handleImportOfflineSongs = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: 'audio/*',
+        multiple: true,
+        copyToCacheDirectory: true,
+      });
+      if (result.canceled || !result.assets || result.assets.length === 0) return;
+
+      setImporting(true);
+      const assets = result.assets;
+      const musicDir = Platform.OS !== 'web' ? await ensureMusicDir() : null;
+      let addedCount = 0;
+
+      for (let i = 0; i < assets.length; i++) {
+        const asset = assets[i];
+        setImportProgress(`Importing ${i + 1} of ${assets.length}...`);
+        const rawName = asset.name || `Song_${Date.now()}_${i}.mp3`;
+        const extMatch = rawName.match(/\.(mp3|m4a|wav|aac|ogg|flac|opus|webm)$/i);
+        const ext = extMatch ? extMatch[0].toLowerCase() : '.mp3';
+        let savedUri = asset.uri;
+
+        if (musicDir && asset.uri) {
+          const dest = `${musicDir}${uuid()}${ext}`;
+          try {
+            await FileSystem.copyAsync({ from: asset.uri, to: dest });
+            savedUri = dest;
+          } catch {
+            // Fallback to picker URI if copy fails
+            savedUri = asset.uri;
+          }
+        }
+
+        await addMusic(user.user_id, {
+          title: cleanTitleFromFilename(rawName),
+          artist: '',
+          notes: '',
+          url: '',
+          localUri: savedUri,
+          fileName: rawName,
+          size: asset.size || 0,
+          isOffline: true,
+        });
+        addedCount++;
+      }
+
+      await load();
+      setImportProgress('');
+      setImporting(false);
+      Alert.alert(
+        'Songs Imported',
+        `${addedCount} song${addedCount !== 1 ? 's' : ''} saved offline! You can play them anytime without internet.`
+      );
+    } catch (e) {
+      setImportProgress('');
+      setImporting(false);
+      Alert.alert('Import Failed', 'Could not import audio files. Please try again.');
+    }
+  };
+
+  // ── Filter + Sort ───────────────────────────────────────────────────────────
   const displayed = useMemo(() => {
     let list = [...songs];
-    // filter
-    if (filter === 'Favorites') list = list.filter(s=>s.favorite);
-    else if (filter.startsWith('Genre: ')) list = list.filter(s=>s.genre===filter.replace('Genre: ',''));
-    else if (filter.startsWith('Lang: '))  list = list.filter(s=>s.language===filter.replace('Lang: ',''));
-    // search
+    if (filter === 'Offline MP3') list = list.filter(item => !!item.localUri);
+    else if (filter === 'Online Links') list = list.filter(item => !item.localUri);
+    else if (filter === 'Favorites') list = list.filter(item => item.favorite);
+
     if (search.trim()) {
       const q = search.toLowerCase();
-      list = list.filter(s =>
-        (s.title||'').toLowerCase().includes(q) ||
-        (s.artist||'').toLowerCase().includes(q) ||
-        (s.album||'').toLowerCase().includes(q) ||
-        (s.genre||'').toLowerCase().includes(q) ||
-        (s.language||'').toLowerCase().includes(q) ||
-        (s.notes||'').toLowerCase().includes(q)
+      list = list.filter(item =>
+        (item.title || '').toLowerCase().includes(q) ||
+        (item.artist || '').toLowerCase().includes(q) ||
+        (item.fileName || '').toLowerCase().includes(q) ||
+        (item.notes || '').toLowerCase().includes(q)
       );
     }
-    // sort
+
     switch (sort) {
-      case 'updated':  list.sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||'')); break;
-      case 'az':       list.sort((a,b)=>(a.title||'').localeCompare(b.title||'')); break;
-      case 'za':       list.sort((a,b)=>(b.title||'').localeCompare(a.title||'')); break;
-      case 'artist':   list.sort((a,b)=>(a.artist||'').localeCompare(b.artist||'')); break;
-      case 'year_new': list.sort((a,b)=>(parseInt(b.year)||0)-(parseInt(a.year)||0)); break;
-      case 'year_old': list.sort((a,b)=>(parseInt(a.year)||9999)-(parseInt(b.year)||9999)); break;
-      default:         list.sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||'')); break;
+      case 'az': list.sort((a, b) => (a.title || '').localeCompare(b.title || '')); break;
+      case 'za': list.sort((a, b) => (b.title || '').localeCompare(a.title || '')); break;
+      case 'artist': list.sort((a, b) => (a.artist || '').localeCompare(b.artist || '')); break;
+      default: list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')); break;
     }
     return list;
   }, [songs, filter, search, sort]);
 
-  // ── Actions ──────────────────────────────────────────────────────────────
-  const handleSave = async (form) => {
+  const offlineCount = useMemo(() => songs.filter(item => !!item.localUri).length, [songs]);
+
+  const handleSaveMeta = async (payload) => {
     try {
-      if (editing) await updateMusic(user.user_id, editing.id, {...form, updatedAt: new Date().toISOString()});
-      else await addMusic(user.user_id, form);
-      await load(); setModalVisible(false); setEditing(null);
+      if (editing) {
+        await updateMusic(user.user_id, editing.id, { ...payload, updatedAt: new Date().toISOString() });
+        if (currentSong?.id === editing.id) setCurrentSong(prev => ({ ...prev, ...payload }));
+      } else {
+        await addMusic(user.user_id, payload);
+      }
+      await load();
+      setMetaModal(false);
+      setEditing(null);
     } catch {}
   };
 
   const handleFavorite = async (item) => {
-    try { await updateMusic(user.user_id, item.id, {favorite:!item.favorite, updatedAt:new Date().toISOString()}); await load(); } catch {}
+    try {
+      await updateMusic(user.user_id, item.id, { favorite: !item.favorite, updatedAt: new Date().toISOString() });
+      await load();
+    } catch {}
   };
 
   const handleDelete = (item) => {
-    const doIt = async () => { try { await deleteMusic(user.user_id, item.id); await load(); } catch {} };
-    if (Platform.OS==='web') { if(window.confirm(`Delete "${item.title}"?`)) doIt(); }
-    else Alert.alert('Delete Song',`Delete "${item.title}"?`,[{text:'Cancel',style:'cancel'},{text:'Delete',style:'destructive',onPress:doIt}]);
-  };
-
-  const handleOpen = async (item) => {
-    const ok = await openURL(item.url);
-    if (!ok) {
-      if (Platform.OS==='web') window.alert('Could not open URL. Please check it is valid.');
-      else Alert.alert('Cannot Open','Could not open this URL.');
+    const doIt = async () => {
+      try {
+        if (currentSongRef.current?.id === item.id) {
+          await stopPlayback();
+          setCurrentSong(null);
+        }
+        if (item.localUri && MUSIC_DIR && item.localUri.startsWith(MUSIC_DIR)) {
+          await FileSystem.deleteAsync(item.localUri, { idempotent: true }).catch(() => {});
+        }
+        await deleteMusic(user.user_id, item.id);
+        await load();
+      } catch {}
+    };
+    if (Platform.OS === 'web') {
+      if (window.confirm(`Delete "${item.title}"?`)) doIt();
+    } else {
+      Alert.alert('Delete Song', `Remove "${item.title}" from your library?`, [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Delete', style: 'destructive', onPress: doIt }
+      ]);
     }
   };
 
-  const resetFilters = () => { setSearch(''); setFilter('All'); };
-  const isFiltered = search.trim() || filter !== 'All';
+  const handlePlayPlaylist = (pItem) => {
+    const plSongs = pItem.songIds.map(id => songs.find(x => x.id === id)).filter(Boolean);
+    if (plSongs.length > 0) playSong(plSongs[0], plSongs);
+  };
+
+  const progressPct = durationMs > 0 ? Math.min(100, (positionMs / durationMs) * 100) : 0;
 
   return (
     <SafeAreaView style={s.safe}>
+      {/* HEADER */}
       <View style={[s.header, { paddingTop: topInset + 10 }]}>
-        <View style={{width:52}}/>
-        <Text style={s.headerTitle}>My Music — Advanced</Text>
-        <View style={{flexDirection:'row',gap:6}}>
-          <TouchableOpacity style={s.headerIconBtn} onPress={()=>setPlaylistModal(true)}><List color="#111216" size={21}/></TouchableOpacity>
-          <TouchableOpacity style={s.headerIconBtn} onPress={()=>{setEditing(null);setModalVisible(true);}}><Plus color="#111216" size={23}/></TouchableOpacity>
+        <View style={{ width: 52 }} />
+        <Text style={s.headerTitle}>My Music</Text>
+        <View style={{ flexDirection: 'row', gap: 6 }}>
+          <TouchableOpacity style={s.headerIconBtn} onPress={() => setPlaylistModal(true)}>
+            <List color="#111216" size={21} />
+          </TouchableOpacity>
+          <TouchableOpacity style={s.headerIconBtn} onPress={handleImportOfflineSongs} disabled={importing}>
+            <FolderPlus color="#111216" size={22} />
+          </TouchableOpacity>
         </View>
       </View>
 
+      {/* IMPORT ACTION STRIP */}
+      <View style={s.actionStrip}>
+        <TouchableOpacity style={s.importBtn} onPress={handleImportOfflineSongs} disabled={importing} activeOpacity={0.85}>
+          {importing ? (
+            <ActivityIndicator color="#FFFFFF" size="small" />
+          ) : (
+            <Upload color="#FFFFFF" size={17} />
+          )}
+          <Text style={s.importBtnText}>
+            {importing ? (importProgress || 'Importing...') : 'Import Offline MP3'}
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={s.onlineBtn}
+          onPress={() => { setEditing(null); setMetaModal(true); }}
+          activeOpacity={0.8}
+        >
+          <Globe color="#111216" size={16} />
+          <Text style={s.onlineBtnText}>Add Link</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* SEARCH + FILTER */}
       <View style={s.searchWrap}>
         <View style={s.searchBar}>
-          <Search color="#6B7280" size={18}/>
-          <TextInput style={s.searchInput} placeholder="Search songs, artists or albums..." placeholderTextColor="#9CA3AF" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false}/>
-          {search ? <TouchableOpacity onPress={()=>setSearch('')}><X color="#6B7280" size={16}/></TouchableOpacity> : null}
+          <Search color="#6B7280" size={17} />
+          <TextInput
+            style={s.searchInput}
+            placeholder="Search songs or artists..."
+            placeholderTextColor="#9CA3AF"
+            value={search}
+            onChangeText={setSearch}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          {search ? (
+            <TouchableOpacity onPress={() => setSearch('')}><X color="#6B7280" size={16} /></TouchableOpacity>
+          ) : null}
         </View>
 
         <View style={s.controlRow}>
-          <TouchableOpacity style={s.ctrlBtn} onPress={()=>{setShowFilter(p=>!p);setShowSort(false);}}>
-            <Filter color="#111216" size={13}/>
-            <Text style={s.ctrlText} numberOfLines={1}>{filter}</Text>
-            <ChevronDown color="#6B7280" size={11}/>
+          <TouchableOpacity style={s.ctrlBtn} onPress={() => { setShowFilter(p => !p); setShowSort(false); }}>
+            <Filter color="#111216" size={13} />
+            <Text style={s.ctrlText}>{filter}</Text>
+            <ChevronDown color="#6B7280" size={11} />
           </TouchableOpacity>
-          <TouchableOpacity style={s.ctrlBtn} onPress={()=>{setShowSort(p=>!p);setShowFilter(false);}}>
-            <ArrowUpDown color="#111216" size={13}/>
-            <Text style={s.ctrlText} numberOfLines={1}>{SORT_OPTIONS.find(o=>o.key===sort)?.label}</Text>
-            <ChevronDown color="#6B7280" size={11}/>
+          <TouchableOpacity style={s.ctrlBtn} onPress={() => { setShowSort(p => !p); setShowFilter(false); }}>
+            <ArrowUpDown color="#111216" size={13} />
+            <Text style={s.ctrlText}>{SORT_OPTIONS.find(o => o.key === sort)?.label}</Text>
+            <ChevronDown color="#6B7280" size={11} />
           </TouchableOpacity>
-          <Text style={s.countText}>{displayed.length} song{displayed.length!==1?'s':''}</Text>
+          <Text style={s.countText}>{offlineCount} offline · {songs.length} total</Text>
         </View>
 
         {showFilter && (
           <View style={s.dropdown}>
-            <ScrollView style={{maxHeight:220}} showsVerticalScrollIndicator={false}>
-              {FILTER_OPTS.map(opt=>(
-                <TouchableOpacity key={opt} style={s.dropOpt} onPress={()=>{setFilter(opt);setShowFilter(false);}}>
-                  <Text style={[s.dropText, filter===opt&&{color:'#111216',fontWeight:'700'}]}>{opt}</Text>
-                  {filter===opt&&<CheckCircle color="#111216" size={14}/>}
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
+            {FILTER_OPTIONS.map(opt => (
+              <TouchableOpacity key={opt} style={s.dropOpt} onPress={() => { setFilter(opt); setShowFilter(false); }}>
+                <Text style={[s.dropText, filter === opt && { color: '#111216', fontWeight: '700' }]}>{opt}</Text>
+                {filter === opt && <CheckCircle color="#111216" size={14} />}
+              </TouchableOpacity>
+            ))}
           </View>
         )}
         {showSort && (
           <View style={s.dropdown}>
-            {SORT_OPTIONS.map(o=>(
-              <TouchableOpacity key={o.key} style={s.dropOpt} onPress={()=>{setSort(o.key);setShowSort(false);}}>
-                <Text style={[s.dropText, sort===o.key&&{color:'#111216',fontWeight:'700'}]}>{o.label}</Text>
-                {sort===o.key&&<CheckCircle color="#111216" size={14}/>}
+            {SORT_OPTIONS.map(o => (
+              <TouchableOpacity key={o.key} style={s.dropOpt} onPress={() => { setSort(o.key); setShowSort(false); }}>
+                <Text style={[s.dropText, sort === o.key && { color: '#111216', fontWeight: '700' }]}>{o.label}</Text>
+                {sort === o.key && <CheckCircle color="#111216" size={14} />}
               </TouchableOpacity>
             ))}
           </View>
         )}
       </View>
 
+      {/* SONG LIST */}
       {loading ? (
-        <View style={s.center}><ActivityIndicator color="#111216" size="large"/></View>
+        <View style={s.center}><ActivityIndicator color="#111216" size="large" /></View>
       ) : songs.length === 0 ? (
-        <ScrollView contentContainerStyle={{flexGrow:1}}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
           <View style={s.emptyWrap}>
-            <Music color="#9CA3AF" size={52}/>
-            <Text style={s.emptyTitle}>No songs added yet</Text>
-            <Text style={s.emptySub}>Save your favourite songs and keep your personal music collection organized.</Text>
-            <TouchableOpacity style={s.emptyBtn} onPress={()=>{setEditing(null);setModalVisible(true);}}>
-              <Plus color="#FFFFFF" size={18}/><Text style={s.emptyBtnText}>Add Song</Text>
+            <View style={s.emptyIconWrap}>
+              <Music color="#111216" size={38} />
+            </View>
+            <Text style={s.emptyTitle}>No offline songs yet</Text>
+            <Text style={s.emptySub}>
+              Select 1 or 100+ MP3 files from your phone to save them offline and listen anytime without internet.
+            </Text>
+            <TouchableOpacity style={s.emptyBtn} onPress={handleImportOfflineSongs}>
+              <Upload color="#FFFFFF" size={18} />
+              <Text style={s.emptyBtnText}>Import MP3 Songs</Text>
             </TouchableOpacity>
           </View>
-          <SecurityFooter/>
+          <SecurityFooter />
         </ScrollView>
       ) : displayed.length === 0 ? (
-        <ScrollView contentContainerStyle={{flexGrow:1}}>
-          <View style={s.emptyWrap}>
-            <Search color="#9CA3AF" size={44}/>
-            <Text style={s.emptyTitle}>No songs found</Text>
-            <Text style={s.emptySub}>Try a different keyword or reset the filter.</Text>
-            <TouchableOpacity style={s.emptyBtn} onPress={resetFilters}>
-              <X color="#FFFFFF" size={16}/><Text style={s.emptyBtnText}>Clear Filter</Text>
-            </TouchableOpacity>
-          </View>
-          <SecurityFooter/>
-        </ScrollView>
+        <View style={s.emptyWrap}>
+          <Search color="#9CA3AF" size={40} />
+          <Text style={s.emptyTitle}>No matching songs</Text>
+          <TouchableOpacity style={s.emptyBtn} onPress={() => { setSearch(''); setFilter('All'); }}>
+            <Text style={s.emptyBtnText}>Reset Filters</Text>
+          </TouchableOpacity>
+        </View>
       ) : (
         <FlatList
           data={displayed}
-          keyExtractor={item=>item.id}
-          renderItem={({item})=>(
-            <SongCard item={item} onOpen={handleOpen} onEdit={i=>{setEditing(i);setModalVisible(true);}} onDelete={handleDelete} onFavorite={handleFavorite}/>
+          keyExtractor={item => item.id}
+          renderItem={({ item }) => (
+            <SongRow
+              item={item}
+              isActive={currentSong?.id === item.id}
+              isPlaying={isPlaying}
+              onPlay={(song) => playSong(song, displayed)}
+              onEdit={(song) => { setEditing(song); setMetaModal(true); }}
+              onDelete={handleDelete}
+              onFavorite={handleFavorite}
+            />
           )}
-          contentContainerStyle={s.list}
+          contentContainerStyle={[s.list, currentSong && { paddingBottom: 150 }]}
           showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          ListFooterComponent={<><SecurityFooter/><View style={{height:40}}/></>}
+          ListFooterComponent={<><SecurityFooter /><View style={{ height: 24 }} /></>}
         />
       )}
 
-      <SongFormModal visible={modalVisible} editing={editing} onClose={()=>{setModalVisible(false);setEditing(null);}} onSave={handleSave}/>
-      <PlaylistModal visible={playlistModal} onClose={()=>setPlaylistModal(false)} playlists={playlists} songs={songs} userId={user?.user_id} onPlaylistsChange={setPlaylists}/>
+      {/* NOW PLAYING MINI-PLAYER BAR */}
+      {currentSong && (
+        <View style={s.playerBar}>
+          <View style={s.playerTop}>
+            <View style={{ flex: 1, marginRight: 10 }}>
+              <Text style={s.playerTitle} numberOfLines={1}>{currentSong.title}</Text>
+              <Text style={s.playerSub} numberOfLines={1}>
+                {currentSong.localUri ? 'Offline MP3' : 'Online Stream'} · {formatTime(positionMs)} / {formatTime(durationMs)}
+              </Text>
+            </View>
+            <TouchableOpacity onPress={async () => { await stopPlayback(); setCurrentSong(null); }} style={{ padding: 4 }}>
+              <X color="#9CA3AF" size={18} />
+            </TouchableOpacity>
+          </View>
+
+          {/* Interactive Progress Bar */}
+          <TouchableOpacity
+            activeOpacity={0.9}
+            style={s.progressTrack}
+            onLayout={e => setBarWidth(e.nativeEvent.layout.width)}
+            onPress={handleSeek}
+          >
+            <View style={[s.progressFill, { width: `${progressPct}%` }]} />
+          </TouchableOpacity>
+
+          <View style={s.playerControls}>
+            <TouchableOpacity onPress={() => setIsShuffle(v => !v)} style={s.ctrlIconBtn}>
+              <Shuffle color={isShuffle ? '#FFFFFF' : '#6B7280'} size={18} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={playPrev} style={s.ctrlIconBtn}>
+              <SkipBack color="#FFFFFF" size={22} fill="#FFFFFF" />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={togglePlayPause} style={s.mainPlayBtn}>
+              {isPlaying ? (
+                <Pause color="#111216" size={22} fill="#111216" />
+              ) : (
+                <Play color="#111216" size={22} fill="#111216" style={{ marginLeft: 2 }} />
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity onPress={playNext} style={s.ctrlIconBtn}>
+              <SkipForward color="#FFFFFF" size={22} fill="#FFFFFF" />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => setIsRepeat(v => !v)} style={s.ctrlIconBtn}>
+              <Repeat color={isRepeat ? '#FFFFFF' : '#6B7280'} size={18} />
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
+
+      <SongMetaModal
+        visible={metaModal}
+        editing={editing}
+        onClose={() => { setMetaModal(false); setEditing(null); }}
+        onSave={handleSaveMeta}
+      />
+
+      <PlaylistModal
+        visible={playlistModal}
+        onClose={() => setPlaylistModal(false)}
+        playlists={playlists}
+        songs={songs}
+        userId={user?.user_id}
+        onPlaylistsChange={setPlaylists}
+        onPlayPlaylist={handlePlayPlaylist}
+      />
     </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
-  safe:{flex:1,backgroundColor:'#F5F5F7'},
-  header:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:16,paddingBottom:12,borderBottomWidth:1,borderBottomColor:'#E5E7EB',backgroundColor:'#FFFFFF'},
-  headerTitle:{fontSize:16.5,fontWeight:'800',color:'#111216',flex:1,textAlign:'center'},
-  backBtn:{padding:4}, headerIconBtn:{padding:4},
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
+  header: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 16, paddingBottom: 12,
+    borderBottomWidth: 1, borderBottomColor: '#E5E7EB', backgroundColor: '#FFFFFF'
+  },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: '#111216', flex: 1, textAlign: 'center' },
+  headerIconBtn: { padding: 4 },
 
-  searchWrap:{paddingHorizontal:16,paddingTop:12,paddingBottom:6,zIndex:20},
-  searchBar:{flexDirection:'row',alignItems:'center',gap:10,backgroundColor:'#FFFFFF',borderRadius:12,borderWidth:1,borderColor:'#E5E7EB',paddingHorizontal:14,height:46,marginBottom:8},
-  searchInput:{flex:1,color:'#111216',fontSize:14,...Platform.select({web:{outlineStyle:'none'}})},
+  actionStrip: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 12 },
+  importBtn: {
+    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    backgroundColor: '#111216', borderRadius: 13, paddingVertical: 12
+  },
+  importBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+  onlineBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+    backgroundColor: '#FFFFFF', borderRadius: 13, borderWidth: 1, borderColor: '#E5E7EB',
+    paddingHorizontal: 14, paddingVertical: 12
+  },
+  onlineBtnText: { color: '#111216', fontSize: 13.5, fontWeight: '700' },
 
-  controlRow:{flexDirection:'row',alignItems:'center',gap:8},
-  ctrlBtn:{flexDirection:'row',alignItems:'center',gap:4,backgroundColor:'#FFFFFF',borderRadius:20,borderWidth:1,borderColor:'#E5E7EB',paddingHorizontal:11,paddingVertical:7,maxWidth:160},
-  ctrlText:{fontSize:12,color:'#111216',fontWeight:'600',flexShrink:1},
-  countText:{marginLeft:'auto',fontSize:12,color:'#6B7280',fontWeight:'600'},
+  searchWrap: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6, zIndex: 20 },
+  searchBar: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB',
+    paddingHorizontal: 14, height: 44, marginBottom: 8
+  },
+  searchInput: { flex: 1, color: '#111216', fontSize: 14, ...Platform.select({ web: { outlineStyle: 'none' } }) },
 
-  dropdown:{position:'absolute',top:100,left:16,right:16,zIndex:100,backgroundColor:'#FFFFFF',borderRadius:12,borderWidth:1,borderColor:'#E5E7EB',overflow:'hidden',shadowColor:'#000',shadowOffset:{width:0,height:6},shadowOpacity:0.1,shadowRadius:12,elevation:6},
-  dropOpt:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',paddingVertical:12,paddingHorizontal:16,borderBottomWidth:1,borderBottomColor:'#F3F4F6'},
-  dropText:{fontSize:14,color:'#111216'},
+  controlRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  ctrlBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 4,
+    backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 1, borderColor: '#E5E7EB',
+    paddingHorizontal: 11, paddingVertical: 7
+  },
+  ctrlText: { fontSize: 12, color: '#111216', fontWeight: '600' },
+  countText: { marginLeft: 'auto', fontSize: 11.5, color: '#6B7280', fontWeight: '600' },
 
-  list:{padding:16,paddingBottom:20},
-  card:{backgroundColor:'#FFFFFF',borderRadius:16,borderWidth:1,borderColor:'#E5E7EB',padding:15,marginBottom:10},
-  cardTop:{flexDirection:'row',alignItems:'center',gap:12,marginBottom:8},
-  cardIcon:{width:42,height:42,borderRadius:12,backgroundColor:'#F2F2F7',justifyContent:'center',alignItems:'center'},
-  cardTitle:{fontSize:15.5,fontWeight:'700',color:'#111216'},
-  cardArtist:{fontSize:12.5,color:'#6B7280',marginTop:2},
-  starBtn:{padding:4},
-  cardMeta:{flexDirection:'row',flexWrap:'wrap',gap:6,marginBottom:8},
-  metaPill:{backgroundColor:'#F2F2F7',borderRadius:6,borderWidth:1,borderColor:'#E5E7EB',paddingHorizontal:8,paddingVertical:3},
-  metaText:{fontSize:11,color:'#111216',fontWeight:'600'},
-  cardNotes:{fontSize:13,color:'#6B7280',marginBottom:8,lineHeight:18},
-  cardActions:{flexDirection:'row',alignItems:'center',gap:8},
-  openBtn:{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,backgroundColor:'#111216',borderRadius:10,paddingVertical:10},
-  openBtnText:{color:'#FFFFFF',fontWeight:'700',fontSize:13},
-  openBtnGhost:{flex:1,borderRadius:10,paddingVertical:10,borderWidth:1,borderColor:'#E5E7EB',backgroundColor:'#F5F5F7',alignItems:'center'},
-  openBtnGhostText:{fontSize:12,color:'#6B7280'},
-  iconBtn:{width:40,height:40,borderRadius:10,backgroundColor:'#F2F2F7',borderWidth:1,borderColor:'#E5E7EB',justifyContent:'center',alignItems:'center'},
+  dropdown: {
+    position: 'absolute', top: 96, left: 16, right: 16, zIndex: 100,
+    backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB',
+    overflow: 'hidden', shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 6
+  },
+  dropOpt: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  dropText: { fontSize: 14, color: '#111216' },
 
-  center:{flex:1,justifyContent:'center',alignItems:'center'},
-  emptyWrap:{flex:1,alignItems:'center',justifyContent:'center',paddingHorizontal:32,paddingVertical:60},
-  emptyTitle:{fontSize:18,fontWeight:'700',color:'#111216',marginTop:14,marginBottom:6},
-  emptySub:{fontSize:14,color:'#6B7280',textAlign:'center',lineHeight:20,marginBottom:22},
-  emptyBtn:{flexDirection:'row',alignItems:'center',gap:8,backgroundColor:'#111216',borderRadius:12,paddingHorizontal:22,paddingVertical:12},
-  emptyBtnText:{color:'#FFFFFF',fontWeight:'700',fontSize:14.5},
+  list: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 40 },
+  card: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#E5E7EB',
+    padding: 12, marginBottom: 8
+  },
+  cardActive: { borderColor: '#111216', borderWidth: 1.5, backgroundColor: '#F9FAFB' },
+  playCircle: {
+    width: 42, height: 42, borderRadius: 21,
+    backgroundColor: '#F2F2F7', justifyContent: 'center', alignItems: 'center'
+  },
+  playCircleActive: { backgroundColor: '#111216' },
+  cardInfo: { flex: 1 },
+  cardTitle: { fontSize: 14.5, fontWeight: '700', color: '#111216', marginBottom: 3 },
+  cardTitleActive: { fontWeight: '800' },
+  metaLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  sourceBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#F2F2F7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5 },
+  sourceBadgeText: { fontSize: 10.5, fontWeight: '700', color: '#6B7280' },
+  metaText: { fontSize: 11.5, color: '#6B7280', maxWidth: 120 },
+  rowActions: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  miniAction: { padding: 6 },
+
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, paddingVertical: 50 },
+  emptyIconWrap: { width: 76, height: 76, borderRadius: 24, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB', justifyContent: 'center', alignItems: 'center', marginBottom: 16 },
+  emptyTitle: { fontSize: 18, fontWeight: '800', color: '#111216', marginBottom: 6 },
+  emptySub: { fontSize: 13.5, color: '#6B7280', textAlign: 'center', lineHeight: 20, marginBottom: 22 },
+  emptyBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#111216', borderRadius: 12, paddingHorizontal: 22, paddingVertical: 13 },
+  emptyBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14.5 },
+
+  playerBar: {
+    position: 'absolute', left: 12, right: 12, bottom: 12,
+    backgroundColor: '#111216', borderRadius: 20, padding: 14,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.28, shadowRadius: 14, elevation: 10
+  },
+  playerTop: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
+  playerTitle: { color: '#FFFFFF', fontSize: 14.5, fontWeight: '800' },
+  playerSub: { color: '#9CA3AF', fontSize: 11.5, marginTop: 2 },
+  progressTrack: { height: 5, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 3, overflow: 'hidden', marginBottom: 12 },
+  progressFill: { height: '100%', backgroundColor: '#FFFFFF', borderRadius: 3 },
+  playerControls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' },
+  ctrlIconBtn: { padding: 8 },
+  mainPlayBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#FFFFFF', justifyContent: 'center', alignItems: 'center' },
 });
 
 const fm = StyleSheet.create({
-  overlay:{flex:1,backgroundColor:'rgba(17,18,22,0.55)',justifyContent:'flex-end'},
-  sheet:{backgroundColor:'#FFFFFF',borderTopLeftRadius:22,borderTopRightRadius:22,maxHeight:'92%'},
-  header:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',padding:18,borderBottomWidth:1,borderBottomColor:'#E5E7EB'},
-  headerTitle:{fontSize:18,fontWeight:'800',color:'#111216'},
-  req:{fontSize:12,color:'#6B7280',marginBottom:4},
-  label:{fontSize:12.5,color:'#6B7280',marginTop:14,marginBottom:6,fontWeight:'700'},
-  input:{backgroundColor:'#F5F5F7',borderRadius:12,borderWidth:1,borderColor:'#E5E7EB',paddingHorizontal:14,paddingVertical:12,color:'#111216',fontSize:14,...Platform.select({web:{outlineStyle:'none'}})},
-  inputErr:{borderColor:'#DC2626'},
-  errText:{color:'#DC2626',fontSize:12,marginTop:4,fontWeight:'600'},
-  saveBtn:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,backgroundColor:'#111216',borderRadius:13,paddingVertical:15,marginTop:22},
-  saveBtnText:{color:'#FFFFFF',fontWeight:'700',fontSize:15.5},
+  overlay: { flex: 1, backgroundColor: 'rgba(17,18,22,0.55)', justifyContent: 'flex-end' },
+  sheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, maxHeight: '88%' },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 18, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
+  headerTitle: { fontSize: 17.5, fontWeight: '800', color: '#111216' },
+  label: { fontSize: 12.5, color: '#6B7280', marginTop: 12, marginBottom: 6, fontWeight: '700' },
+  input: { backgroundColor: '#F5F5F7', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', paddingHorizontal: 14, paddingVertical: 12, color: '#111216', fontSize: 14, ...Platform.select({ web: { outlineStyle: 'none' } }) },
+  errText: { color: '#DC2626', fontSize: 13, fontWeight: '600', marginBottom: 6 },
+  saveBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#111216', borderRadius: 13, paddingVertical: 15, marginTop: 20 },
+  saveBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15.5 },
 });
 
 const pl = StyleSheet.create({
-  overlay:{flex:1,backgroundColor:'rgba(17,18,22,0.55)',justifyContent:'flex-end'},
-  sheet:{backgroundColor:'#FFFFFF',borderTopLeftRadius:22,borderTopRightRadius:22,maxHeight:'88%'},
-  header:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',padding:18,borderBottomWidth:1,borderBottomColor:'#E5E7EB'},
-  headerTitle:{fontSize:17,fontWeight:'800',color:'#111216'},
-  createRow:{flexDirection:'row',gap:10,marginBottom:16},
-  createInput:{flex:1,backgroundColor:'#F5F5F7',borderRadius:12,borderWidth:1,borderColor:'#E5E7EB',paddingHorizontal:14,paddingVertical:12,color:'#111216',fontSize:14},
-  createBtn:{width:46,height:46,borderRadius:12,backgroundColor:'#111216',justifyContent:'center',alignItems:'center'},
-  emptyWrap:{paddingVertical:30,alignItems:'center'},
-  emptyText:{color:'#6B7280',fontSize:14,textAlign:'center'},
-  plCard:{flexDirection:'row',alignItems:'center',backgroundColor:'#F5F5F7',borderRadius:14,borderWidth:1,borderColor:'#E5E7EB',padding:14,marginBottom:8,gap:12},
-  plIconWrap:{width:38,height:38,borderRadius:10,backgroundColor:'#FFFFFF',borderWidth:1,borderColor:'#E5E7EB',justifyContent:'center',alignItems:'center'},
-  plName:{fontSize:15,fontWeight:'700',color:'#111216'},
-  plCount:{fontSize:12,color:'#6B7280',marginTop:2},
-  plAction:{padding:4},
-  sectionLabel:{fontSize:11,color:'#6B7280',fontWeight:'800',letterSpacing:0.8,marginBottom:10},
-  songRow:{flexDirection:'row',alignItems:'center',gap:12,paddingVertical:10,borderBottomWidth:1,borderBottomColor:'#F3F4F6'},
-  checkbox:{width:24,height:24,borderRadius:6,borderWidth:1.5,borderColor:'#D1D5DB',justifyContent:'center',alignItems:'center'},
-  checkboxOn:{backgroundColor:'#111216',borderColor:'#111216'},
-  songTitle:{fontSize:14,fontWeight:'600',color:'#111216'},
-  songArtist:{fontSize:12,color:'#6B7280',marginTop:1},
+  overlay: { flex: 1, backgroundColor: 'rgba(17,18,22,0.55)', justifyContent: 'flex-end' },
+  sheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, maxHeight: '86%' },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 18, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
+  headerTitle: { fontSize: 17, fontWeight: '800', color: '#111216' },
+  createRow: { flexDirection: 'row', gap: 10, marginBottom: 16 },
+  createInput: { flex: 1, backgroundColor: '#F5F5F7', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', paddingHorizontal: 14, paddingVertical: 12, color: '#111216', fontSize: 14 },
+  createBtn: { width: 46, height: 46, borderRadius: 12, backgroundColor: '#111216', justifyContent: 'center', alignItems: 'center' },
+  emptyText: { color: '#6B7280', fontSize: 13.5, textAlign: 'center', paddingVertical: 24 },
+  plCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F5F5F7', borderRadius: 14, borderWidth: 1, borderColor: '#E5E7EB', padding: 13, marginBottom: 8, gap: 12 },
+  plIconWrap: { width: 38, height: 38, borderRadius: 10, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB', justifyContent: 'center', alignItems: 'center' },
+  plName: { fontSize: 15, fontWeight: '700', color: '#111216' },
+  plCount: { fontSize: 12, color: '#6B7280', marginTop: 2 },
+  playAllBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#111216', borderRadius: 12, paddingVertical: 12, marginBottom: 14 },
+  playAllText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 },
+  sectionLabel: { fontSize: 11, color: '#6B7280', fontWeight: '800', letterSpacing: 0.8, marginBottom: 8 },
+  songRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  checkbox: { width: 24, height: 24, borderRadius: 6, borderWidth: 1.5, borderColor: '#D1D5DB', justifyContent: 'center', alignItems: 'center' },
+  checkboxOn: { backgroundColor: '#111216', borderColor: '#111216' },
+  songTitle: { fontSize: 14, fontWeight: '600', color: '#111216' },
+  songArtist: { fontSize: 12, color: '#6B7280', marginTop: 1 },
 });
