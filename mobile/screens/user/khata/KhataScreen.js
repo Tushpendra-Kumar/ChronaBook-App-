@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext, useCallback } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, Modal, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, Alert, FlatList, Share } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { AuthContext } from '../../../context/AuthContext';
+import { PAYMENT_CONFIG } from '../../../config/paymentConfig';
 import { getKhataContacts, addKhataContact, deleteKhataContact, getKhataBalance } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
 import { C } from '../../../constants/theme';
@@ -68,8 +69,9 @@ export default function KhataScreen({ navigation }) {
 
   const handleShareAppLink = async () => {
     try {
+      const portalUrl = PAYMENT_CONFIG.vercelBaseUrl || 'https://chronabook-app-vercel-web.vercel.app';
       await Share.share({
-        message: 'Join me on ChronaBook so we can track our 50-50 shared expenses live! Download here: https://chronabook.vercel.app',
+        message: `Join me on ChronaBook so we can track our 50-50 shared expenses live! Download here: ${portalUrl}`,
       });
     } catch {}
   };
@@ -428,7 +430,7 @@ export default function KhataScreen({ navigation }) {
               placeholderTextColor={dc.placeholder}
               value={inviteEmail}
               onChangeText={setInviteEmail}
-              placeholder="e.g. devanshu@gmail.com"
+              placeholder="viratkohli@gmail.com"
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="email-address"
@@ -441,7 +443,7 @@ export default function KhataScreen({ navigation }) {
               placeholderTextColor={dc.placeholder}
               value={inviteName}
               onChangeText={setInviteName}
-              placeholder="e.g. Devanshu"
+              placeholder="Virat"
               editable={!inviting}
             />
 
