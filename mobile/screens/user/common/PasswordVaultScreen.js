@@ -105,7 +105,7 @@ export default function PasswordVaultScreen() {
                 </TouchableOpacity>
               </View>
               <TextInput style={s.input} placeholderTextColor="#8E8E93" placeholder="Notes" value={form.note} onChangeText={t => setForm({...form, note: t})} />
-              <TouchableOpacity style={[s.saveBtn, (!form.service || !form.password) && {opacity:0.85}]} onPress={handleSave}><Text style={[s.saveBtnText, { color: '#FFFFFF' }]}>Save Securely</Text></TouchableOpacity>
+              <TouchableOpacity style={s.saveBtn} onPress={handleSave}><Text style={[s.saveBtnText, { color: '#FFFFFF' }]}>Save Securely</Text></TouchableOpacity>
               <View style={{height: 16}} />
             </ScrollView>
           </View>
