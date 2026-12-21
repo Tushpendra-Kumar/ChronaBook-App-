@@ -1,6 +1,7 @@
 ﻿import React, { useState, useEffect, useContext } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, Alert, ScrollView, Platform } from 'react-native';
 import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { AuthContext } from '../../../context/AuthContext';
 import { getRecipes, addRecipe, updateRecipe, deleteRecipe } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -9,6 +10,7 @@ import { ArrowLeft, Plus, Trash2, Clock, ChefHat, BookOpen } from 'lucide-react-
 import ParticleBackground from '../../../components/ParticleBackground';
 
 export default function RecipesScreen({ navigation }) {
+  const styles = useThemedStyles(baseStyles);
   const { user } = useContext(AuthContext);
   const userId = user?.user_id || user?.id;
   const keyboardHeight = useKeyboardHeight();
@@ -299,7 +301,7 @@ export default function RecipesScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F5F5F7' },
   topActions: { padding: 16, gap: 12 },
   randomBtn: { backgroundColor: '#111216', padding: 14, borderRadius: 14, alignItems: 'center' },

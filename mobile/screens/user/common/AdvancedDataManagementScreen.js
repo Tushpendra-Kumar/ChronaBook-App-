@@ -5,6 +5,7 @@ import {
   TextInput, StatusBar
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { useFocusEffect } from '@react-navigation/native';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
@@ -25,6 +26,7 @@ import { getKhataContacts } from '../../../services/personalDataService';
 const TABS = ['Overview', 'Export', 'Manage', 'Activity'];
 
 const OverviewTab = ({ loading, stats, onModuleClick }) => {
+  const s = useThemedStyles(baseStyles);
   if (loading) return <View style={s.center}><ActivityIndicator color="#111216" size="large" /></View>;
   if (!stats) return null;
 
@@ -73,6 +75,7 @@ const OverviewTab = ({ loading, stats, onModuleClick }) => {
 };
 
 const ExportTab = ({ user, onExportDone }) => {
+  const s = useThemedStyles(baseStyles);
   const [mode, setMode] = useState('specific'); // all | specific
   const [selected, setSelected] = useState(new Set(['khata']));
   const [khataContacts, setKhataContacts] = useState([]);
@@ -319,6 +322,7 @@ const ImportTab = ({ user, onImportDone }) => {
 
 // ── MANAGE TAB
 const ManageTab = ({ user, stats, onClearDone }) => {
+  const s = useThemedStyles(baseStyles);
   const [search, setSearch] = useState('');
   const [msg, setMsg] = useState(null);
 
@@ -379,7 +383,9 @@ const ManageTab = ({ user, stats, onClearDone }) => {
   );
 };
 
-const ActivityTab = ({ activities }) => (
+const ActivityTab = ({ activities }) => {
+  const s = useThemedStyles(baseStyles);
+  return (
   <View style={s.tabContent}>
     {activities.length === 0 ? (
       <Text style={s.pText}>No recent data management activity.</Text>
@@ -397,9 +403,11 @@ const ActivityTab = ({ activities }) => (
       </View>
     ))}
   </View>
-);
+  );
+};
 
 export default function AdvancedDataManagementScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
@@ -503,7 +511,7 @@ export default function AdvancedDataManagementScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#E5E7EB', backgroundColor: '#FFFFFF' },
   headerTitle: { fontSize: 18, fontWeight: '800', color: '#111216' },

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, ScrollView, Platform } from 'react-native';
 import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { AuthContext } from '../../../context/AuthContext';
 import { getGoals, addGoal, updateGoal, deleteGoal } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -9,6 +10,7 @@ import ParticleBackground from '../../../components/ParticleBackground';
 import { Target, Book, Dumbbell, Brain, CheckCircle2, Trash2, Plus, X } from 'lucide-react-native';
 
 export default function SelfCareGoalsScreen({ navigation }) {
+  const styles = useThemedStyles(baseStyles);
   const { user } = useContext(AuthContext);
   const userId = user?.user_id;
   const keyboardHeight = useKeyboardHeight();
@@ -246,7 +248,7 @@ export default function SelfCareGoalsScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F5F5F7' },
   statsRow: { flexDirection: 'row', padding: 16, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
   statBox: { flex: 1, alignItems: 'center' },

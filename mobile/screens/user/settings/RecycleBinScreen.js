@@ -5,8 +5,10 @@ import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
 import { AuthContext } from '../../../context/AuthContext';
 import { getRecycleBinItems, restoreFromRecycleBin, deletePermanently, mockDeleteActiveFile } from '../../../services/recycleBinService';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 
 export default function RecycleBinScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const { user } = useContext(AuthContext);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -140,7 +142,7 @@ export default function RecycleBinScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F5F5F7' },
   headerContainer: { padding: 20, paddingBottom: 10 },
   subText: { color: '#6B7280', fontSize: 13, lineHeight: 18 },

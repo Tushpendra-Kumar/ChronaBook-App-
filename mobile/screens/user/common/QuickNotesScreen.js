@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, ScrollView, Platform } from 'react-native';
 import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { AuthContext } from '../../../context/AuthContext';
 import { getNotes, addNote, updateNote, deleteNote } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -9,6 +10,7 @@ import ParticleBackground from '../../../components/ParticleBackground';
 import { FileEdit, Search, Trash2, Plus, X } from 'lucide-react-native';
 
 export default function QuickNotesScreen({ navigation }) {
+  const styles = useThemedStyles(baseStyles);
   const { user } = useContext(AuthContext);
   const userId = user?.user_id || user?.id;
   const keyboardHeight = useKeyboardHeight();
@@ -154,7 +156,7 @@ export default function QuickNotesScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F5F5F7' },
   searchWrap: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', margin: 16, borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', paddingHorizontal: 12 },
   searchIcon: { marginRight: 8 },

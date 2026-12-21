@@ -5,10 +5,12 @@ import { ChevronRight, ShieldAlert, KeyRound, Fingerprint, EyeOff, Lock } from '
 import { AuthContext } from '../../../context/AuthContext';
 import { AppLockContext } from '../../../context/AppLockContext';
 import SecurityFooter from '../../../components/SecurityFooter';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { getAppLockConfig, saveAppLockConfig, setPin, verifyPin, removePin } from '../../../services/appLockService';
 import * as LocalAuthentication from 'expo-local-authentication';
 
 export default function AppLockSettingsScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
@@ -373,7 +375,7 @@ export default function AppLockSettingsScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: { 
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

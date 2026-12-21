@@ -6,10 +6,12 @@ import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
 import { AuthContext } from '../../../context/AuthContext';
 import { sendContactAdminMessage, getUserAdminMessages } from '../../../services/adminApi';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 
 const ADMIN_SUPPORT_EMAIL = 'codebytushu@gmail.com';
 
 export default function ContactAdminScreen() {
+  const s = useThemedStyles(baseStyles);
   const { user } = useContext(AuthContext);
   const userId = user?.user_id || user?.email || 'guest';
   const localKey = `tushu_${userId}_admin_messages`;
@@ -177,7 +179,7 @@ export default function ContactAdminScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F5F5F7' },
   content: { padding: 20, paddingBottom: 40 },
   description: { fontSize: 14, color: '#6B7280', marginBottom: 24, lineHeight: 20 },

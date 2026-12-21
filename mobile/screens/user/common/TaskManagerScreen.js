@@ -6,6 +6,7 @@ import {
   Platform, Alert, ScrollView
 } from 'react-native';
 import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { AuthContext } from '../../../context/AuthContext';
 import { getTasks, addTask, updateTask, deleteTask } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -17,6 +18,7 @@ const PRIORITY_COLORS = { low: '#66BB6A', medium: '#FFA726', high: '#EF5350' };
 const FILTERS = ['All', 'Today', 'Pending', 'Done'];
 
 export default function TaskManagerScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const { user } = useContext(AuthContext);
   const userId = user?.user_id || user?.email || user?.uid || 'default_user';
   const keyboardHeight = useKeyboardHeight();
@@ -319,7 +321,7 @@ export default function TaskManagerScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   fab: { position: 'absolute', bottom: 24, right: 24, backgroundColor: '#111216', width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', elevation: 6, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.22, shadowRadius: 10 },
   filters: { flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 12, gap: 8 },

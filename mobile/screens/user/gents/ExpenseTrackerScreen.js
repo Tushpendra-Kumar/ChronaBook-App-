@@ -4,6 +4,7 @@ import {
   TextInput, Modal, SafeAreaView, Alert, ScrollView, Platform
 } from 'react-native';
 import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { AuthContext } from '../../../context/AuthContext';
 import KhataLinker, { handleKhataIntegration } from '../../../components/KhataLinker';
 import { isValidDate, toStorageDate, toDisplayDate, formatDateInput } from '../../../utils/dateFormatter';
@@ -31,6 +32,7 @@ const getCatIcon = (category, color) => {
 const CAT_COLORS = { Food: '#FF7043', Transport: '#42A5F5', Shopping: '#AB47BC', Bills: '#FFA726', Medical: '#EF5350', Entertainment: '#EC407A', Other: '#78909C' };
 
 export default function ExpenseTrackerScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const { user } = useContext(AuthContext);
   const userId = user?.user_id || user?.id;
   const keyboardHeight = useKeyboardHeight();
@@ -224,7 +226,7 @@ export default function ExpenseTrackerScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   topActionRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 },
   addBtn: { backgroundColor: '#111216', paddingHorizontal: 16, paddingVertical: 9, borderRadius: 20 },

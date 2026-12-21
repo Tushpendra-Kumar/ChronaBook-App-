@@ -4,9 +4,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Save } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
 import { saveWalletRecord, updateWalletRecord } from '../../../services/personalDataService';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 
 
-const InputField = ({ label, keyName, keyboardType = 'default', placeholder = '', formData, handleChange }) => (
+const InputField = ({ label, keyName, keyboardType = 'default', placeholder = '', formData, handleChange }) => {
+  const s = useThemedStyles(baseStyles);
+  return (
   <View style={s.inputGroup}>
     <Text style={s.label}>{label}</Text>
     <TextInput
@@ -18,9 +21,11 @@ const InputField = ({ label, keyName, keyboardType = 'default', placeholder = ''
       placeholderTextColor="#9CA3AF"
     />
   </View>
-);
+  );
+};
 
 export default function WalletAddEditScreen({ route, navigation }) {
+  const s = useThemedStyles(baseStyles);
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { category, title, record } = route.params;
@@ -192,7 +197,7 @@ export default function WalletAddEditScreen({ route, navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: { 
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

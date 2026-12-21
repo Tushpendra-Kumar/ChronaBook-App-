@@ -4,6 +4,7 @@ import {
   Modal, TextInput, Alert, Platform, StatusBar, KeyboardAvoidingView
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   BellPlus, Bell, Check, Trash2, PenLine,
@@ -34,6 +35,7 @@ const STATUS_COLORS = {
 };
 
 export default function AdvancedRemindersScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
@@ -436,7 +438,7 @@ export default function AdvancedRemindersScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

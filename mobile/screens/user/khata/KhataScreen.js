@@ -7,9 +7,11 @@ import SecurityFooter from '../../../components/SecurityFooter';
 import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
 import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { BookOpen, Users, CheckCircle2, Trash2, Plus, X, UserPlus, ArrowUpRight, ArrowDownLeft, ChevronRight } from 'lucide-react-native';
 
 export default function KhataScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const { user } = useContext(AuthContext);
   const activeUserId = user?.user_id || user?.id || user?.email || 'default_user';
   
@@ -265,7 +267,7 @@ export default function KhataScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   actionBar: { 
     flexDirection: 'row', 

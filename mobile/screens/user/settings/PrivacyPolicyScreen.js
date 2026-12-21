@@ -16,8 +16,10 @@ import {
 } from 'lucide-react-native';
 import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 
 export default function PrivacyPolicyScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const sections = [
     {
       id: 'core-principles',
@@ -140,7 +142,7 @@ export default function PrivacyPolicyScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safeArea: { 
     flex: 1, 
     backgroundColor: '#F5F5F7' 

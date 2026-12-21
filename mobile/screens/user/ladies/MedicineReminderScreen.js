@@ -1,6 +1,7 @@
 ﻿import React, { useState, useEffect, useContext } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, ScrollView, Platform } from 'react-native';
 import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { AuthContext } from '../../../context/AuthContext';
 import { getMedicines, addMedicine, updateMedicine, deleteMedicine } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -9,6 +10,7 @@ import ParticleBackground from '../../../components/ParticleBackground';
 import { Pill, Calendar, Stethoscope, Clock, Trash2, X, Plus } from 'lucide-react-native';
 
 export default function MedicineReminderScreen({ navigation }) {
+  const styles = useThemedStyles(baseStyles);
   const { user } = useContext(AuthContext);
   const userId = user?.user_id;
   const keyboardHeight = useKeyboardHeight();
@@ -266,7 +268,7 @@ export default function MedicineReminderScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F5F5F7' },
   tabs: { flexDirection: 'row', paddingHorizontal: 16, paddingTop: 12, gap: 12, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
   tab: { flex: 1, paddingVertical: 12, alignItems: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent' },

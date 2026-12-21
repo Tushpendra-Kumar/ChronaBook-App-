@@ -1,6 +1,7 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, Switch, Alert, Modal, ActivityIndicator, Platform, StatusBar } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { ChevronRight, Cloud, CloudOff, HardDrive, History, DownloadCloud, Trash2, CheckCircle, RefreshCcw, FileJson, Info } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -15,6 +16,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function AdvancedBackupSyncScreen({ navigation }) {
+    const s = useThemedStyles(baseStyles);
     const insets = useSafeAreaInsets();
     const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
     const { user } = useContext(AuthContext);
@@ -422,7 +424,7 @@ export default function AdvancedBackupSyncScreen({ navigation }) {
     );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
     safe: { flex: 1, backgroundColor: '#F5F5F7' },
     header: { 
         flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

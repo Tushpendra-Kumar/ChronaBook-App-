@@ -10,8 +10,11 @@ import { AppLockContext } from '../../../context/AppLockContext';
 import { getWalletRecords } from '../../../services/personalDataService';
 import { useFocusEffect } from '@react-navigation/native';
 import SecurityFooter from '../../../components/SecurityFooter';
+import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
 
 export default function PrivateWalletDashboardScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
@@ -83,14 +86,14 @@ export default function PrivateWalletDashboardScreen({ navigation }) {
   };
 
   const categories = [
-    { id: 'cash', label: 'Cash & Savings', icon: Wallet, color: '#111216' },
-    { id: 'banks', label: 'Bank Accounts', icon: Landmark, color: '#111216' },
-    { id: 'cards', label: 'Cards', icon: CreditCard, color: '#111216' },
-    { id: 'investments', label: 'Investments', icon: TrendingUp, color: '#111216' },
+    { id: 'cash', label: 'Cash & Savings', icon: Wallet, color: dc.icon('#111216') },
+    { id: 'banks', label: 'Bank Accounts', icon: Landmark, color: dc.icon('#111216') },
+    { id: 'cards', label: 'Cards', icon: CreditCard, color: dc.icon('#111216') },
+    { id: 'investments', label: 'Investments', icon: TrendingUp, color: dc.icon('#111216') },
     { id: 'money_given', label: 'Money Given', icon: ArrowUpRight, color: '#16A34A' },
     { id: 'money_owed', label: 'Money Owed', icon: ArrowDownRight, color: '#DC2626' },
-    { id: 'loans', label: 'Loans & Debts', icon: HandCoins, color: '#111216' },
-    { id: 'financial_notes', label: 'Financial Notes', icon: FileText, color: '#111216' }
+    { id: 'loans', label: 'Loans & Debts', icon: HandCoins, color: dc.icon('#111216') },
+    { id: 'financial_notes', label: 'Financial Notes', icon: FileText, color: dc.icon('#111216') }
   ];
 
   return (
@@ -176,7 +179,7 @@ export default function PrivateWalletDashboardScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: { 
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

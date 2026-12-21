@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, Platform, ScrollView } from 'react-native';
 import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { getFamilyNotices, addFamilyNotice, deleteFamilyNotice } from '../../../services/personalDataService';
 import { AuthContext } from '../../../context/AuthContext';
 import { C } from '../../../constants/theme';
@@ -9,6 +10,7 @@ import ParticleBackground from '../../../components/ParticleBackground';
 import { Megaphone, Trash2, Plus, X, Calendar as CalIcon } from 'lucide-react-native';
 
 export default function FamilyNoticeBoardScreen() {
+  const styles = useThemedStyles(baseStyles);
   const { user } = useContext(AuthContext);
   const keyboardHeight = useKeyboardHeight();
   const [notices, setNotices] = useState([]);
@@ -142,7 +144,7 @@ export default function FamilyNoticeBoardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F5F5F7' },
   listContent: { padding: 16, paddingBottom: 100 },
   emptyContainer: { alignItems: 'center', justifyContent: 'center', marginTop: 80, paddingHorizontal: 32 },

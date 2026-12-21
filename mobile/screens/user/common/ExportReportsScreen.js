@@ -5,6 +5,7 @@ import {
   RefreshControl, Switch, Alert, StatusBar
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   ChevronLeft, ChevronDown, FileText, Download,
@@ -25,6 +26,7 @@ const SMART_RANGES = RANGES.filter(r => r !== 'Custom');
 const EXPORT_FORMATS = ['CSV', 'JSON', 'PDF'];
 
 export default function ExportReportsScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
@@ -545,7 +547,7 @@ export default function ExportReportsScreen({ navigation }) {
 }
 
 const COL_W = 110;
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

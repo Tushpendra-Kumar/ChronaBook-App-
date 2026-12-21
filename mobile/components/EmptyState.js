@@ -1,7 +1,9 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { useThemedStyles } from '../utils/useThemedStyles';
 
 const EmptyState = ({ message, title, subMessage = '', description = '' }) => {
+  const styles = useThemedStyles(baseStyles);
   const displayMessage = title || message || 'No data available';
   const displaySub = description || subMessage || '';
   return (
@@ -13,7 +15,7 @@ const EmptyState = ({ message, title, subMessage = '', description = '' }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',

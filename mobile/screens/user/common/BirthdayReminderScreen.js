@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, ScrollView, Platform } from 'react-native';
 import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { AuthContext } from '../../../context/AuthContext';
 import { getBirthdays, addBirthday, deleteBirthday } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -11,6 +12,7 @@ import { Gift, Heart, Plus, Trash2, X } from 'lucide-react-native';
 
 
 export default function BirthdayReminderScreen({ navigation }) {
+  const styles = useThemedStyles(baseStyles);
   const { user } = useContext(AuthContext);
   const userId = user?.user_id;
   const keyboardHeight = useKeyboardHeight();
@@ -169,7 +171,7 @@ export default function BirthdayReminderScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F5F5F7' },
   scrollContent: { padding: 16, paddingBottom: 100 },
   section: { marginBottom: 24 },

@@ -3,8 +3,11 @@ import { View, Text, StyleSheet, SafeAreaView, TouchableOpacity } from 'react-na
 import { Check } from 'lucide-react-native';
 import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
+import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
 
 export default function AppLanguageScreen() {
+  const s = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
   return (
     <SafeAreaView style={s.container}>
       <ParticleBackground />
@@ -19,7 +22,7 @@ export default function AppLanguageScreen() {
               </View>
               <Text style={s.languageLabel}>English</Text>
             </View>
-            <Check size={20} color="#111216" />
+            <Check size={20} color={dc.icon('#111216')} />
           </TouchableOpacity>
         </View>
         <Text style={s.infoText}>Currently, the application is only available in English.</Text>
@@ -28,7 +31,7 @@ export default function AppLanguageScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F5F5F7' },
   content: { padding: 20 },
   sectionTitle: { color: '#6B7280', fontSize: 12, fontWeight: '700', marginBottom: 12, marginLeft: 4, letterSpacing: 1, textTransform: 'uppercase' },

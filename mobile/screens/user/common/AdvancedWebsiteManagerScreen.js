@@ -5,6 +5,7 @@ import {
   Alert, Platform, Linking, FlatList, KeyboardAvoidingView, StatusBar
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   Plus, Search, X, Globe, Star, ExternalLink,
@@ -57,7 +58,9 @@ const openURL = async (url) => {
 };
 
 // ── Empty & No-results states ─────────────────────────────────────────────────
-const EmptyState = ({ onAdd }) => (
+const EmptyState = ({ onAdd }) => {
+  const s = useThemedStyles(baseStyles);
+  return (
   <View style={s.emptyWrap}>
     <Globe color="#9CA3AF" size={50} />
     <Text style={s.emptyTitle}>No websites saved yet</Text>
@@ -66,9 +69,12 @@ const EmptyState = ({ onAdd }) => (
       <Plus color="#FFFFFF" size={18} /><Text style={s.emptyBtnText}>Add Website</Text>
     </TouchableOpacity>
   </View>
-);
+  );
+};
 
-const NoResults = ({ onClear }) => (
+const NoResults = ({ onClear }) => {
+  const s = useThemedStyles(baseStyles);
+  return (
   <View style={s.emptyWrap}>
     <Search color="#9CA3AF" size={44} />
     <Text style={s.emptyTitle}>No websites found</Text>
@@ -77,12 +83,14 @@ const NoResults = ({ onClear }) => (
       <X color="#FFFFFF" size={16} /><Text style={s.emptyBtnText}>Clear Filter</Text>
     </TouchableOpacity>
   </View>
-);
+  );
+};
 
 // ── Add/Edit Modal ─────────────────────────────────────────────────────────────
 const FORM_INIT = { name: '', url: '', purpose: '', category: 'Personal', notes: '' };
 
 const AddEditModal = ({ visible, editing, onClose, onSave }) => {
+  const s = useThemedStyles(baseStyles);
   const [form, setForm]     = useState(FORM_INIT);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -207,6 +215,7 @@ const WebsiteCard = ({ item, onOpen, onEdit, onDelete, onFavorite }) => (
 );
 
 export default function AdvancedWebsiteManagerScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
@@ -412,7 +421,7 @@ export default function AdvancedWebsiteManagerScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

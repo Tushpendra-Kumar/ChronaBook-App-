@@ -37,6 +37,7 @@ import {
   verifyCashfreeOrder,
   openUpiDeepLinkSafely,
 } from '../../../services/paymentService';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 
 let NativeWebView = null;
 if (Platform.OS !== 'web') {
@@ -52,6 +53,7 @@ const CLEAN_MOBILE_USER_AGENT =
   'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 
 export default function PremiumUpgradeScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const { user, activateLifetimePremium, refreshEntitlement } = useContext(AuthContext);
 
   const [phone, setPhone] = useState(user?.phone || '');
@@ -342,7 +344,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   topBar: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

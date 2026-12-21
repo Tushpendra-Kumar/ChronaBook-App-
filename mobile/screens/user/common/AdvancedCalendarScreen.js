@@ -4,6 +4,7 @@ import {
   SafeAreaView, Modal, TextInput, Alert, Platform, StatusBar, KeyboardAvoidingView
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   ChevronLeft, ChevronRight, Plus, PenLine, Trash2, Check,
@@ -44,6 +45,7 @@ function buildCalendarGrid(year, month) {
 const BLANK_FORM = { title: '', description: '', date: todayStr(), time: '', repeat: 'One Time', category: 'Personal', priority: 'Medium' };
 
 export default function AdvancedCalendarScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
@@ -634,7 +636,7 @@ export default function AdvancedCalendarScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

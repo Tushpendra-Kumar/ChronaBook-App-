@@ -1,6 +1,7 @@
 ﻿import React, { useState, useEffect, useContext } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, Alert, Platform, ScrollView } from 'react-native';
 import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { AuthContext } from '../../../context/AuthContext';
 import { getBudget, saveBudget } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -9,6 +10,7 @@ import { ArrowLeft, Plus, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react
 import ParticleBackground from '../../../components/ParticleBackground';
 
 export default function MonthlyBudgetScreen({ navigation }) {
+  const styles = useThemedStyles(baseStyles);
   const formatCurrency = (val) => '₹' + (Number(val) || 0).toLocaleString('en-IN');
   const { user } = useContext(AuthContext);
   const keyboardHeight = useKeyboardHeight();
@@ -317,7 +319,7 @@ export default function MonthlyBudgetScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F5F5F7' },
   monthNav: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
   monthTitle: { color: '#111216', fontSize: 18, fontWeight: '800' },

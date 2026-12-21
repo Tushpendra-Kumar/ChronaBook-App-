@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity, SafeAreaView, Alert
 import { AuthContext } from '../../../context/AuthContext';
 import { getVaultFiles, addVaultFile } from '../../../services/personalDataService';
 import { moveToRecycleBin } from '../../../services/recycleBinService';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import SecurityFooter from '../../../components/SecurityFooter';
 import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
@@ -11,6 +12,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 
 export default function MediaVaultScreen({ navigation }) {
+  const styles = useThemedStyles(baseStyles);
   const { user } = useContext(AuthContext);
   const userId = user?.user_id || user?.id;
   const [files, setFiles] = useState([]);
@@ -162,7 +164,7 @@ export default function MediaVaultScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F5F5F7' },
   tabContainer: { marginTop: 12, marginBottom: 8, height: 42 },
   tab: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: '#FFFFFF', marginRight: 10, borderWidth: 1, borderColor: '#E5E7EB' },

@@ -4,6 +4,7 @@ import {
   SafeAreaView, ActivityIndicator, RefreshControl, Platform, StatusBar
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   ChevronRight, LayoutDashboard, ListTodo, Bell,
@@ -61,27 +62,35 @@ const HOME_STACK_ROUTES = new Set([
 ]);
 
 // ── Reusable sub-components ──
-const SectionHeader = ({ title, icon, onPress }) => (
+const SectionHeader = ({ title, icon, onPress }) => {
+  const s = useThemedStyles(baseStyles);
+  return (
   <View style={s.secHeader}>
     <View style={s.secHeaderLeft}>{icon}<Text style={s.secTitle}>{title}</Text></View>
     {onPress && (
       <TouchableOpacity onPress={onPress} style={s.secAction}>
         <Text style={s.secActionText}>See all</Text>
-        <ChevronRight color="#111216" size={14} />
+        <ChevronRight color="#6B7280" size={14} />
       </TouchableOpacity>
     )}
   </View>
-);
+  );
+};
 
-const StatCard = ({ label, value, icon }) => (
+const StatCard = ({ label, value, icon }) => {
+  const s = useThemedStyles(baseStyles);
+  return (
   <View style={s.statCard}>
     <View style={s.statIcon}>{icon}</View>
     <Text style={s.statValue}>{value}</Text>
     <Text style={s.statLabel}>{label}</Text>
   </View>
-);
+  );
+};
 
-const ItemRow = ({ icon, title, subtitle, badge, onPress }) => (
+const ItemRow = ({ icon, title, subtitle, badge, onPress }) => {
+  const s = useThemedStyles(baseStyles);
+  return (
   <TouchableOpacity style={s.itemRow} onPress={onPress} activeOpacity={onPress ? 0.7 : 1}>
     <View style={s.itemIcon}>{icon}</View>
     <View style={s.itemBody}>
@@ -92,15 +101,20 @@ const ItemRow = ({ icon, title, subtitle, badge, onPress }) => (
       <Text style={[s.badgeText, { color: badge.color || '#111216' }]}>{badge.text}</Text>
     </View> : null}
   </TouchableOpacity>
-);
+  );
+};
 
-const EmptyRow = ({ text }) => (
+const EmptyRow = ({ text }) => {
+  const s = useThemedStyles(baseStyles);
+  return (
   <View style={s.emptyRow}>
     <Text style={s.emptyRowText}>{text}</Text>
   </View>
-);
+  );
+};
 
 export default function AdvancedHomeDashboardScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
@@ -455,7 +469,7 @@ export default function AdvancedHomeDashboardScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

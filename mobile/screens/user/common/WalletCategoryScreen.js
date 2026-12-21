@@ -6,8 +6,10 @@ import { AppLockContext } from '../../../context/AppLockContext';
 import { getWalletRecords, deleteWalletRecord } from '../../../services/personalDataService';
 import { useFocusEffect } from '@react-navigation/native';
 import EmptyState from '../../../components/EmptyState';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 
 export default function WalletCategoryScreen({ route, navigation }) {
+  const s = useThemedStyles(baseStyles);
   const { category, title } = route.params;
   const { user } = useContext(AuthContext);
   const { config } = useContext(AppLockContext);
@@ -155,7 +157,7 @@ export default function WalletCategoryScreen({ route, navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   topActionRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

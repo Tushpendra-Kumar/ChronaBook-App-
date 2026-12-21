@@ -6,8 +6,10 @@ import ParticleBackground from '../../../components/ParticleBackground';
 import { AuthContext } from '../../../context/AuthContext';
 import { API_BASE_URL } from '../../../services/adminApi';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 
 export default function AccountPrivacyScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const { user, updateUserProfile } = useContext(AuthContext);
 
   const [showProfile, setShowProfile] = useState(user?.privacy_show_profile !== false);
@@ -103,7 +105,7 @@ export default function AccountPrivacyScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F5F5F7' },
   content: { padding: 20 },
   card: { backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden' },

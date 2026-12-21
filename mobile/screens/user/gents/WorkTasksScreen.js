@@ -4,6 +4,7 @@ import {
   TextInput, Modal, SafeAreaView, ScrollView, Platform, Alert
 } from 'react-native';
 import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { AuthContext } from '../../../context/AuthContext';
 import { isValidDate, toStorageDate, toDisplayDate, formatDateInput, isValidTime, formatTimeInput } from '../../../utils/dateFormatter';
 import { getWorkTasks, addWorkTask, updateWorkTask, deleteWorkTask } from '../../../services/personalDataService';
@@ -13,6 +14,7 @@ import { C } from '../../../constants/theme';
 import { CheckSquare, Plus, ChevronLeft, Trash2, Clock, Calendar as CalIcon, Edit3, AlertCircle } from 'lucide-react-native';
 
 export default function WorkTasksScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const { user } = useContext(AuthContext);
   const userId = user?.user_id || user?.id;
   const keyboardHeight = useKeyboardHeight();
@@ -248,7 +250,7 @@ export default function WorkTasksScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   filters: { flexDirection: 'row', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10, gap: 8 },
   filterTab: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB' },

@@ -4,6 +4,7 @@ import {
   Modal, TextInput, Alert, ActivityIndicator, Platform, StatusBar, KeyboardAvoidingView
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import {
   Paperclip, Upload, Trash2, FileText, Image as ImageIcon,
   Search, Filter, HardDrive, CloudOff, ChevronDown, ChevronUp,
@@ -20,6 +21,7 @@ const SORT_OPTIONS = ['Newest First', 'Oldest First', 'Name A–Z', 'Largest Fir
 const FILTER_OPTIONS = ['All', 'Images', 'Documents', 'Recent', 'Largest Files'];
 
 export default function ExtraStorageScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
@@ -491,7 +493,7 @@ export default function ExtraStorageScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
