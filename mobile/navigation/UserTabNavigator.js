@@ -71,6 +71,7 @@ import SelfCareGoalsScreen from '../screens/user/ladies/SelfCareGoalsScreen';
 // ─── Khata Screens ───────────────────────────────────────────────────────────
 import KhataScreen from '../screens/user/khata/KhataScreen';
 import KhataContactScreen from '../screens/user/khata/KhataContactScreen';
+import SharedKhataDetailScreen from '../screens/user/khata/SharedKhataDetailScreen';
 
 // ─── Settings Screens ────────────────────────────────────────────────────────
 import PersonalInfoScreen from '../screens/user/settings/PersonalInfoScreen';
@@ -139,6 +140,7 @@ function HomeStack() {
       {/* ── Khata ── */}
       <Stack.Screen name="KhataBook" component={KhataScreen} options={{ title: 'Khata Book' }} />
       <Stack.Screen name="KhataContact" component={KhataContactScreen} options={{ title: 'Ledger' }} />
+      <Stack.Screen name="SharedKhataDetail" component={SharedKhataDetailScreen} options={{ title: 'Shared Khata' }} />
 
       {/* ── Utility ── */}
       <Stack.Screen name="ComingSoon" component={ComingSoonScreen} options={({ route }) => ({ title: route.params?.title || 'Coming Soon' })} />

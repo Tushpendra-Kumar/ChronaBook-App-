@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext, useCallback } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Modal, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, Alert, FlatList } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Modal, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, Alert, FlatList, Share } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { AuthContext } from '../../../context/AuthContext';
 import { getKhataContacts, addKhataContact, deleteKhataContact, getKhataBalance } from '../../../services/personalDataService';
@@ -8,7 +8,14 @@ import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
 import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
-import { BookOpen, Users, CheckCircle2, Trash2, Plus, X, UserPlus, ArrowUpRight, ArrowDownLeft, ChevronRight } from 'lucide-react-native';
+import { BookOpen, Users, CheckCircle2, Trash2, Plus, X, UserPlus, ArrowUpRight, ArrowDownLeft, ChevronRight, Mail, Share2, Clock } from 'lucide-react-native';
+import {
+  listenSharedKhatas,
+  sendSharedKhataInvite,
+  acceptSharedKhataInvite,
+  declineSharedKhataInvite,
+  getKhataNetForUser,
+} from '../../../services/sharedKhataService';
 
 export default function KhataScreen({ navigation }) {
   const s = useThemedStyles(baseStyles);
@@ -22,6 +29,66 @@ export default function KhataScreen({ navigation }) {
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
   const keyboardHeight = useKeyboardHeight();
+
+  // Shared 1-to-1 Khata state
+  const [activeTab, setActiveTab] = useState('personal'); // 'personal' | 'shared'
+  const [sharedData, setSharedData] = useState({ active: [], incoming: [], sent: [] });
+  const [inviteModal, setInviteModal] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteName, setInviteName] = useState('');
+  const [inviting, setInviting] = useState(false);
+
+  useEffect(() => {
+    if (!user?.email) return;
+    const unsub = listenSharedKhatas(
+      user.email,
+      (data) => setSharedData(data),
+      (err) => console.warn('[KhataScreen] shared listener error:', err?.message || err)
+    );
+    return () => unsub && unsub();
+  }, [user?.email]);
+
+  const handleSendInvite = async () => {
+    setInviting(true);
+    try {
+      await sendSharedKhataInvite(user, inviteEmail, inviteName);
+      setInviteModal(false);
+      setInviteEmail('');
+      setInviteName('');
+      Alert.alert(
+        'Invite Sent!',
+        'Ask your friend to open ChronaBook and sign in with that same Email ID. They will see Accept / Decline inside Khata Book → Shared.'
+      );
+    } catch (e) {
+      Alert.alert('Could Not Send Invite', e?.message || 'Please check the email and try again.');
+    } finally {
+      setInviting(false);
+    }
+  };
+
+  const handleShareAppLink = async () => {
+    try {
+      await Share.share({
+        message: 'Join me on ChronaBook so we can track our 50-50 shared expenses live! Download here: https://chronabook.vercel.app',
+      });
+    } catch {}
+  };
+
+  const handleAcceptInvite = async (item) => {
+    try {
+      await acceptSharedKhataInvite(item.id, user);
+    } catch (e) {
+      Alert.alert('Error', e?.message || 'Could not accept invite.');
+    }
+  };
+
+  const handleDeclineInvite = async (item) => {
+    try {
+      await declineSharedKhataInvite(item.id);
+    } catch (e) {
+      Alert.alert('Error', e?.message || 'Could not decline invite.');
+    }
+  };
 
   const load = useCallback(async () => {
     try {
@@ -125,19 +192,159 @@ export default function KhataScreen({ navigation }) {
       {/* Sleek Action Bar */}
       <View style={s.actionBar}>
         <View style={{ flex: 1 }}>
-          <Text style={s.actionTitle}>Khata Ledger</Text>
-          <Text style={s.actionSub}>Personal & Business accounts</Text>
+          <Text style={s.actionTitle}>{activeTab === 'shared' ? 'Shared Khata' : 'Khata Ledger'}</Text>
+          <Text style={s.actionSub}>
+            {activeTab === 'shared' ? '1-to-1 live split with friends' : 'Personal & Business accounts'}
+          </Text>
         </View>
         <TouchableOpacity 
           style={[s.addBtn, dc.isDark && { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' }]} 
-          onPress={() => setModalVisible(true)}
+          onPress={() => activeTab === 'shared' ? setInviteModal(true) : setModalVisible(true)}
           activeOpacity={0.82}
         >
           <UserPlus size={15} color={dc.isDark ? '#111216' : '#FFFFFF'} strokeWidth={2.4} style={{ marginRight: 6 }} />
-          <Text style={[s.addBtnText, dc.isDark && { color: '#111216' }]}>Add Person</Text>
+          <Text style={[s.addBtnText, dc.isDark && { color: '#111216' }]}>
+            {activeTab === 'shared' ? 'Invite Friend' : 'Add Person'}
+          </Text>
         </TouchableOpacity>
       </View>
 
+      {/* Personal | Shared Segmented Tabs */}
+      <View style={s.modeBar}>
+        <TouchableOpacity
+          style={[s.modeTab, activeTab === 'personal' && s.modeTabOn, activeTab === 'personal' && dc.isDark && { backgroundColor: '#FFFFFF' }]}
+          onPress={() => setActiveTab('personal')}
+          activeOpacity={0.8}
+        >
+          <Text style={[s.modeTabText, activeTab === 'personal' && s.modeTabTextOn, activeTab === 'personal' && dc.isDark && { color: '#111216' }]}>
+            Personal
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[s.modeTab, activeTab === 'shared' && s.modeTabOn, activeTab === 'shared' && dc.isDark && { backgroundColor: '#FFFFFF' }]}
+          onPress={() => setActiveTab('shared')}
+          activeOpacity={0.8}
+        >
+          <Text style={[s.modeTabText, activeTab === 'shared' && s.modeTabTextOn, activeTab === 'shared' && dc.isDark && { color: '#111216' }]}>
+            Shared {sharedData.incoming.length > 0 ? `(${sharedData.incoming.length})` : ''}
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {activeTab === 'shared' ? (
+        <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
+          <View style={{ padding: 16 }}>
+            {/* Incoming Invites */}
+            {sharedData.incoming.length > 0 && (
+              <View style={{ marginBottom: 18 }}>
+                <View style={s.sectionHeaderRow}>
+                  <Text style={s.sectionTitle}>PENDING REQUESTS</Text>
+                  <View style={s.badgePill}><Text style={s.badgePillText}>{sharedData.incoming.length}</Text></View>
+                </View>
+                {sharedData.incoming.map((inv) => (
+                  <View key={inv.id} style={s.sharedCard}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+                      <View style={s.sharedIconWrap}><Mail size={18} color={dc.icon('#111216')} /></View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={s.sharedName}>{inv.otherName}</Text>
+                        <Text style={s.sharedEmail} numberOfLines={1}>{inv.otherEmail}</Text>
+                      </View>
+                    </View>
+                    <Text style={s.sharedHint}>Wants to start a private 1-to-1 Shared Khata with you.</Text>
+                    <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+                      <TouchableOpacity style={s.alertCancel} onPress={() => handleDeclineInvite(inv)}>
+                        <Text style={s.alertCancelText}>Decline</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[s.acceptBtn, dc.isDark && { backgroundColor: '#FFFFFF' }]}
+                        onPress={() => handleAcceptInvite(inv)}
+                      >
+                        <Text style={[s.acceptBtnText, dc.isDark && { color: '#111216' }]}>Accept</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {/* Active 1-to-1 Shared Khatas */}
+            <View style={s.sectionHeaderRow}>
+              <Text style={s.sectionTitle}>SHARED FRIENDS</Text>
+              <View style={s.badgePill}><Text style={s.badgePillText}>{sharedData.active.length}</Text></View>
+            </View>
+            {sharedData.active.length === 0 ? (
+              <View style={s.emptyContainer}>
+                <View style={s.emptyIconCircle}>
+                  <Users size={32} color={dc.icon('#111216')} />
+                </View>
+                <Text style={s.emptyText}>No shared khatas yet</Text>
+                <Text style={s.emptySub}>
+                  Tap "+ Invite Friend" and enter their Email ID to track 50-50 expenses live. Only you two can see it!
+                </Text>
+                <TouchableOpacity style={s.shareAppBtn} onPress={handleShareAppLink}>
+                  <Share2 size={15} color={dc.icon('#111216')} />
+                  <Text style={s.shareAppBtnText}>Share App Link on WhatsApp</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              sharedData.active.map((k) => {
+                const net = getKhataNetForUser(k, user?.email);
+                const settled = Math.abs(net) < 0.01;
+                return (
+                  <TouchableOpacity
+                    key={k.id}
+                    style={s.sharedCardRow}
+                    activeOpacity={0.8}
+                    onPress={() => navigation.navigate('SharedKhataDetail', {
+                      khataId: k.id,
+                      otherEmail: k.otherEmail,
+                      otherName: k.otherName,
+                    })}
+                  >
+                    <View style={s.sharedIconWrap}><Users size={18} color={dc.icon('#111216')} /></View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.sharedName} numberOfLines={1}>{k.otherName}</Text>
+                      <Text style={s.sharedEmail} numberOfLines={1}>{k.otherEmail}</Text>
+                    </View>
+                    <View style={{ alignItems: 'flex-end', marginRight: 6 }}>
+                      <Text style={[s.sharedNet, { color: settled ? dc.muted : (net > 0 ? '#16A34A' : '#DC2626') }]}>
+                        {settled ? 'Settled' : `₹${Math.abs(net).toLocaleString('en-IN')}`}
+                      </Text>
+                      {!settled && (
+                        <Text style={s.sharedNetSub}>{net > 0 ? 'you get' : 'you owe'}</Text>
+                      )}
+                    </View>
+                    <ChevronRight size={16} color={dc.muted} />
+                  </TouchableOpacity>
+                );
+              })
+            )}
+
+            {/* Sent Invites */}
+            {sharedData.sent.length > 0 && (
+              <View style={{ marginTop: 18 }}>
+                <View style={s.sectionHeaderRow}>
+                  <Text style={s.sectionTitle}>SENT INVITES (WAITING)</Text>
+                  <View style={s.badgePill}><Text style={s.badgePillText}>{sharedData.sent.length}</Text></View>
+                </View>
+                {sharedData.sent.map((inv) => (
+                  <View key={inv.id} style={s.sharedCardRow}>
+                    <View style={s.sharedIconWrap}><Clock size={17} color={dc.muted} /></View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.sharedName} numberOfLines={1}>{inv.otherName}</Text>
+                      <Text style={s.sharedEmail} numberOfLines={1}>{inv.otherEmail} · Pending</Text>
+                    </View>
+                    <TouchableOpacity onPress={() => handleDeclineInvite(inv)} style={{ padding: 6 }}>
+                      <Trash2 size={16} color="#DC2626" />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+          <SecurityFooter style={{ marginTop: 24 }} />
+        </ScrollView>
+      ) : (
       <ScrollView contentContainerStyle={s.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Total Net Balance Hero Card */}
         <View style={s.totalCard}>
@@ -183,6 +390,79 @@ export default function KhataScreen({ navigation }) {
 
         <SecurityFooter style={{ marginTop: 36 }} />
       </ScrollView>
+      )}
+
+      {/* Invite Friend Modal (1-to-1 Shared Khata via Email ID) */}
+      <Modal
+        visible={inviteModal}
+        animationType="fade"
+        transparent
+        statusBarTranslucent
+        onRequestClose={() => { if (!inviting) setInviteModal(false); }}
+      >
+        <KeyboardAvoidingView
+          style={[s.modalOverlay, Platform.OS === 'android' && keyboardHeight > 0 && { paddingBottom: keyboardHeight }]}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <TouchableOpacity
+            style={StyleSheet.absoluteFill}
+            activeOpacity={1}
+            onPress={() => { if (!inviting) setInviteModal(false); }}
+          />
+          <View style={s.modalContent}>
+            <View style={s.modalHeader}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={s.modalIconWrap}>
+                  <Mail size={18} color={dc.icon('#111216')} />
+                </View>
+                <Text style={s.modalTitle}>Invite Friend</Text>
+              </View>
+              <TouchableOpacity onPress={() => { if (!inviting) setInviteModal(false); }} style={{ padding: 6 }}>
+                <X size={20} color={dc.muted} />
+              </TouchableOpacity>
+            </View>
+
+            <Text style={s.label}>FRIEND'S GOOGLE EMAIL ID *</Text>
+            <TextInput
+              style={s.input}
+              placeholderTextColor={dc.placeholder}
+              value={inviteEmail}
+              onChangeText={setInviteEmail}
+              placeholder="e.g. devanshu@gmail.com"
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="email-address"
+              editable={!inviting}
+            />
+
+            <Text style={s.label}>NICKNAME (OPTIONAL)</Text>
+            <TextInput
+              style={s.input}
+              placeholderTextColor={dc.placeholder}
+              value={inviteName}
+              onChangeText={setInviteName}
+              placeholder="e.g. Devanshu"
+              editable={!inviting}
+            />
+
+            <TouchableOpacity
+              style={[s.saveBtn, dc.isDark && { backgroundColor: '#FFFFFF' }, inviting && { opacity: 0.7 }]}
+              onPress={handleSendInvite}
+              disabled={inviting}
+              activeOpacity={0.82}
+            >
+              <Text style={[s.saveBtnText, dc.isDark && { color: '#111216' }]}>
+                {inviting ? 'Sending Invite...' : 'Send Invite'}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity style={[s.shareAppBtn, { marginTop: 12, justifyContent: 'center' }]} onPress={handleShareAppLink}>
+              <Share2 size={15} color={dc.icon('#111216')} />
+              <Text style={s.shareAppBtnText}>Share App Link on WhatsApp</Text>
+            </TouchableOpacity>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
 
       {/* Add Contact Modal - Non-freezing, Clean Overlay */}
       <Modal 
@@ -420,5 +700,42 @@ const baseStyles = StyleSheet.create({
   alertCancel: { flex: 1, paddingVertical: 13, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(0, 0, 0, 0.12)', alignItems: 'center', backgroundColor: '#F2F2F7' },
   alertCancelText: { color: '#111216', fontWeight: '700' },
   alertDelete: { flex: 1, backgroundColor: '#DC2626', paddingVertical: 13, borderRadius: 12, alignItems: 'center' },
-  alertDeleteText: { color: '#FFFFFF', fontWeight: '700' }
+  alertDeleteText: { color: '#FFFFFF', fontWeight: '700' },
+  modeBar: {
+    flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 10,
+    backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: '#E5E7EB',
+  },
+  modeTab: {
+    flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 12,
+    backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB',
+  },
+  modeTabOn: { backgroundColor: '#111216', borderColor: '#111216' },
+  modeTabText: { fontSize: 13.5, fontWeight: '700', color: '#6B7280' },
+  modeTabTextOn: { color: '#FFFFFF' },
+  sharedCard: {
+    backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB',
+    padding: 15, marginBottom: 10,
+  },
+  sharedCardRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB',
+    padding: 14, marginBottom: 10,
+  },
+  sharedIconWrap: {
+    width: 40, height: 40, borderRadius: 12, backgroundColor: '#F2F2F7',
+    alignItems: 'center', justifyContent: 'center', marginRight: 10, borderWidth: 1, borderColor: '#E5E7EB',
+  },
+  sharedName: { fontSize: 15, fontWeight: '700', color: '#111216' },
+  sharedEmail: { fontSize: 12, color: '#6B7280', marginTop: 1 },
+  sharedHint: { fontSize: 13, color: '#6B7280', lineHeight: 18 },
+  sharedNet: { fontSize: 14.5, fontWeight: '800' },
+  sharedNetSub: { fontSize: 10.5, color: '#6B7280', fontWeight: '600' },
+  acceptBtn: { flex: 1, paddingVertical: 13, borderRadius: 12, backgroundColor: '#111216', alignItems: 'center' },
+  acceptBtnText: { color: '#FFFFFF', fontWeight: '700' },
+  shareAppBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16,
+    backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB',
+    paddingHorizontal: 16, paddingVertical: 11, borderRadius: 12,
+  },
+  shareAppBtnText: { fontSize: 13, fontWeight: '700', color: '#111216' },
 });
