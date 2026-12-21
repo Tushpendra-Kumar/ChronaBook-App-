@@ -6,7 +6,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
-import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   Plus, Search, X, Globe, Star, ExternalLink,
