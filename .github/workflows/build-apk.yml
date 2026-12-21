@@ -58,6 +58,11 @@ jobs:
             -keystore mobile/android/app/codebytushu-release.keystore \
             -storepass codebytushu2026 | grep -E "Alias name:|SHA1:|SHA256:" || true
 
+      - name: Copy Pro Launcher Icon Resource
+        run: |
+          mkdir -p mobile/android/app/src/main/res/drawable
+          cp mobile/assets/pro-icon.png mobile/android/app/src/main/res/drawable/ic_launcher_pro.png
+
       - name: Build Android Release APK
         run: |
           cd mobile/android

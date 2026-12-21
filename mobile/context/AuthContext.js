@@ -41,11 +41,23 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
+  const syncLauncherIcon = useCallback((isPro) => {
+    if (Platform.OS !== 'android') return;
+    try {
+      const iconMod = NativeModules?.AppIconModule;
+      if (iconMod && typeof iconMod.setIcon === 'function') {
+        iconMod.setIcon(isPro ? 'pro' : 'default').catch(() => {});
+      }
+    } catch {}
+  }, []);
+
   const syncEntitlementInBackground = useCallback(async (activeUser) => {
     if (!activeUser) return null;
     syncUserToCloud(activeUser);
     try {
       const synced = await syncEntitlementAndInvoices(activeUser);
+      const nextPrem = Boolean(synced.isPremium);
+      syncLauncherIcon(nextPrem);
       setUser((prev) => {
         if (!prev) return prev;
         const nextPrem = Boolean(synced.isPremium);
@@ -454,6 +466,7 @@ export const AuthProvider = ({ children }) => {
         ...paymentDetails,
         activatedAt: updatedUser.premium_activated_at,
       });
+      syncLauncherIcon(true);
     } catch (e) {
       console.warn('[AuthContext] Error activating premium:', e);
     }
@@ -485,6 +498,7 @@ export const AuthProvider = ({ children }) => {
       await AsyncStorage.removeItem('tushu_firebase_refresh_token');
       await AsyncStorage.removeItem('userData');
       await AsyncStorage.setItem('tushu_remember_me', 'false');
+      syncLauncherIcon(false);
       if (Platform.OS !== 'web' && NativeModules?.GoogleAccountPicker?.signOutGoogle) {
         NativeModules.GoogleAccountPicker.signOutGoogle().catch(() => {});
       }

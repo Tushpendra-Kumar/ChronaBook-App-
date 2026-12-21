@@ -9,7 +9,8 @@ class GoogleAccountPickerPackage : ReactPackage {
   override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> =
     listOf(
       GoogleAccountPickerModule(reactContext),
-      InAppUpdateModule(reactContext)
+      InAppUpdateModule(reactContext),
+      AppIconModule(reactContext)
     )
 
   override fun createViewManagers(
