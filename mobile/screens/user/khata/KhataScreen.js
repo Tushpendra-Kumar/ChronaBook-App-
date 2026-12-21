@@ -7,11 +7,12 @@ import SecurityFooter from '../../../components/SecurityFooter';
 import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
 import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
-import { useThemedStyles } from '../../../utils/useThemedStyles';
+import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
 import { BookOpen, Users, CheckCircle2, Trash2, Plus, X, UserPlus, ArrowUpRight, ArrowDownLeft, ChevronRight } from 'lucide-react-native';
 
 export default function KhataScreen({ navigation }) {
   const s = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
   const { user } = useContext(AuthContext);
   const activeUserId = user?.user_id || user?.id || user?.email || 'default_user';
   
@@ -128,12 +129,12 @@ export default function KhataScreen({ navigation }) {
           <Text style={s.actionSub}>Personal & Business accounts</Text>
         </View>
         <TouchableOpacity 
-          style={s.addBtn} 
+          style={[s.addBtn, dc.isDark && { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' }]} 
           onPress={() => setModalVisible(true)}
           activeOpacity={0.82}
         >
-          <UserPlus size={15} color="#FFFFFF" strokeWidth={2.4} style={{ marginRight: 6 }} />
-          <Text style={s.addBtnText}>Add Person</Text>
+          <UserPlus size={15} color={dc.isDark ? '#111216' : '#FFFFFF'} strokeWidth={2.4} style={{ marginRight: 6 }} />
+          <Text style={[s.addBtnText, dc.isDark && { color: '#111216' }]}>Add Person</Text>
         </TouchableOpacity>
       </View>
 
@@ -204,7 +205,7 @@ export default function KhataScreen({ navigation }) {
             <View style={s.modalHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <View style={s.modalIconWrap}>
-                  <UserPlus size={18} color="#111216" />
+                  <UserPlus size={18} color={dc.icon('#111216')} />
                 </View>
                 <Text style={s.modalTitle}>Add Contact</Text>
               </View>
@@ -228,12 +229,12 @@ export default function KhataScreen({ navigation }) {
             />
 
             <TouchableOpacity 
-              style={[s.saveBtn, saving && { opacity: 0.7 }]} 
+              style={[s.saveBtn, dc.isDark && { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' }, saving && { opacity: 0.7 }]} 
               onPress={handleAdd}
               disabled={saving}
               activeOpacity={0.82}
             >
-              <Text style={s.saveBtnText}>{saving ? 'Saving Contact...' : 'Save Contact'}</Text>
+              <Text style={[s.saveBtnText, dc.isDark && { color: '#111216' }]}>{saving ? 'Saving Contact...' : 'Save Contact'}</Text>
             </TouchableOpacity>
           </View>
         </KeyboardAvoidingView>
