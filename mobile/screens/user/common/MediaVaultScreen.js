@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity, SafeAreaView, Alert
 import { AuthContext } from '../../../context/AuthContext';
 import { getVaultFiles, addVaultFile } from '../../../services/personalDataService';
 import { moveToRecycleBin } from '../../../services/recycleBinService';
-import { useThemedStyles } from '../../../utils/useThemedStyles';
+import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
 import SecurityFooter from '../../../components/SecurityFooter';
 import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
@@ -13,8 +13,9 @@ import * as DocumentPicker from 'expo-document-picker';
 
 export default function MediaVaultScreen({ navigation }) {
   const styles = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
   const { user } = useContext(AuthContext);
-  const userId = user?.user_id || user?.id;
+  const userId = user?.user_id || user?.id || user?.email || 'default_user';
   const [files, setFiles] = useState([]);
   const [activeTab, setActiveTab] = useState('Photos');
   
@@ -35,44 +36,88 @@ export default function MediaVaultScreen({ navigation }) {
   };
 
   const pickImageOrVideo = async (mediaType) => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: mediaType === 'video' ? ImagePicker.MediaTypeOptions.Videos : ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: false,
-      quality: 1,
-    });
-    if (!result.canceled && result.assets && result.assets.length > 0) {
-      const asset = result.assets[0];
-      const fileName = asset.fileName || `${mediaType}_${Date.now()}.${mediaType === 'video' ? 'mp4' : 'jpg'}`;
-      const fileData = {
-        name: fileName,
-        uri: asset.uri,
-        type: mediaType === 'video' ? 'video/mp4' : 'image/jpeg',
-        size: asset.fileSize ? (asset.fileSize / (1024*1024)).toFixed(2) + ' MB' : 'Unknown Size',
-        category: mediaType === 'video' ? 'Videos' : 'Photos',
-        originalLocation: 'Media Vault'
-      };
-      await addVaultFile(userId, fileData);
-      loadFiles();
+    try {
+      if (Platform.OS !== 'web') {
+        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (status !== 'granted') {
+          Alert.alert(
+            'Permission Required',
+            'Please allow photo/media library access from Settings to add files to Media Vault.'
+          );
+          return;
+        }
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: mediaType === 'video' ? ['videos'] : ['images'],
+        allowsEditing: false,
+        quality: 1,
+      });
+
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        const asset = result.assets[0];
+        const fileName = asset.fileName || `${mediaType}_${Date.now()}.${mediaType === 'video' ? 'mp4' : 'jpg'}`;
+        const fileData = {
+          name: fileName,
+          uri: asset.uri,
+          type: asset.mimeType || (mediaType === 'video' ? 'video/mp4' : 'image/jpeg'),
+          size: asset.fileSize ? (asset.fileSize / (1024 * 1024)).toFixed(2) + ' MB' : 'Saved locally',
+          category: mediaType === 'video' ? 'Videos' : 'Photos',
+          originalLocation: 'Media Vault',
+          createdAt: Date.now(),
+        };
+        await addVaultFile(userId, fileData);
+        await loadFiles();
+      }
+    } catch (e) {
+      // Fallback to DocumentPicker if ImagePicker fails on any Android OEM
+      try {
+        const fallback = await DocumentPicker.getDocumentAsync({
+          type: mediaType === 'video' ? 'video/*' : 'image/*',
+          copyToCacheDirectory: true,
+        });
+        if (!fallback.canceled && fallback.assets && fallback.assets.length > 0) {
+          const asset = fallback.assets[0];
+          const fileData = {
+            name: asset.name || `${mediaType}_${Date.now()}`,
+            uri: asset.uri,
+            type: asset.mimeType || (mediaType === 'video' ? 'video/mp4' : 'image/jpeg'),
+            size: asset.size ? (asset.size / (1024 * 1024)).toFixed(2) + ' MB' : 'Saved locally',
+            category: mediaType === 'video' ? 'Videos' : 'Photos',
+            originalLocation: 'Media Vault',
+            createdAt: Date.now(),
+          };
+          await addVaultFile(userId, fileData);
+          await loadFiles();
+        }
+      } catch (err) {
+        Alert.alert('Could Not Open Gallery', err?.message || e?.message || 'Please try again.');
+      }
     }
   };
 
   const pickDocumentOrAudio = async (isAudio) => {
-    const result = await DocumentPicker.getDocumentAsync({
-      type: isAudio ? 'audio/*' : '*/*',
-      copyToCacheDirectory: true,
-    });
-    if (result.type === 'success' || (result.assets && result.assets.length > 0)) {
-      const asset = result.assets ? result.assets[0] : result;
-      const fileData = {
-        name: asset.name,
-        uri: asset.uri,
-        type: asset.mimeType || (isAudio ? 'audio/mp3' : 'application/pdf'),
-        size: asset.size ? (asset.size / (1024*1024)).toFixed(2) + ' MB' : 'Unknown Size',
-        category: isAudio ? 'Music' : 'Documents',
-        originalLocation: 'Media Vault'
-      };
-      await addVaultFile(userId, fileData);
-      loadFiles();
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: isAudio ? 'audio/*' : '*/*',
+        copyToCacheDirectory: true,
+      });
+      if (!result.canceled && (result.type === 'success' || (result.assets && result.assets.length > 0))) {
+        const asset = result.assets ? result.assets[0] : result;
+        const fileData = {
+          name: asset.name || `${isAudio ? 'audio' : 'doc'}_${Date.now()}`,
+          uri: asset.uri,
+          type: asset.mimeType || (isAudio ? 'audio/mp3' : 'application/pdf'),
+          size: asset.size ? (asset.size / (1024 * 1024)).toFixed(2) + ' MB' : 'Saved locally',
+          category: isAudio ? 'Music' : 'Documents',
+          originalLocation: 'Media Vault',
+          createdAt: Date.now(),
+        };
+        await addVaultFile(userId, fileData);
+        await loadFiles();
+      }
+    } catch (e) {
+      Alert.alert('Could Not Open Files', e?.message || 'Please try again.');
     }
   };
 
@@ -141,10 +186,10 @@ export default function MediaVaultScreen({ navigation }) {
         renderItem={({ item }) => (
           <View style={styles.card}>
             <View style={styles.iconBox}>
-               {activeTab === 'Photos' && <ImageIcon size={24} color="#111216" />}
-               {activeTab === 'Videos' && <Video size={24} color="#111216" />}
-               {activeTab === 'Music' && <Music size={24} color="#111216" />}
-               {activeTab === 'Documents' && <FileText size={24} color="#111216" />}
+               {activeTab === 'Photos' && <ImageIcon size={24} color={dc.icon('#111216')} />}
+               {activeTab === 'Videos' && <Video size={24} color={dc.icon('#111216')} />}
+               {activeTab === 'Music' && <Music size={24} color={dc.icon('#111216')} />}
+               {activeTab === 'Documents' && <FileText size={24} color={dc.icon('#111216')} />}
             </View>
             <View style={styles.cardMain}>
               <Text style={styles.cardName} numberOfLines={1}>{item.name}</Text>
