@@ -230,61 +230,6 @@ export default function AppLockSettingsScreen({ navigation }) {
                     )}
                 </View>
 
-                <Text style={s.sectionTitle}>AUTO-LOCK SETTINGS</Text>
-                <View style={s.settingGroup}>
-                    {['immediately', '1', '5', '15', 'never'].map((timeout, i, arr) => (
-                        <TouchableOpacity
-                          key={i}
-                          style={[s.timeoutRow, i === arr.length - 1 && { borderBottomWidth: 0 }]}
-                          onPress={() => updateConfig({ autoLockTimeout: timeout })}
-                        >
-                            <Text style={s.timeoutLabel}>
-                                {timeout === 'immediately' ? 'Immediately' : timeout === 'never' ? 'Never' : `After ${timeout} minutes`}
-                            </Text>
-                            <View style={s.radioOuter}>
-                                {config.autoLockTimeout === timeout && <View style={s.radioInner} />}
-                            </View>
-                        </TouchableOpacity>
-                    ))}
-                </View>
-
-                <Text style={s.sectionTitle}>PROTECTED MODULES</Text>
-                <View style={s.settingGroup}>
-                    {[
-                        { id: 'PrivateWalletDashboard', label: 'Premium Private Wallet' },
-                        { id: 'MediaVault', label: 'My Media' },
-                        { id: 'MyMusic', label: 'My Music' },
-                        { id: 'PasswordVault', label: 'ID & Password Vault' }
-                    ].map((mod, i, arr) => (
-                        <View key={i} style={[s.settingRow, i === arr.length - 1 && { borderBottomWidth: 0 }]}>
-                            <Text style={s.moduleLabel}>{mod.label}</Text>
-                            <Switch 
-                                trackColor={{ false: '#D1D5DB', true: '#111216' }}
-                                thumbColor="#FFFFFF"
-                                value={config.protectedModules.includes(mod.id)}
-                                onValueChange={() => toggleModule(mod.id)}
-                            />
-                        </View>
-                    ))}
-                </View>
-
-                <Text style={s.sectionTitle}>PRIVACY CONTROLS</Text>
-                <View style={s.settingGroup}>
-                    <View style={[s.settingRow, { borderBottomWidth: 0 }]}>
-                        <View style={s.settingIconBg}><EyeOff size={20} color="#111216" /></View>
-                        <View style={s.settingTextWrap}>
-                            <Text style={s.settingLabel}>Hide Sensitive Amounts</Text>
-                            <Text style={s.settingDesc}>Blur wallet balances globally</Text>
-                        </View>
-                        <Switch 
-                            trackColor={{ false: '#D1D5DB', true: '#111216' }}
-                            thumbColor="#FFFFFF"
-                            value={config.privacyControls.hideAmounts}
-                            onValueChange={() => togglePrivacyControl('hideAmounts')}
-                        />
-                    </View>
-                </View>
-
                 <TouchableOpacity style={s.lockNowBtn} onPress={() => lockApp()}>
                     <Lock size={18} color="#FFFFFF" />
                     <Text style={s.lockNowText}>Lock App Now</Text>

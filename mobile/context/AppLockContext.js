@@ -1,11 +1,9 @@
 import React, { createContext, useState, useEffect, useContext, useRef } from 'react';
-import { AppState, View, Text, StyleSheet, Modal, TextInput, TouchableOpacity, Animated, Platform } from 'react-native';
+import { AppState, View, Text, StyleSheet, Modal, TextInput, TouchableOpacity, Platform, KeyboardAvoidingView } from 'react-native';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { AuthContext } from './AuthContext';
-import { getAppLockConfig, verifyPin, recordAppBackgroundTime, getAppBackgroundTime } from '../services/appLockService';
-import { C } from '../constants/theme';
-import { Lock, Fingerprint, ShieldAlert, X } from 'lucide-react-native';
-import ParticleBackground from '../components/ParticleBackground';
+import { getAppLockConfig, verifyPin, recordAppBackgroundTime } from '../services/appLockService';
+import { Lock, Fingerprint, X } from 'lucide-react-native';
 
 export const AppLockContext = createContext();
 
@@ -35,21 +33,7 @@ export const AppLockProvider = ({ children }) => {
         await recordAppBackgroundTime();
       } else if (appState.current.match(/inactive|background/) && nextAppState === 'active') {
         if (config?.enabled && user?.user_id && !isLocked) {
-           const bgTime = await getAppBackgroundTime();
-           if (bgTime) {
-             const now = Date.now();
-             const diffMins = (now - bgTime) / 60000;
-             let shouldLock = false;
-             
-             if (config.autoLockTimeout === 'immediately') shouldLock = true;
-             else if (config.autoLockTimeout === '1') shouldLock = diffMins >= 1;
-             else if (config.autoLockTimeout === '5') shouldLock = diffMins >= 5;
-             else if (config.autoLockTimeout === '15') shouldLock = diffMins >= 15;
-             
-             if (shouldLock) {
-                 lockApp();
-             }
-           }
+          lockApp();
         }
       }
       appState.current = nextAppState;
@@ -86,10 +70,12 @@ export const AppLockProvider = ({ children }) => {
   };
 
   const unlockApp = () => {
+      const cb = targetModule?.onSuccess;
       setIsLocked(false);
       setPinInput('');
       setErrorText('');
       setTargetModule(null);
+      if (typeof cb === 'function') cb();
   };
 
   const handlePinSubmit = async () => {
@@ -119,69 +105,88 @@ export const AppLockProvider = ({ children }) => {
     <AppLockContext.Provider value={{ config, loadConfig, lockApp, requireAuthForModule }}>
       {children}
       
-      <Modal visible={isLocked} animationType="fade" transparent={false}>
-        <View style={s.lockContainer}>
-            <ParticleBackground />
+      <Modal visible={isLocked} animationType="fade" transparent={false} statusBarTranslucent>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={s.lockContainer}>
             <View style={s.content}>
                 <View style={s.iconWrap}>
-                    <Lock size={40} color={C.gold} />
+                    <Lock size={34} color="#111216" />
                 </View>
                 <Text style={s.lockTitle}>App Locked</Text>
-                {targetModule && <Text style={s.lockSub}>Authentication required for {targetModule.name}</Text>}
+                <Text style={s.lockSub}>
+                  {targetModule
+                    ? `Authentication required for ${targetModule.name}`
+                    : 'Enter your PIN or use biometrics to unlock'}
+                </Text>
                 
                 <TextInput
                     style={s.pinInput}
                     value={pinInput}
                     onChangeText={t => { setPinInput(t.replace(/[^0-9]/g, '')); setErrorText(''); }}
-                    keyboardType="numeric"
+                    keyboardType="number-pad"
                     secureTextEntry
                     maxLength={6}
                     placeholder="Enter PIN"
-                    placeholderTextColor={C.textMuted}
+                    placeholderTextColor="#9CA3AF"
                     underlineColorAndroid="transparent"
                     autoFocus
                     onSubmitEditing={handlePinSubmit}
                 />
                 
-                {errorText ? <Text style={s.error}>{errorText}</Text> : <View style={{height:20}} />}
+                {errorText ? <Text style={s.error}>{errorText}</Text> : <View style={{ height: 20 }} />}
 
                 <View style={s.row}>
-                    <TouchableOpacity style={s.submitBtn} onPress={handlePinSubmit}>
+                    <TouchableOpacity style={s.submitBtn} onPress={handlePinSubmit} activeOpacity={0.85}>
                         <Text style={s.submitText}>Unlock</Text>
                     </TouchableOpacity>
                     
                     {config?.useBiometric && Platform.OS !== 'web' && (
-                        <TouchableOpacity style={s.bioBtn} onPress={triggerBiometric}>
-                            <Fingerprint size={24} color={C.white} />
+                        <TouchableOpacity style={s.bioBtn} onPress={triggerBiometric} activeOpacity={0.8}>
+                            <Fingerprint size={24} color="#111216" />
                         </TouchableOpacity>
                     )}
                 </View>
 
                 {targetModule && (
                     <TouchableOpacity style={s.cancelBtn} onPress={() => { setIsLocked(false); setTargetModule(null); }}>
-                        <X size={16} color={C.textMuted} />
+                        <X size={16} color="#6B7280" />
                         <Text style={s.cancelText}>Cancel & Go Back</Text>
                     </TouchableOpacity>
                 )}
             </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </AppLockContext.Provider>
   );
 };
 
 const s = StyleSheet.create({
-    lockContainer: { flex: 1, backgroundColor: C.background, justifyContent: 'center', alignItems: 'center' },
-    content: { width: '85%', maxWidth: 400, backgroundColor: 'rgba(20,20,20,0.95)', padding: 32, borderRadius: 24, alignItems: 'center', borderWidth: 1, borderColor: C.border },
-    iconWrap: { width: 80, height: 80, borderRadius: 40, backgroundColor: 'rgba(255, 193, 7, 0.1)', justifyContent: 'center', alignItems: 'center', marginBottom: 24 },
-    lockTitle: { fontSize: 24, fontWeight: '700', color: C.white, marginBottom: 8 },
-    lockSub: { fontSize: 13, color: C.textMuted, textAlign: 'center', marginBottom: 24 },
-    pinInput: { width: '100%', height: 56, backgroundColor: 'rgba(0,0,0,0.5)', borderWidth: 1, borderColor: C.border, borderRadius: 12, color: C.gold, fontSize: 24, textAlign: 'center', letterSpacing: 8, marginBottom: 8, outlineStyle: 'none' },
-    error: { color: '#F44336', fontSize: 13, marginBottom: 12, height: 20 },
-    row: { flexDirection: 'row', width: '100%', gap: 12 },
-    submitBtn: { flex: 1, backgroundColor: C.gold, height: 50, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
-    submitText: { color: C.black, fontSize: 16, fontWeight: '700' },
-    bioBtn: { width: 50, height: 50, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 12, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: C.border },
-    cancelBtn: { flexDirection: 'row', alignItems: 'center', marginTop: 24, padding: 8 },
-    cancelText: { color: C.textMuted, marginLeft: 6, fontSize: 14 }
+    lockContainer: { flex: 1, backgroundColor: '#F5F5F7', justifyContent: 'center', alignItems: 'center', padding: 20 },
+    content: {
+      width: '100%', maxWidth: 380, backgroundColor: '#FFFFFF',
+      padding: 28, borderRadius: 24, alignItems: 'center',
+      borderWidth: 1, borderColor: '#E5E7EB',
+      shadowColor: '#000', shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.08, shadowRadius: 20, elevation: 6
+    },
+    iconWrap: {
+      width: 72, height: 72, borderRadius: 36, backgroundColor: '#F2F2F7',
+      borderWidth: 1, borderColor: '#E5E7EB',
+      justifyContent: 'center', alignItems: 'center', marginBottom: 18
+    },
+    lockTitle: { fontSize: 23, fontWeight: '800', color: '#111216', marginBottom: 6 },
+    lockSub: { fontSize: 13.5, color: '#6B7280', textAlign: 'center', marginBottom: 22, lineHeight: 19 },
+    pinInput: {
+      width: '100%', height: 54, backgroundColor: '#F5F5F7',
+      borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: 14,
+      color: '#111216', fontSize: 22, fontWeight: '700', textAlign: 'center',
+      letterSpacing: 8, marginBottom: 8,
+      ...Platform.select({ web: { outlineStyle: 'none' } })
+    },
+    error: { color: '#DC2626', fontSize: 13, marginBottom: 10, fontWeight: '600', minHeight: 20 },
+    row: { flexDirection: 'row', width: '100%', gap: 10 },
+    submitBtn: { flex: 1, backgroundColor: '#111216', height: 52, borderRadius: 13, justifyContent: 'center', alignItems: 'center' },
+    submitText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+    bioBtn: { width: 52, height: 52, backgroundColor: '#F2F2F7', borderRadius: 13, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB' },
+    cancelBtn: { flexDirection: 'row', alignItems: 'center', marginTop: 20, padding: 8 },
+    cancelText: { color: '#6B7280', marginLeft: 6, fontSize: 14, fontWeight: '600' }
 });
