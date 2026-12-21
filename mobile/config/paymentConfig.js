@@ -11,7 +11,7 @@ export const PAYMENT_CONFIG = {
   currencySymbol: '₹',
   billingType: 'One-Time Payment (Lifetime Access)',
   refundWindowDays: 7,
-  merchantName: 'CodeByTushu',
+  merchantName: 'ChronaBook',
   vercelBaseUrl: 'https://chronabook-app-vercel-web.vercel.app',
   apkDownloadUrl: 'https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest/download/ChronaBook.apk',
   firebaseProjectId: 'chronabook-3cdbd',
