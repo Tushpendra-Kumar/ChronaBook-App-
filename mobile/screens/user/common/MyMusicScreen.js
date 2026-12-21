@@ -84,7 +84,7 @@ export default function MyMusicScreen() {
                 <TextInput style={[s.input, {flex: 1}]} placeholderTextColor="#8E8E93" placeholder="Category" value={form.category} onChangeText={t => setForm({...form, category: t})} />
               </View>
               <TextInput style={s.input} placeholderTextColor="#8E8E93" placeholder="Personal Note" value={form.note} onChangeText={t => setForm({...form, note: t})} />
-              <TouchableOpacity style={[s.saveBtn, !form.name && {opacity:0.5}]} onPress={handleSave}><Text style={s.saveBtnText}>Save</Text></TouchableOpacity>
+              <TouchableOpacity style={[s.saveBtn, !form.name && {opacity:0.85}]} onPress={handleSave}><Text style={[s.saveBtnText, { color: '#FFFFFF' }]}>Save</Text></TouchableOpacity>
               <View style={{height: 16}} />
             </ScrollView>
           </View>

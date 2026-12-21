@@ -85,7 +85,7 @@ export default function WebsiteLinksScreen() {
               <TextInput style={s.input} placeholderTextColor="#8E8E93" placeholder="URL (e.g., example.com) *" value={form.url} onChangeText={t => setForm({...form, url: t})} autoCapitalize="none" keyboardType="url" />
               <TextInput style={s.input} placeholderTextColor="#8E8E93" placeholder="Description/Purpose" value={form.description} onChangeText={t => setForm({...form, description: t})} />
               <TextInput style={s.input} placeholderTextColor="#8E8E93" placeholder="Category" value={form.category} onChangeText={t => setForm({...form, category: t})} />
-              <TouchableOpacity style={[s.saveBtn, (!form.name || !form.url) && {opacity:0.5}]} onPress={handleSave}><Text style={s.saveBtnText}>Save</Text></TouchableOpacity>
+              <TouchableOpacity style={[s.saveBtn, (!form.name || !form.url) && {opacity:0.85}]} onPress={handleSave}><Text style={[s.saveBtnText, { color: '#FFFFFF' }]}>Save</Text></TouchableOpacity>
               <View style={{height: 16}} />
             </ScrollView>
           </View>

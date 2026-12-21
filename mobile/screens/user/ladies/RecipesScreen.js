@@ -1,7 +1,7 @@
 ﻿import React, { useState, useEffect, useContext } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, Alert, ScrollView, Platform } from 'react-native';
 import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
-import { useThemedStyles } from '../../../utils/useThemedStyles';
+import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
 import { AuthContext } from '../../../context/AuthContext';
 import { getRecipes, addRecipe, updateRecipe, deleteRecipe } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -11,6 +11,7 @@ import ParticleBackground from '../../../components/ParticleBackground';
 
 export default function RecipesScreen({ navigation }) {
   const styles = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
   const { user } = useContext(AuthContext);
   const userId = user?.user_id || user?.id;
   const keyboardHeight = useKeyboardHeight();
@@ -171,7 +172,7 @@ export default function RecipesScreen({ navigation }) {
         <View style={[styles.modalOverlay, { paddingBottom: keyboardHeight }]}>
           <View style={styles.modalContentFullscreen}>
             <View style={styles.modalHeader}>
-              <TouchableOpacity onPress={() => setIsModalVisible(false)} style={styles.modalHeaderCancel}><Text style={{color: '#111216', fontWeight: '700'}}>Cancel</Text></TouchableOpacity>
+              <TouchableOpacity onPress={() => setIsModalVisible(false)} style={styles.modalHeaderCancel}><Text style={{color: dc.icon('#111216'), fontWeight: '700'}}>Cancel</Text></TouchableOpacity>
               <Text style={styles.modalTitle}>{editingId ? 'Edit Recipe' : 'Add Recipe'}</Text>
               <TouchableOpacity onPress={handleSave} style={styles.modalHeaderSave}><Text style={{color: '#FFFFFF', fontWeight:'700'}}>Save</Text></TouchableOpacity>
             </View>
