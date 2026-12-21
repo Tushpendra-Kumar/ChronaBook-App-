@@ -254,12 +254,12 @@ export default function PremiumUpgradeScreen({ navigation }) {
                 Linked Email: {user?.email || 'Sign in to link account'}
               </Text>
               <TouchableOpacity
-                style={s.payBtn}
+                style={[s.payBtn, dc.isDark && { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' }]}
                 onPress={handleOpenCashfreeCheckout}
                 activeOpacity={0.85}
               >
-                <Lock size={16} color="#FFFFFF" />
-                <Text style={s.payBtnText}>Pay ₹{amount} via Cashfree PG</Text>
+                <Lock size={16} color={dc.isDark ? '#111216' : '#FFFFFF'} />
+                <Text style={[s.payBtnText, dc.isDark && { color: '#111216' }]}>Pay ₹{amount} via Cashfree PG</Text>
               </TouchableOpacity>
               <View style={s.shieldRow}>
                 <ShieldCheck size={14} color="#34C759" />
@@ -275,7 +275,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
           <View style={s.featuresCard}>
             {PAYMENT_CONFIG.features.map((item, idx) => (
               <View key={item.id || idx} style={s.featureRow}>
-                <CheckCircle2 size={18} color="#111216" />
+                <CheckCircle2 size={18} color={dc.icon('#111216')} />
                 <View style={{ flex: 1, marginLeft: 12 }}>
                   <Text style={s.featureTitle}>{item.title}</Text>
                   <Text style={s.featureDesc}>{item.desc}</Text>
@@ -292,7 +292,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
           activeOpacity={0.82}
         >
           <View style={s.invoiceIcon}>
-            <ReceiptText size={20} color="#111216" />
+            <ReceiptText size={20} color={dc.icon('#111216')} />
           </View>
           <View style={{ flex: 1, marginLeft: 12 }}>
             <Text style={s.invoiceTitle}>Invoices & 7-Day Refund Support</Text>
