@@ -123,11 +123,10 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ success: true, active, incoming, sent });
     }
 
-    // ── INVITE a friend by Email ID (works even before friend signs in) ─────
+    // ── INVITE a friend by Email ID (only registered ChronaBook users) ──────
     if (action === 'invite') {
       const friendEmail = norm(body.friendEmail);
       const myName = String(body.myName || myEmail.split('@')[0] || 'Friend').trim();
-      const friendName = String(body.friendName || friendEmail.split('@')[0] || 'Friend').trim();
 
       if (!isEmail(friendEmail)) {
         return res.status(400).json({ success: false, message: 'Please enter a valid friend email address.' });
@@ -135,6 +134,20 @@ module.exports = async function handler(req, res) {
       if (myEmail === friendEmail) {
         return res.status(400).json({ success: false, message: 'You cannot start a Shared Khata with your own email.' });
       }
+
+      // Verify friend has already logged in / registered in ChronaBook
+      const friendUserSnap = await db.collection('users').doc(friendEmail).get();
+      if (!friendUserSnap.exists) {
+        return res.status(404).json({
+          success: false,
+          message: 'This email is not registered on ChronaBook yet. Ask your friend to sign in to the app with this email first, or share the app link on WhatsApp.',
+        });
+      }
+
+      const friendUserData = friendUserSnap.data() || {};
+      const friendName = String(
+        body.friendName || friendUserData.full_name || friendUserData.display_name || friendEmail.split('@')[0] || 'Friend'
+      ).trim();
 
       const khataId = buildKhataId(myEmail, friendEmail);
       const ref = db.collection(COLLECTION).doc(khataId);
