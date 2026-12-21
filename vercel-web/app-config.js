@@ -4,7 +4,7 @@ window.APP_PORTAL_CONFIG = {
   tagline: "Your Time. Your Ledger. Your Life.",
   brandBy: "CodeByTushu",
   adminEmail: "tushpendrakumar@gmail.com",
-  supportEmail: "tushpendrakumar@gmail.com",
+  supportEmail: "codebytushu@gmail.com",
   vercelBaseUrl: "https://chronabook-app-vercel-web.vercel.app",
   apkDownloadUrl: "https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest/download/ChronaBook.apk",
   githubRepoUrl: "https://github.com/Tushpendra-Kumar/ChronaBook-App-",

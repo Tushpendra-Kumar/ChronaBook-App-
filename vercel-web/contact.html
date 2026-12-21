@@ -5,7 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Contact Us — ChronaBook</title>
   <link rel="icon" type="image/png" href="/assets/favicon.png" />
-  <link rel="stylesheet" href="/styles.css?v=2" />
+  <link rel="stylesheet" href="/styles.css?v=3" />
+  <script>
+    try {
+      if (localStorage.getItem('chronabook_theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <header class="nav">
@@ -17,19 +24,18 @@
       <div class="nav-right">
         <nav class="nav-links" aria-label="Main navigation">
           <a href="/#features">Features</a>
-          <a href="/#products">Products</a>
-          <a href="/#pro-plan">Pricing (INR)</a>
+          <a href="/#products">Pricing</a>
           <a href="/terms">Terms</a>
           <a href="/refunds">Refunds</a>
           <a href="/contact" class="active">Contact Us</a>
         </nav>
-        <a href="/#pro-plan" class="pill-btn">Get Pro — ₹5</a>
+        <a href="/#products" class="pill-btn">View Plans</a>
       </div>
     </div>
   </header>
 
   <main class="page-wrap">
-    <a class="back-link" href="/">← Back to ChronaBook</a>
+    <a class="back-link" href="/#policies">← Back to ChronaBook</a>
     <section class="card doc-card">
       <h1>Contact Us</h1>
       <p class="doc-meta">Official Support Channel • ChronaBook by CodeByTushu (India)</p>
@@ -47,7 +53,7 @@
       <div class="info-row">
         <div class="info-row-label">Official Support Email</div>
         <div class="info-row-val">
-          <a href="mailto:tushpendrakumar@gmail.com" style="text-decoration:underline;">tushpendrakumar@gmail.com</a>
+          <a href="mailto:codebytushu@gmail.com" style="text-decoration:underline;">codebytushu@gmail.com</a>
         </div>
       </div>
 
@@ -59,7 +65,7 @@
       <div class="info-row">
         <div class="info-row-label">Billing, Invoices &amp; 7-Day Refund Support</div>
         <div class="info-row-val" style="color:var(--text-secondary);">
-          For Lifetime Premium (₹5 INR) activation sync, invoices, or refund tickets, open <strong>Settings → Premium / Invoices &amp; Refunds</strong> inside the ChronaBook Android app or email us with your Cashfree Order ID.
+          For ChronaBook Go Unlimited pass activation sync (₹29 / ₹69 / ₹199 / ₹399), invoices, or refund tickets, open <strong>Settings → Premium / Invoices &amp; Refunds</strong> inside the ChronaBook Android app or email us with your Cashfree Order ID.
         </div>
       </div>
     </section>
@@ -67,7 +73,7 @@
 
   <footer class="container footer">
     <div class="footer-links">
-      <a href="/">Home</a>
+      <a href="/#policies">Policies</a>
       <a href="/terms">Terms &amp; Conditions</a>
       <a href="/refunds">Refunds &amp; Cancellations</a>
       <a href="/privacy">Privacy Policy</a>

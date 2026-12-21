@@ -5,7 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy — ChronaBook</title>
   <link rel="icon" type="image/png" href="/assets/favicon.png" />
-  <link rel="stylesheet" href="/styles.css?v=2" />
+  <link rel="stylesheet" href="/styles.css?v=3" />
+  <script>
+    try {
+      if (localStorage.getItem('chronabook_theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <header class="nav">
@@ -17,19 +24,18 @@
       <div class="nav-right">
         <nav class="nav-links" aria-label="Main navigation">
           <a href="/#features">Features</a>
-          <a href="/#products">Products</a>
-          <a href="/#pro-plan">Pricing (INR)</a>
+          <a href="/#products">Pricing</a>
           <a href="/terms">Terms</a>
           <a href="/refunds">Refunds</a>
           <a href="/contact">Contact Us</a>
         </nav>
-        <a href="/#pro-plan" class="pill-btn">Get Pro — ₹5</a>
+        <a href="/#products" class="pill-btn">View Plans</a>
       </div>
     </div>
   </header>
 
   <main class="page-wrap">
-    <a class="back-link" href="/">← Back to ChronaBook</a>
+    <a class="back-link" href="/#policies">← Back to ChronaBook</a>
     <article class="card doc-card">
       <h1>Privacy Policy</h1>
       <p class="doc-meta">Effective Date: December 2026 • ChronaBook (CodeByTushu)</p>
@@ -37,13 +43,13 @@
       <h2>1. Information We Collect</h2>
       <ul>
         <li><strong>Account Identity:</strong> Full name, email address, and Firebase Auth UID when you sign in using Google or Email/Password.</li>
-        <li><strong>Checkout &amp; Payment Metadata:</strong> Name, email, 10-digit mobile number, Order ID, and transaction status processed securely by Cashfree Payments. We never store your card number, CVV, UPI PIN, or bank credentials.</li>
+        <li><strong>Checkout &amp; Payment Metadata:</strong> Name, email, 10-digit mobile number, Order ID, selected pass, and transaction status processed securely by Cashfree Payments. We never store your card number, CVV, UPI PIN, or bank credentials.</li>
         <li><strong>Offline App Data:</strong> Khata ledger records, tasks, expenses, reminders, and encrypted vault entries are stored locally on your device in user-isolated SQLite/SecureStore storage and optional private cloud backups.</li>
       </ul>
 
       <h2>2. How We Use Information</h2>
       <p>
-        We use your contact and checkout information solely to verify payments, activate your ChronaBook Lifetime Premium entitlement, deliver receipts/invoices, and process customer support or 7-day refund tickets.
+        We use your contact and checkout information solely to verify payments, activate your ChronaBook Premium subscription pass, deliver receipts/invoices, and process customer support or 7-day refund tickets.
       </p>
 
       <h2>3. Trusted Infrastructure Providers</h2>
@@ -53,14 +59,14 @@
 
       <h2>4. Data Deletion &amp; Contact</h2>
       <p>
-        You may delete local data anytime from Android App Settings or request cloud account deletion by emailing <a href="mailto:tushpendrakumar@gmail.com" style="text-decoration:underline;font-weight:600;">tushpendrakumar@gmail.com</a>.
+        You may delete local data anytime from Android App Settings or request cloud account deletion by emailing <a href="mailto:codebytushu@gmail.com" style="text-decoration:underline;font-weight:600;">codebytushu@gmail.com</a> (Response within 24 hours).
       </p>
     </article>
   </main>
 
   <footer class="container footer">
     <div class="footer-links">
-      <a href="/">Home</a>
+      <a href="/#policies">Policies</a>
       <a href="/contact">Contact Us</a>
       <a href="/terms">Terms &amp; Conditions</a>
       <a href="/refunds">Refunds &amp; Cancellations</a>
