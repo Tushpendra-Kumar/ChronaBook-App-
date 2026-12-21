@@ -1,9 +1,8 @@
 import React, { useContext, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, TextInput, Alert, KeyboardAvoidingView, Platform } from 'react-native';
-import { C } from '../../../constants/theme';
-import { ChevronLeft, Save } from 'lucide-react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, TextInput, KeyboardAvoidingView, Platform, StatusBar } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Save } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
-import ParticleBackground from '../../../components/ParticleBackground';
 import { saveWalletRecord, updateWalletRecord } from '../../../services/personalDataService';
 
 
@@ -16,13 +15,14 @@ const InputField = ({ label, keyName, keyboardType = 'default', placeholder = ''
       onChangeText={(val) => handleChange(keyName, val)}
       keyboardType={keyboardType}
       placeholder={placeholder}
-      placeholderTextColor={C.textMuted}
-      outlineStyle="none"
+      placeholderTextColor="#9CA3AF"
     />
   </View>
 );
 
 export default function WalletAddEditScreen({ route, navigation }) {
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { category, title, record } = route.params;
   const { user } = useContext(AuthContext);
   const isEditing = !!record;
@@ -151,8 +151,8 @@ export default function WalletAddEditScreen({ route, navigation }) {
                 value={formData.content || ''}
                 onChangeText={(val) => handleChange('content', val)}
                 multiline
-                placeholderTextColor={C.textMuted}
-                outlineStyle="none"
+                placeholder="Write your financial note..."
+                placeholderTextColor="#9CA3AF"
               />
             </View>
           </>
@@ -164,24 +164,27 @@ export default function WalletAddEditScreen({ route, navigation }) {
 
   return (
     <SafeAreaView style={s.safe}>
-      <ParticleBackground />
-      <View style={s.header}>
+      <View style={[s.header, { paddingTop: topInset + 10 }]}>
         <View style={{ width: 28 }} />
         <Text style={s.headerTitle}>{isEditing ? 'Edit' : 'Add'} {title}</Text>
         <View style={{ width: 28 }} />
       </View>
 
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
-        {error ? <Text style={s.error}>{error}</Text> : null}
+      <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        {error ? (
+          <View style={s.errorBox}>
+            <Text style={s.error}>{error}</Text>
+          </View>
+        ) : null}
         
         <View style={s.formContainer}>
           {renderForm()}
         </View>
 
-        <TouchableOpacity style={s.saveBtn} onPress={handleSave}>
-          <Save color={C.white} size={20} />
-          <Text style={s.saveBtnText}>Save Record</Text>
+        <TouchableOpacity style={s.saveBtn} onPress={handleSave} activeOpacity={0.85}>
+          <Save color="#FFFFFF" size={19} />
+          <Text style={s.saveBtnText}>{isEditing ? 'Update Record' : 'Save Record'}</Text>
         </TouchableOpacity>
       </ScrollView>
       </KeyboardAvoidingView>
@@ -190,33 +193,43 @@ export default function WalletAddEditScreen({ route, navigation }) {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: { 
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingTop: 16, paddingBottom: 16,
-    borderBottomWidth: 1, borderBottomColor: C.border, backgroundColor: 'rgba(5,5,5,0.9)'
+    paddingHorizontal: 16, paddingBottom: 12,
+    borderBottomWidth: 1, borderBottomColor: '#E5E7EB', backgroundColor: '#FFFFFF'
   },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: C.white },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: '#111216', letterSpacing: 0.1 },
   backBtn: { padding: 4 },
   
-  scroll: { padding: 16, paddingBottom: 40 },
+  scroll: { padding: 16, paddingBottom: 44 },
   
-  error: { color: '#F44336', marginBottom: 16, textAlign: 'center', fontWeight: '600' },
+  errorBox: {
+    backgroundColor: '#FEF2F2', borderWidth: 1, borderColor: '#FECACA',
+    borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14, marginBottom: 14
+  },
+  error: { color: '#DC2626', textAlign: 'center', fontWeight: '600', fontSize: 13.5 },
   
-  formContainer: { backgroundColor: C.card, borderRadius: 16, padding: 20, borderWidth: 1, borderColor: C.border },
+  formContainer: {
+    backgroundColor: '#FFFFFF', borderRadius: 18, padding: 18,
+    borderWidth: 1, borderColor: '#E5E7EB',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04, shadowRadius: 4, elevation: 1
+  },
   
-  inputGroup: { marginBottom: 16 },
-  label: { fontSize: 12, color: C.textMuted, marginBottom: 6, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 },
+  inputGroup: { marginBottom: 15 },
+  label: { fontSize: 11.5, color: '#6B7280', marginBottom: 6, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
   input: {
-    backgroundColor: 'rgba(5,5,5,0.5)',
-    borderWidth: 1, borderColor: C.border,
-    borderRadius: 10, padding: 14,
-    color: C.white, fontSize: 15
+    backgroundColor: '#F5F5F7',
+    borderWidth: 1, borderColor: '#E5E7EB',
+    borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12,
+    color: '#111216', fontSize: 15,
+    ...Platform.select({ web: { outlineStyle: 'none' } })
   },
   
   saveBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: C.gold, padding: 16, borderRadius: 12, marginTop: 24
+    backgroundColor: '#111216', paddingVertical: 15, borderRadius: 13, marginTop: 20, gap: 8
   },
-  saveBtnText: { color: '#000', fontWeight: '700', fontSize: 16, marginLeft: 8 }
+  saveBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15.5 }
 });
