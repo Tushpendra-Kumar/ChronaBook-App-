@@ -1,14 +1,15 @@
 import React, { useContext, useState, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, Alert } from 'react-native';
-import { C } from '../../../constants/theme';
-import { ChevronLeft, Trash2, RotateCcw, AlertTriangle } from 'lucide-react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, Alert, Platform, StatusBar } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Trash2, RotateCcw } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
 import { AppLockContext } from '../../../context/AppLockContext';
-import ParticleBackground from '../../../components/ParticleBackground';
 import { getWalletRecycleBin, restoreWalletRecord, permanentDeleteWalletRecord, emptyWalletRecycleBin } from '../../../services/personalDataService';
 import { useFocusEffect } from '@react-navigation/native';
 
 export default function WalletRecycleBinScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
   const { config } = useContext(AppLockContext);
   const [items, setItems] = useState([]);
@@ -64,19 +65,20 @@ export default function WalletRecycleBinScreen({ navigation }) {
 
   return (
     <SafeAreaView style={s.safe}>
-      <ParticleBackground />
-      <View style={s.header}>
+      <View style={[s.header, { paddingTop: topInset + 10 }]}>
         <View style={{ width: 28 }} />
         <Text style={s.headerTitle}>Recycle Bin</Text>
         <TouchableOpacity onPress={handleEmptyBin} style={{ padding: 4, opacity: items.length === 0 ? 0.3 : 1 }} disabled={items.length === 0}>
-          <Trash2 color="#F44336" size={22} />
+          <Trash2 color="#DC2626" size={22} />
         </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={s.scroll}>
         {items.length === 0 ? (
           <View style={s.emptyState}>
-            <Trash2 color={C.textMuted} size={48} />
+            <View style={s.emptyIconWrap}>
+              <Trash2 color="#DC2626" size={34} />
+            </View>
             <Text style={s.emptyText}>Recycle Bin is Empty</Text>
             <Text style={s.emptyDesc}>Deleted wallet records will appear here for 30 days.</Text>
           </View>
@@ -84,7 +86,9 @@ export default function WalletRecycleBinScreen({ navigation }) {
           items.map((item, idx) => (
             <View key={item.id || idx} style={s.card}>
               <View style={s.cardHeader}>
-                <Text style={s.catBadge}>{String(item.category).toUpperCase().replace('_', ' ')}</Text>
+                <View style={s.catBadgeWrap}>
+                  <Text style={s.catBadge}>{String(item.category).toUpperCase().replace('_', ' ')}</Text>
+                </View>
                 <Text style={s.dateText}>{new Date(item.deletedAt).toLocaleDateString()}</Text>
               </View>
               <Text style={s.cardTitle}>{item.title || item.name || item.bank_name || item.provider || item.person || 'Record'}</Text>
@@ -94,11 +98,11 @@ export default function WalletRecycleBinScreen({ navigation }) {
 
               <View style={s.actions}>
                 <TouchableOpacity style={s.restoreBtn} onPress={() => handleRestore(item.id)}>
-                  <RotateCcw color={C.black} size={16} />
+                  <RotateCcw color="#FFFFFF" size={15} />
                   <Text style={s.restoreText}>Restore</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={s.delBtn} onPress={() => handlePermanentDelete(item.id)}>
-                  <Trash2 color="#F44336" size={16} />
+                  <Trash2 color="#DC2626" size={15} />
                   <Text style={s.delText}>Delete</Text>
                 </TouchableOpacity>
               </View>
@@ -111,38 +115,36 @@ export default function WalletRecycleBinScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: { 
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(240, 165, 0, 0.18)', backgroundColor: 'rgba(10, 10, 10, 0.92)'
+    paddingHorizontal: 16, paddingBottom: 12,
+    borderBottomWidth: 1, borderBottomColor: '#E5E7EB', backgroundColor: '#FFFFFF'
   },
-  headerTitle: { fontSize: 18, fontWeight: '800', color: C.white, letterSpacing: 0.3 },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: '#111216', letterSpacing: 0.2 },
   backBtn: { padding: 4 },
   scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
   emptyState: { alignItems: 'center', marginTop: 100 },
-  emptyText: { color: '#8E8E93', marginTop: 12, fontSize: 16, fontWeight: "700" },
-
-  emptyDesc: { color: '#8E8E93', marginTop: 6, fontSize: 13, textAlign: 'center', paddingHorizontal: 20 },
-  expireContainer: { flexDirection: 'row', alignItems: 'center', marginTop: 4, marginBottom: 12 },
-  expireText: { fontSize: 11, color: '#FF9800', marginLeft: 6 },
-
+  emptyIconWrap: { width: 72, height: 72, borderRadius: 22, backgroundColor: '#FEF2F2', borderWidth: 1, borderColor: '#FECACA', alignItems: 'center', justifyContent: 'center' },
+  emptyText: { color: '#111216', marginTop: 16, fontSize: 17, fontWeight: '700' },
+  emptyDesc: { color: '#6B7280', marginTop: 6, fontSize: 13, textAlign: 'center', paddingHorizontal: 24, lineHeight: 19 },
   
   card: { 
-    backgroundColor: 'rgba(255, 255, 255, 0.035)', borderRadius: 16, padding: 16, marginBottom: 12, 
-    borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15, shadowRadius: 6, elevation: 2,
+    backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16, marginBottom: 12, 
+    borderWidth: 1, borderColor: '#E5E7EB',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04, shadowRadius: 4, elevation: 1,
   },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
-  catBadge: { fontSize: 11, color: C.gold, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.5 },
-  dateText: { fontSize: 11, color: '#8E8E93' },
-  cardTitle: { fontSize: 15, color: C.white, fontWeight: '700', marginBottom: 4, letterSpacing: 0.2 },
-  amount: { fontSize: 16, color: '#4CAF50', fontWeight: '800', marginBottom: 4 },
+  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+  catBadgeWrap: { backgroundColor: '#F2F2F7', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
+  catBadge: { fontSize: 10.5, color: '#111216', fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.5 },
+  dateText: { fontSize: 11.5, color: '#6B7280' },
+  cardTitle: { fontSize: 15.5, color: '#111216', fontWeight: '700', marginBottom: 4 },
+  amount: { fontSize: 16, color: '#16A34A', fontWeight: '800', marginBottom: 4 },
   
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12, marginTop: 8 },
-  restoreBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.gold, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
-  restoreText: { color: C.black, fontWeight: '700', fontSize: 12, marginLeft: 4 },
-  delBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(244,67,54,0.1)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(244,67,54,0.3)' },
-  delText: { color: '#F44336', fontWeight: '700', fontSize: 12, marginLeft: 4 }
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 10 },
+  restoreBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#111216', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, gap: 5 },
+  restoreText: { color: '#FFFFFF', fontWeight: '700', fontSize: 12.5 },
+  delBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FEF2F2', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: '#FECACA', gap: 5 },
+  delText: { color: '#DC2626', fontWeight: '700', fontSize: 12.5 }
 });

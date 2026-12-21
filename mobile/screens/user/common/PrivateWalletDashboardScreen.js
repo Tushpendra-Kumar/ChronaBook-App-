@@ -1,18 +1,19 @@
 import React, { useContext, useState, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, RefreshControl, Alert } from 'react-native';
-import { C } from '../../../constants/theme';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, RefreshControl, Alert, Platform, StatusBar } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { 
-  ChevronLeft, Wallet, Landmark, CreditCard, TrendingUp,
-  ArrowUpRight, ArrowDownRight, HandCoins, FileText, Activity, Trash2, ChevronRight
+  Wallet, Landmark, CreditCard, TrendingUp,
+  ArrowUpRight, ArrowDownRight, HandCoins, FileText, Trash2, ChevronRight
 } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
 import { AppLockContext } from '../../../context/AppLockContext';
-import ParticleBackground from '../../../components/ParticleBackground';
-import { getWalletRecords, getWalletHistory } from '../../../services/personalDataService';
+import { getWalletRecords } from '../../../services/personalDataService';
 import { useFocusEffect } from '@react-navigation/native';
 import SecurityFooter from '../../../components/SecurityFooter';
 
 export default function PrivateWalletDashboardScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
   const { config } = useContext(AppLockContext);
   const [refreshing, setRefreshing] = useState(false);
@@ -82,20 +83,19 @@ export default function PrivateWalletDashboardScreen({ navigation }) {
   };
 
   const categories = [
-    { id: 'cash', label: 'Cash & Savings', icon: Wallet, color: '#4CAF50' },
-    { id: 'banks', label: 'Bank Accounts', icon: Landmark, color: '#2196F3' },
-    { id: 'cards', label: 'Cards', icon: CreditCard, color: '#9C27B0' },
-    { id: 'investments', label: 'Investments', icon: TrendingUp, color: '#00BCD4' },
-    { id: 'money_given', label: 'Money Given', icon: ArrowUpRight, color: '#4CAF50' },
-    { id: 'money_owed', label: 'Money Owed', icon: ArrowDownRight, color: '#F44336' },
-    { id: 'loans', label: 'Loans & Debts', icon: HandCoins, color: '#FF9800' },
-    { id: 'financial_notes', label: 'Financial Notes', icon: FileText, color: '#9E9E9E' }
+    { id: 'cash', label: 'Cash & Savings', icon: Wallet, color: '#111216' },
+    { id: 'banks', label: 'Bank Accounts', icon: Landmark, color: '#111216' },
+    { id: 'cards', label: 'Cards', icon: CreditCard, color: '#111216' },
+    { id: 'investments', label: 'Investments', icon: TrendingUp, color: '#111216' },
+    { id: 'money_given', label: 'Money Given', icon: ArrowUpRight, color: '#16A34A' },
+    { id: 'money_owed', label: 'Money Owed', icon: ArrowDownRight, color: '#DC2626' },
+    { id: 'loans', label: 'Loans & Debts', icon: HandCoins, color: '#111216' },
+    { id: 'financial_notes', label: 'Financial Notes', icon: FileText, color: '#111216' }
   ];
 
   return (
     <SafeAreaView style={s.safe}>
-      <ParticleBackground />
-      <View style={s.header}>
+      <View style={[s.header, { paddingTop: topInset + 10 }]}>
         <View style={{ width: 28 }} />
         <Text style={s.headerTitle}>Private Wallet</Text>
         <View style={{ width: 28 }} />
@@ -103,7 +103,7 @@ export default function PrivateWalletDashboardScreen({ navigation }) {
 
       <ScrollView 
         contentContainerStyle={s.scroll}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.gold} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#111216" />}
       >
         <View style={s.privacyHeader}>
           <Text style={s.privacyTitle}>Your Private Financial Vault</Text>
@@ -113,26 +113,26 @@ export default function PrivateWalletDashboardScreen({ navigation }) {
         <View style={s.overviewCard}>
           <View style={s.overviewTop}>
             <Text style={s.netWorthLabel}>ESTIMATED NET WORTH</Text>
-            <Text style={[s.netWorthValue, { color: totals.netWorth >= 0 ? C.gold : '#F44336' }]}>
+            <Text style={[s.netWorthValue, { color: totals.netWorth >= 0 ? '#FFFFFF' : '#F87171' }]}>
               {formatCurrency(totals.netWorth)}
             </Text>
           </View>
           <View style={s.overviewGrid}>
             <View style={s.overviewItem}>
               <Text style={s.overviewLabel}>Assets</Text>
-              <Text style={[s.overviewAmount, { color: '#4CAF50' }]}>{formatCurrency(totals.assets)}</Text>
+              <Text style={[s.overviewAmount, { color: '#4ADE80' }]}>{formatCurrency(totals.assets)}</Text>
             </View>
             <View style={s.overviewItem}>
               <Text style={s.overviewLabel}>Liabilities</Text>
-              <Text style={[s.overviewAmount, { color: '#F44336' }]}>{formatCurrency(totals.liabilities)}</Text>
+              <Text style={[s.overviewAmount, { color: '#F87171' }]}>{formatCurrency(totals.liabilities)}</Text>
             </View>
             <View style={s.overviewItem}>
               <Text style={s.overviewLabel}>Money Given</Text>
-              <Text style={[s.overviewAmount, { color: '#4CAF50' }]}>{formatCurrency(totals.moneyGiven)}</Text>
+              <Text style={[s.overviewAmount, { color: '#4ADE80' }]}>{formatCurrency(totals.moneyGiven)}</Text>
             </View>
             <View style={s.overviewItem}>
               <Text style={s.overviewLabel}>Money Owed</Text>
-              <Text style={[s.overviewAmount, { color: '#F44336' }]}>{formatCurrency(totals.moneyOwed)}</Text>
+              <Text style={[s.overviewAmount, { color: '#F87171' }]}>{formatCurrency(totals.moneyOwed)}</Text>
             </View>
           </View>
         </View>
@@ -146,7 +146,7 @@ export default function PrivateWalletDashboardScreen({ navigation }) {
               activeOpacity={0.75}
               onPress={() => navigation.navigate('WalletCategory', { category: cat.id, title: cat.label })}
             >
-              <View style={[s.iconBg, { backgroundColor: cat.color + '18', borderColor: cat.color + '30' }]}>
+              <View style={s.iconBg}>
                 <cat.icon size={22} color={cat.color} />
               </View>
               <Text style={s.catLabel}>{cat.label}</Text>
@@ -159,14 +159,14 @@ export default function PrivateWalletDashboardScreen({ navigation }) {
           activeOpacity={0.75}
           onPress={() => navigation.navigate('WalletRecycleBin')}
         >
-          <View style={[s.iconBg, { backgroundColor: 'rgba(239, 68, 68, 0.15)', borderColor: 'rgba(239, 68, 68, 0.3)' }]}>
-            <Trash2 size={22} color="#EF4444" />
+          <View style={[s.iconBg, { backgroundColor: '#FEF2F2', borderColor: '#FECACA', marginBottom: 0 }]}>
+            <Trash2 size={22} color="#DC2626" />
           </View>
           <View style={s.recycleBinTextContainer}>
             <Text style={s.recycleBinTitle}>Recycle Bin</Text>
             <Text style={s.recycleBinDesc}>View or restore deleted records</Text>
           </View>
-          <ChevronRight size={18} color="rgba(255, 255, 255, 0.35)" />
+          <ChevronRight size={18} color="#9CA3AF" />
         </TouchableOpacity>
 
         <SecurityFooter />
@@ -177,69 +177,68 @@ export default function PrivateWalletDashboardScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: { 
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(240, 165, 0, 0.18)', backgroundColor: 'rgba(10, 10, 10, 0.92)'
+    paddingHorizontal: 16, paddingBottom: 12,
+    borderBottomWidth: 1, borderBottomColor: '#E5E7EB', backgroundColor: '#FFFFFF'
   },
-  headerTitle: { fontSize: 18, fontWeight: '800', color: C.white, letterSpacing: 0.3 },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: '#111216', letterSpacing: 0.2 },
   backBtn: { padding: 4 },
   headerBtn: { padding: 4 },
   
-  scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
+  scroll: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 40 },
   
-  privacyHeader: { alignItems: 'center', marginBottom: 20, marginTop: 4 },
-  privacyTitle: { fontSize: 18, fontWeight: '800', color: C.gold, marginBottom: 6, letterSpacing: 0.2 },
-  privacyDesc: { fontSize: 13, color: '#8E8E93', textAlign: 'center', lineHeight: 19, paddingHorizontal: 16 },
+  privacyHeader: { alignItems: 'center', marginBottom: 20, marginTop: 2 },
+  privacyTitle: { fontSize: 20, fontWeight: '800', color: '#111216', marginBottom: 6, letterSpacing: -0.2 },
+  privacyDesc: { fontSize: 13, color: '#6B7280', textAlign: 'center', lineHeight: 19, paddingHorizontal: 16 },
   
   overviewCard: { 
-    backgroundColor: 'rgba(22, 19, 13, 0.92)', borderRadius: 18, padding: 20, marginBottom: 24,
-    borderWidth: 1.5, borderColor: 'rgba(240, 165, 0, 0.45)',
-    shadowColor: C.gold, shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15, shadowRadius: 8, elevation: 3,
+    backgroundColor: '#111216', borderRadius: 20, padding: 20, marginBottom: 24,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.14, shadowRadius: 12, elevation: 4,
   },
   overviewTop: { alignItems: 'center', marginBottom: 18 },
-  netWorthLabel: { fontSize: 11, color: '#8E8E93', fontWeight: '800', letterSpacing: 1.8, textTransform: 'uppercase', marginBottom: 6 },
-  netWorthValue: { fontSize: 32, fontWeight: '800', letterSpacing: 0.3 },
-  overviewGrid: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 1, borderTopColor: 'rgba(240, 165, 0, 0.25)', paddingTop: 16 },
-  overviewItem: { width: '50%', marginBottom: 14 },
-  overviewLabel: { fontSize: 11, color: '#8E8E93', fontWeight: '600', marginBottom: 4 },
-  overviewAmount: { fontSize: 15, fontWeight: '700' },
+  netWorthLabel: { fontSize: 11, color: '#9CA3AF', fontWeight: '800', letterSpacing: 1.6, textTransform: 'uppercase', marginBottom: 6 },
+  netWorthValue: { fontSize: 34, fontWeight: '800', letterSpacing: -0.5 },
+  overviewGrid: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 1, borderTopColor: 'rgba(255, 255, 255, 0.12)', paddingTop: 16 },
+  overviewItem: { width: '50%', marginBottom: 12 },
+  overviewLabel: { fontSize: 11.5, color: '#9CA3AF', fontWeight: '600', marginBottom: 4 },
+  overviewAmount: { fontSize: 16, fontWeight: '700' },
   
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, marginTop: 8 },
-  sectionTitle: { fontSize: 11, fontWeight: '800', color: '#8E8E93', letterSpacing: 1.8, textTransform: 'uppercase', marginBottom: 12 },
+  sectionTitle: { fontSize: 11, fontWeight: '800', color: '#6B7280', letterSpacing: 1.6, textTransform: 'uppercase', marginBottom: 12 },
   
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 16 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 12 },
   catCard: { 
-    width: '48%', backgroundColor: 'rgba(255, 255, 255, 0.035)', padding: 16, borderRadius: 16, 
-    alignItems: 'center', marginBottom: 12, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15, shadowRadius: 6, elevation: 2,
+    width: '48%', backgroundColor: '#FFFFFF', padding: 16, borderRadius: 16, 
+    alignItems: 'center', marginBottom: 12, borderWidth: 1, borderColor: '#E5E7EB',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04, shadowRadius: 4, elevation: 1,
   },
-  iconBg: { width: 44, height: 44, borderRadius: 13, borderWidth: 1, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
-  catLabel: { fontSize: 13.5, color: C.white, fontWeight: '700', textAlign: 'center', letterSpacing: 0.2 },
+  iconBg: { width: 46, height: 46, borderRadius: 14, backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  catLabel: { fontSize: 13.5, color: '#111216', fontWeight: '700', textAlign: 'center', letterSpacing: 0.1 },
   
   activityCard: { 
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.035)', padding: 16, borderRadius: 16, marginBottom: 12,
-    borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)'
+    backgroundColor: '#FFFFFF', padding: 16, borderRadius: 16, marginBottom: 12,
+    borderWidth: 1, borderColor: '#E5E7EB'
   },
   activityLeft: { flex: 1 },
-  activityTitle: { fontSize: 14, color: C.white, fontWeight: '700', marginBottom: 4 },
-  activityDate: { fontSize: 11, color: '#8E8E93' },
-  activityAmount: { fontSize: 14, color: C.white, fontWeight: '700' },
+  activityTitle: { fontSize: 14, color: '#111216', fontWeight: '700', marginBottom: 4 },
+  activityDate: { fontSize: 11, color: '#6B7280' },
+  activityAmount: { fontSize: 14, color: '#111216', fontWeight: '700' },
   
-  noDataText: { color: '#8E8E93', textAlign: 'center', padding: 20, fontSize: 13 },
+  noDataText: { color: '#6B7280', textAlign: 'center', padding: 20, fontSize: 13 },
   
   recycleBinCard: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255, 255, 255, 0.035)',
-    padding: 14, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)',
-    marginTop: 8, marginBottom: 12,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15, shadowRadius: 6, elevation: 2,
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF',
+    padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB',
+    marginTop: 6, marginBottom: 16,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04, shadowRadius: 4, elevation: 1,
   },
   recycleBinTextContainer: { flex: 1, marginLeft: 14 },
-  recycleBinTitle: { fontSize: 14.5, color: C.white, fontWeight: '700', marginBottom: 2, letterSpacing: 0.2 },
-  recycleBinDesc: { fontSize: 12, color: '#8E8E93' }
+  recycleBinTitle: { fontSize: 14.5, color: '#111216', fontWeight: '700', marginBottom: 2 },
+  recycleBinDesc: { fontSize: 12, color: '#6B7280' }
 });
