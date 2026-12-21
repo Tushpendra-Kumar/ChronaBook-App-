@@ -2,18 +2,17 @@ import React, { useContext, useState, useCallback, useMemo } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, SafeAreaView,
   TextInput, Modal, ActivityIndicator, Alert, Platform,
-  Linking, FlatList, KeyboardAvoidingView, ScrollView
+  Linking, FlatList, KeyboardAvoidingView, ScrollView, StatusBar
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { C } from '../../../constants/theme';
 import {
   ChevronLeft, Plus, Search, X, Music, Star, ExternalLink,
   Edit3, Trash2, ChevronDown, Filter, ArrowUpDown, CheckCircle,
-  List, Heart, BookOpen, Globe, Clock, ChevronRight
+  List, ChevronRight
 } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
-import ParticleBackground from '../../../components/ParticleBackground';
 import SecurityFooter from '../../../components/SecurityFooter';
 import { getMusic, addMusic, updateMusic, deleteMusic } from '../../../services/personalDataService';
 
@@ -97,7 +96,7 @@ const SongFormModal = ({ visible, editing, onClose, onSave }) => {
       <Text style={fm.label}>{label}</Text>
       <TextInput
         style={[fm.input, errors[fkey]&&fm.inputErr, multiline&&{height:80,textAlignVertical:'top'}]}
-        placeholder={placeholder} placeholderTextColor={C.textMuted}
+        placeholder={placeholder} placeholderTextColor="#9CA3AF"
         value={form[fkey]} onChangeText={v=>f(fkey,v)}
         keyboardType={keyboard||'default'} autoCapitalize="none" autoCorrect={false}
         multiline={!!multiline} maxLength={maxLen}
@@ -107,13 +106,13 @@ const SongFormModal = ({ visible, editing, onClose, onSave }) => {
   );
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" transparent statusBarTranslucent onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':'height'} style={{flex:1}}>
         <View style={fm.overlay}>
           <View style={fm.sheet}>
             <View style={fm.header}>
               <Text style={fm.headerTitle}>{editing ? 'Edit Song' : 'Add Song'}</Text>
-              <TouchableOpacity onPress={onClose}><X color={C.white} size={22}/></TouchableOpacity>
+              <TouchableOpacity onPress={onClose}><X color="#111216" size={22}/></TouchableOpacity>
             </View>
             <ScrollView contentContainerStyle={{padding:16,paddingBottom:40}} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
               <Text style={fm.req}>* Required</Text>
@@ -126,7 +125,7 @@ const SongFormModal = ({ visible, editing, onClose, onSave }) => {
               <Field label="Song / Source URL (optional)" fkey="url" placeholder="https://youtube.com/..." maxLen={500}/>
               <Field label="Personal Notes" fkey="notes" placeholder="e.g. Workout playlist" multiline maxLen={300}/>
               <TouchableOpacity style={[fm.saveBtn, saving&&{opacity:0.6}]} onPress={handleSave} disabled={saving}>
-                {saving ? <ActivityIndicator color={C.black} size="small"/> : <CheckCircle color={C.black} size={18}/>}
+                {saving ? <ActivityIndicator color="#FFFFFF" size="small"/> : <CheckCircle color="#FFFFFF" size={18}/>}
                 <Text style={fm.saveBtnText}>{saving ? 'Saving...' : editing ? 'Update Song' : 'Save Song'}</Text>
               </TouchableOpacity>
             </ScrollView>
@@ -183,22 +182,21 @@ const PlaylistModal = ({ visible, onClose, playlists, songs, userId, onPlaylists
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" transparent statusBarTranslucent onRequestClose={onClose}>
       <View style={pl.overlay}>
         <View style={pl.sheet}>
           <View style={pl.header}>
-            <TouchableOpacity onPress={()=>setActivePl(null)} style={{opacity:activePl?1:0}}><ChevronLeft color={C.white} size={22}/></TouchableOpacity>
+            <TouchableOpacity onPress={()=>setActivePl(null)} style={{opacity:activePl?1:0}}><ChevronLeft color="#111216" size={22}/></TouchableOpacity>
             <Text style={pl.headerTitle}>{activePl ? activePl.name : 'My Playlists'}</Text>
-            <TouchableOpacity onPress={onClose}><X color={C.white} size={22}/></TouchableOpacity>
+            <TouchableOpacity onPress={onClose}><X color="#111216" size={22}/></TouchableOpacity>
           </View>
 
           {!activePl ? (
             <ScrollView contentContainerStyle={{padding:16,paddingBottom:40}} showsVerticalScrollIndicator={false}>
-              {/* Create new */}
               <View style={pl.createRow}>
-                <TextInput style={pl.createInput} placeholder="New playlist name..." placeholderTextColor={C.textMuted} value={newName} onChangeText={setNewName} maxLength={60}/>
+                <TextInput style={pl.createInput} placeholder="New playlist name..." placeholderTextColor="#9CA3AF" value={newName} onChangeText={setNewName} maxLength={60}/>
                 <TouchableOpacity style={pl.createBtn} onPress={handleCreate} disabled={creating}>
-                  <Plus color={C.black} size={18}/>
+                  <Plus color="#FFFFFF" size={18}/>
                 </TouchableOpacity>
               </View>
 
@@ -206,15 +204,15 @@ const PlaylistModal = ({ visible, onClose, playlists, songs, userId, onPlaylists
                 <View style={pl.emptyWrap}><Text style={pl.emptyText}>No playlists yet. Create one above.</Text></View>
               ) : playlists.map(p => (
                 <TouchableOpacity key={p.id} style={pl.plCard} onPress={()=>setActivePl(p)}>
-                  <View style={pl.plIconWrap}><List color={C.gold} size={18}/></View>
+                  <View style={pl.plIconWrap}><List color="#111216" size={18}/></View>
                   <View style={{flex:1}}>
                     <Text style={pl.plName}>{p.name}</Text>
                     <Text style={pl.plCount}>{p.songIds.length} song{p.songIds.length!==1?'s':''}</Text>
                   </View>
-                  <View style={{flexDirection:'row',gap:8}}>
-                    {Platform.OS==='web'&&<TouchableOpacity onPress={()=>handleRenamePl(p)} style={pl.plAction}><Edit3 color={C.gold} size={15}/></TouchableOpacity>}
-                    <TouchableOpacity onPress={()=>handleDeletePl(p)} style={pl.plAction}><Trash2 color="#EF4444" size={15}/></TouchableOpacity>
-                    <ChevronRight color={C.textMuted} size={16}/>
+                  <View style={{flexDirection:'row',gap:8,alignItems:'center'}}>
+                    {Platform.OS==='web'&&<TouchableOpacity onPress={()=>handleRenamePl(p)} style={pl.plAction}><Edit3 color="#111216" size={15}/></TouchableOpacity>}
+                    <TouchableOpacity onPress={()=>handleDeletePl(p)} style={pl.plAction}><Trash2 color="#DC2626" size={15}/></TouchableOpacity>
+                    <ChevronRight color="#9CA3AF" size={16}/>
                   </View>
                 </TouchableOpacity>
               ))}
@@ -227,7 +225,7 @@ const PlaylistModal = ({ visible, onClose, playlists, songs, userId, onPlaylists
                 return (
                   <TouchableOpacity key={song.id} style={pl.songRow} onPress={()=>toggleSongInPl(activePl,song.id)}>
                     <View style={[pl.checkbox, inPl&&pl.checkboxOn]}>
-                      {inPl && <CheckCircle color={C.black} size={14}/>}
+                      {inPl && <CheckCircle color="#FFFFFF" size={14}/>}
                     </View>
                     <View style={{flex:1}}>
                       <Text style={pl.songTitle} numberOfLines={1}>{song.title}</Text>
@@ -244,17 +242,16 @@ const PlaylistModal = ({ visible, onClose, playlists, songs, userId, onPlaylists
   );
 };
 
-// ── Song Card ─────────────────────────────────────────────────────────────────
 const SongCard = ({ item, onOpen, onEdit, onDelete, onFavorite }) => (
   <View style={s.card}>
     <View style={s.cardTop}>
-      <View style={s.cardIcon}><Music color={C.gold} size={22}/></View>
+      <View style={s.cardIcon}><Music color="#111216" size={21}/></View>
       <View style={{flex:1}}>
         <Text style={s.cardTitle} numberOfLines={1}>{item.title}</Text>
         <Text style={s.cardArtist} numberOfLines={1}>{item.artist||'Unknown Artist'}</Text>
       </View>
       <TouchableOpacity onPress={()=>onFavorite(item)} style={s.starBtn}>
-        <Star color={item.favorite?C.gold:C.textMuted} size={18} fill={item.favorite?C.gold:'none'}/>
+        <Star color={item.favorite?'#111216':'#9CA3AF'} size={18} fill={item.favorite?'#111216':'none'}/>
       </TouchableOpacity>
     </View>
 
@@ -270,20 +267,21 @@ const SongCard = ({ item, onOpen, onEdit, onDelete, onFavorite }) => (
     <View style={s.cardActions}>
       {item.url ? (
         <TouchableOpacity style={s.openBtn} onPress={()=>onOpen(item)}>
-          <ExternalLink color={C.black} size={14}/>
+          <ExternalLink color="#FFFFFF" size={14}/>
           <Text style={s.openBtnText}>Open Source</Text>
         </TouchableOpacity>
       ) : (
         <View style={s.openBtnGhost}><Text style={s.openBtnGhostText}>No Source URL</Text></View>
       )}
-      <TouchableOpacity style={s.iconBtn} onPress={()=>onEdit(item)}><Edit3 color={C.gold} size={16}/></TouchableOpacity>
-      <TouchableOpacity style={s.iconBtn} onPress={()=>onDelete(item)}><Trash2 color="#EF4444" size={16}/></TouchableOpacity>
+      <TouchableOpacity style={s.iconBtn} onPress={()=>onEdit(item)}><Edit3 color="#111216" size={16}/></TouchableOpacity>
+      <TouchableOpacity style={[s.iconBtn, {backgroundColor:'#FEF2F2',borderColor:'#FECACA'}]} onPress={()=>onDelete(item)}><Trash2 color="#DC2626" size={16}/></TouchableOpacity>
     </View>
   </View>
 );
 
-// ── MAIN SCREEN ───────────────────────────────────────────────────────────────
 export default function MyMusicAdvancedScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
   const [songs, setSongs]       = useState([]);
   const [playlists, setPlaylists] = useState([]);
@@ -384,78 +382,70 @@ export default function MyMusicAdvancedScreen({ navigation }) {
 
   return (
     <SafeAreaView style={s.safe}>
-      <ParticleBackground/>
-
-      {/* HEADER */}
-      <View style={s.header}>
-        <View style={{width:28}}/>
+      <View style={[s.header, { paddingTop: topInset + 10 }]}>
+        <View style={{width:52}}/>
         <Text style={s.headerTitle}>My Music — Advanced</Text>
-        <View style={{flexDirection:'row',gap:4}}>
-          <TouchableOpacity style={s.headerIconBtn} onPress={()=>setPlaylistModal(true)}><List color={C.gold} size={22}/></TouchableOpacity>
-          <TouchableOpacity style={s.headerIconBtn} onPress={()=>{setEditing(null);setModalVisible(true);}}><Plus color={C.gold} size={24}/></TouchableOpacity>
+        <View style={{flexDirection:'row',gap:6}}>
+          <TouchableOpacity style={s.headerIconBtn} onPress={()=>setPlaylistModal(true)}><List color="#111216" size={21}/></TouchableOpacity>
+          <TouchableOpacity style={s.headerIconBtn} onPress={()=>{setEditing(null);setModalVisible(true);}}><Plus color="#111216" size={23}/></TouchableOpacity>
         </View>
       </View>
 
-      {/* SEARCH */}
       <View style={s.searchWrap}>
         <View style={s.searchBar}>
-          <Search color={C.textMuted} size={18}/>
-          <TextInput style={s.searchInput} placeholder="Search songs, artists or albums..." placeholderTextColor={C.textMuted} value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false}/>
-          {search ? <TouchableOpacity onPress={()=>setSearch('')}><X color={C.textMuted} size={16}/></TouchableOpacity> : null}
+          <Search color="#6B7280" size={18}/>
+          <TextInput style={s.searchInput} placeholder="Search songs, artists or albums..." placeholderTextColor="#9CA3AF" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false}/>
+          {search ? <TouchableOpacity onPress={()=>setSearch('')}><X color="#6B7280" size={16}/></TouchableOpacity> : null}
         </View>
 
-        {/* Controls row */}
         <View style={s.controlRow}>
           <TouchableOpacity style={s.ctrlBtn} onPress={()=>{setShowFilter(p=>!p);setShowSort(false);}}>
-            <Filter color={C.gold} size={13}/>
+            <Filter color="#111216" size={13}/>
             <Text style={s.ctrlText} numberOfLines={1}>{filter}</Text>
-            <ChevronDown color={C.gold} size={11}/>
+            <ChevronDown color="#6B7280" size={11}/>
           </TouchableOpacity>
           <TouchableOpacity style={s.ctrlBtn} onPress={()=>{setShowSort(p=>!p);setShowFilter(false);}}>
-            <ArrowUpDown color={C.gold} size={13}/>
+            <ArrowUpDown color="#111216" size={13}/>
             <Text style={s.ctrlText} numberOfLines={1}>{SORT_OPTIONS.find(o=>o.key===sort)?.label}</Text>
-            <ChevronDown color={C.gold} size={11}/>
+            <ChevronDown color="#6B7280" size={11}/>
           </TouchableOpacity>
           <Text style={s.countText}>{displayed.length} song{displayed.length!==1?'s':''}</Text>
         </View>
 
-        {/* Filter dropdown */}
         {showFilter && (
           <View style={s.dropdown}>
             <ScrollView style={{maxHeight:220}} showsVerticalScrollIndicator={false}>
               {FILTER_OPTS.map(opt=>(
                 <TouchableOpacity key={opt} style={s.dropOpt} onPress={()=>{setFilter(opt);setShowFilter(false);}}>
-                  <Text style={[s.dropText, filter===opt&&{color:C.gold,fontWeight:'700'}]}>{opt}</Text>
-                  {filter===opt&&<CheckCircle color={C.gold} size={14}/>}
+                  <Text style={[s.dropText, filter===opt&&{color:'#111216',fontWeight:'700'}]}>{opt}</Text>
+                  {filter===opt&&<CheckCircle color="#111216" size={14}/>}
                 </TouchableOpacity>
               ))}
             </ScrollView>
           </View>
         )}
-        {/* Sort dropdown */}
         {showSort && (
           <View style={s.dropdown}>
             {SORT_OPTIONS.map(o=>(
               <TouchableOpacity key={o.key} style={s.dropOpt} onPress={()=>{setSort(o.key);setShowSort(false);}}>
-                <Text style={[s.dropText, sort===o.key&&{color:C.gold,fontWeight:'700'}]}>{o.label}</Text>
-                {sort===o.key&&<CheckCircle color={C.gold} size={14}/>}
+                <Text style={[s.dropText, sort===o.key&&{color:'#111216',fontWeight:'700'}]}>{o.label}</Text>
+                {sort===o.key&&<CheckCircle color="#111216" size={14}/>}
               </TouchableOpacity>
             ))}
           </View>
         )}
       </View>
 
-      {/* CONTENT */}
       {loading ? (
-        <View style={s.center}><ActivityIndicator color={C.gold} size="large"/></View>
+        <View style={s.center}><ActivityIndicator color="#111216" size="large"/></View>
       ) : songs.length === 0 ? (
         <ScrollView contentContainerStyle={{flexGrow:1}}>
           <View style={s.emptyWrap}>
-            <Music color={C.textMuted} size={56}/>
+            <Music color="#9CA3AF" size={52}/>
             <Text style={s.emptyTitle}>No songs added yet</Text>
             <Text style={s.emptySub}>Save your favourite songs and keep your personal music collection organized.</Text>
             <TouchableOpacity style={s.emptyBtn} onPress={()=>{setEditing(null);setModalVisible(true);}}>
-              <Plus color={C.black} size={18}/><Text style={s.emptyBtnText}>Add Song</Text>
+              <Plus color="#FFFFFF" size={18}/><Text style={s.emptyBtnText}>Add Song</Text>
             </TouchableOpacity>
           </View>
           <SecurityFooter/>
@@ -463,11 +453,11 @@ export default function MyMusicAdvancedScreen({ navigation }) {
       ) : displayed.length === 0 ? (
         <ScrollView contentContainerStyle={{flexGrow:1}}>
           <View style={s.emptyWrap}>
-            <Search color={C.textMuted} size={48}/>
+            <Search color="#9CA3AF" size={44}/>
             <Text style={s.emptyTitle}>No songs found</Text>
             <Text style={s.emptySub}>Try a different keyword or reset the filter.</Text>
             <TouchableOpacity style={s.emptyBtn} onPress={resetFilters}>
-              <X color={C.black} size={16}/><Text style={s.emptyBtnText}>Clear Filter</Text>
+              <X color="#FFFFFF" size={16}/><Text style={s.emptyBtnText}>Clear Filter</Text>
             </TouchableOpacity>
           </View>
           <SecurityFooter/>
@@ -486,96 +476,90 @@ export default function MyMusicAdvancedScreen({ navigation }) {
         />
       )}
 
-      {/* ADD/EDIT MODAL */}
       <SongFormModal visible={modalVisible} editing={editing} onClose={()=>{setModalVisible(false);setEditing(null);}} onSave={handleSave}/>
-
-      {/* PLAYLIST MODAL */}
       <PlaylistModal visible={playlistModal} onClose={()=>setPlaylistModal(false)} playlists={playlists} songs={songs} userId={user?.user_id} onPlaylistsChange={setPlaylists}/>
     </SafeAreaView>
   );
 }
 
-// ── Styles ────────────────────────────────────────────────────────────────────
 const s = StyleSheet.create({
-  safe:{flex:1,backgroundColor:'#06080D'},
-  header:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:16,paddingVertical:14,borderBottomWidth:1,borderBottomColor:C.border,backgroundColor:'rgba(5,5,5,0.9)'},
-  headerTitle:{fontSize:16,fontWeight:'700',color:C.white,flex:1,textAlign:'center'},
+  safe:{flex:1,backgroundColor:'#F5F5F7'},
+  header:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:16,paddingBottom:12,borderBottomWidth:1,borderBottomColor:'#E5E7EB',backgroundColor:'#FFFFFF'},
+  headerTitle:{fontSize:16.5,fontWeight:'800',color:'#111216',flex:1,textAlign:'center'},
   backBtn:{padding:4}, headerIconBtn:{padding:4},
 
-  searchWrap:{paddingHorizontal:14,paddingTop:12,paddingBottom:4,zIndex:20},
-  searchBar:{flexDirection:'row',alignItems:'center',gap:10,backgroundColor:C.card,borderRadius:12,borderWidth:1,borderColor:C.border,paddingHorizontal:14,height:46,marginBottom:8},
-  searchInput:{flex:1,color:C.white,fontSize:14,...Platform.select({web:{outlineStyle:'none'}})},
+  searchWrap:{paddingHorizontal:16,paddingTop:12,paddingBottom:6,zIndex:20},
+  searchBar:{flexDirection:'row',alignItems:'center',gap:10,backgroundColor:'#FFFFFF',borderRadius:12,borderWidth:1,borderColor:'#E5E7EB',paddingHorizontal:14,height:46,marginBottom:8},
+  searchInput:{flex:1,color:'#111216',fontSize:14,...Platform.select({web:{outlineStyle:'none'}})},
 
   controlRow:{flexDirection:'row',alignItems:'center',gap:8},
-  ctrlBtn:{flexDirection:'row',alignItems:'center',gap:4,backgroundColor:C.card,borderRadius:20,borderWidth:1,borderColor:C.border,paddingHorizontal:10,paddingVertical:7,maxWidth:160},
-  ctrlText:{fontSize:12,color:C.white,flexShrink:1},
-  countText:{marginLeft:'auto',fontSize:12,color:C.textMuted},
+  ctrlBtn:{flexDirection:'row',alignItems:'center',gap:4,backgroundColor:'#FFFFFF',borderRadius:20,borderWidth:1,borderColor:'#E5E7EB',paddingHorizontal:11,paddingVertical:7,maxWidth:160},
+  ctrlText:{fontSize:12,color:'#111216',fontWeight:'600',flexShrink:1},
+  countText:{marginLeft:'auto',fontSize:12,color:'#6B7280',fontWeight:'600'},
 
-  dropdown:{position:'absolute',top:90,left:0,right:0,zIndex:100,backgroundColor:'rgba(10,10,10,0.98)',borderRadius:10,borderWidth:1,borderColor:C.border,overflow:'hidden'},
-  dropOpt:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',paddingVertical:12,paddingHorizontal:16,borderBottomWidth:1,borderBottomColor:C.border},
-  dropText:{fontSize:14,color:C.white},
+  dropdown:{position:'absolute',top:100,left:16,right:16,zIndex:100,backgroundColor:'#FFFFFF',borderRadius:12,borderWidth:1,borderColor:'#E5E7EB',overflow:'hidden',shadowColor:'#000',shadowOffset:{width:0,height:6},shadowOpacity:0.1,shadowRadius:12,elevation:6},
+  dropOpt:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',paddingVertical:12,paddingHorizontal:16,borderBottomWidth:1,borderBottomColor:'#F3F4F6'},
+  dropText:{fontSize:14,color:'#111216'},
 
-  list:{padding:14,paddingBottom:20},
-  card:{backgroundColor:C.card,borderRadius:14,borderWidth:1,borderColor:C.border,padding:14,marginBottom:10},
+  list:{padding:16,paddingBottom:20},
+  card:{backgroundColor:'#FFFFFF',borderRadius:16,borderWidth:1,borderColor:'#E5E7EB',padding:15,marginBottom:10},
   cardTop:{flexDirection:'row',alignItems:'center',gap:12,marginBottom:8},
-  cardIcon:{width:42,height:42,borderRadius:12,backgroundColor:'rgba(240,165,0,0.12)',justifyContent:'center',alignItems:'center'},
-  cardTitle:{fontSize:15,fontWeight:'700',color:C.white},
-  cardArtist:{fontSize:12,color:C.gold,marginTop:2},
+  cardIcon:{width:42,height:42,borderRadius:12,backgroundColor:'#F2F2F7',justifyContent:'center',alignItems:'center'},
+  cardTitle:{fontSize:15.5,fontWeight:'700',color:'#111216'},
+  cardArtist:{fontSize:12.5,color:'#6B7280',marginTop:2},
   starBtn:{padding:4},
   cardMeta:{flexDirection:'row',flexWrap:'wrap',gap:6,marginBottom:8},
-  metaPill:{backgroundColor:'rgba(240,165,0,0.1)',borderRadius:6,borderWidth:1,borderColor:'rgba(240,165,0,0.25)',paddingHorizontal:8,paddingVertical:3},
-  metaText:{fontSize:11,color:C.gold,fontWeight:'600'},
-  cardNotes:{fontSize:13,color:C.textMuted,marginBottom:8,lineHeight:18},
+  metaPill:{backgroundColor:'#F2F2F7',borderRadius:6,borderWidth:1,borderColor:'#E5E7EB',paddingHorizontal:8,paddingVertical:3},
+  metaText:{fontSize:11,color:'#111216',fontWeight:'600'},
+  cardNotes:{fontSize:13,color:'#6B7280',marginBottom:8,lineHeight:18},
   cardActions:{flexDirection:'row',alignItems:'center',gap:8},
-  openBtn:{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,backgroundColor:C.gold,borderRadius:8,paddingVertical:9},
-  openBtnText:{color:C.black,fontWeight:'700',fontSize:13},
-  openBtnGhost:{flex:1,borderRadius:8,paddingVertical:9,borderWidth:1,borderColor:C.border,alignItems:'center'},
-  openBtnGhostText:{fontSize:12,color:C.textMuted},
-  iconBtn:{width:40,height:40,borderRadius:8,backgroundColor:'rgba(255,255,255,0.05)',borderWidth:1,borderColor:C.border,justifyContent:'center',alignItems:'center'},
+  openBtn:{flex:1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,backgroundColor:'#111216',borderRadius:10,paddingVertical:10},
+  openBtnText:{color:'#FFFFFF',fontWeight:'700',fontSize:13},
+  openBtnGhost:{flex:1,borderRadius:10,paddingVertical:10,borderWidth:1,borderColor:'#E5E7EB',backgroundColor:'#F5F5F7',alignItems:'center'},
+  openBtnGhostText:{fontSize:12,color:'#6B7280'},
+  iconBtn:{width:40,height:40,borderRadius:10,backgroundColor:'#F2F2F7',borderWidth:1,borderColor:'#E5E7EB',justifyContent:'center',alignItems:'center'},
 
   center:{flex:1,justifyContent:'center',alignItems:'center'},
   emptyWrap:{flex:1,alignItems:'center',justifyContent:'center',paddingHorizontal:32,paddingVertical:60},
-  emptyTitle:{fontSize:18,fontWeight:'700',color:C.white,marginTop:16,marginBottom:8},
-  emptySub:{fontSize:14,color:C.textMuted,textAlign:'center',lineHeight:22,marginBottom:24},
-  emptyBtn:{flexDirection:'row',alignItems:'center',gap:8,backgroundColor:C.gold,borderRadius:10,paddingHorizontal:20,paddingVertical:12},
-  emptyBtnText:{color:C.black,fontWeight:'700',fontSize:14},
+  emptyTitle:{fontSize:18,fontWeight:'700',color:'#111216',marginTop:14,marginBottom:6},
+  emptySub:{fontSize:14,color:'#6B7280',textAlign:'center',lineHeight:20,marginBottom:22},
+  emptyBtn:{flexDirection:'row',alignItems:'center',gap:8,backgroundColor:'#111216',borderRadius:12,paddingHorizontal:22,paddingVertical:12},
+  emptyBtnText:{color:'#FFFFFF',fontWeight:'700',fontSize:14.5},
 });
 
-// ── Form Modal styles ─────────────────────────────────────────────────────────
 const fm = StyleSheet.create({
-  overlay:{flex:1,backgroundColor:'rgba(0,0,0,0.75)',justifyContent:'flex-end'},
-  sheet:{backgroundColor:'#0A0A0A',borderTopLeftRadius:20,borderTopRightRadius:20,borderWidth:1,borderColor:C.border,maxHeight:'92%'},
-  header:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',padding:18,borderBottomWidth:1,borderBottomColor:C.border},
-  headerTitle:{fontSize:17,fontWeight:'700',color:C.white},
-  req:{fontSize:12,color:C.textMuted,marginBottom:6},
-  label:{fontSize:13,color:C.textMuted,marginTop:14,marginBottom:6,fontWeight:'600'},
-  input:{backgroundColor:'rgba(255,255,255,0.06)',borderRadius:10,borderWidth:1,borderColor:C.border,paddingHorizontal:14,paddingVertical:12,color:C.white,fontSize:14,...Platform.select({web:{outlineStyle:'none'}})},
-  inputErr:{borderColor:'#EF4444'},
-  errText:{color:'#EF4444',fontSize:12,marginTop:4},
-  saveBtn:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10,backgroundColor:C.gold,borderRadius:12,paddingVertical:15,marginTop:20},
-  saveBtnText:{color:C.black,fontWeight:'800',fontSize:15},
+  overlay:{flex:1,backgroundColor:'rgba(17,18,22,0.55)',justifyContent:'flex-end'},
+  sheet:{backgroundColor:'#FFFFFF',borderTopLeftRadius:22,borderTopRightRadius:22,maxHeight:'92%'},
+  header:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',padding:18,borderBottomWidth:1,borderBottomColor:'#E5E7EB'},
+  headerTitle:{fontSize:18,fontWeight:'800',color:'#111216'},
+  req:{fontSize:12,color:'#6B7280',marginBottom:4},
+  label:{fontSize:12.5,color:'#6B7280',marginTop:14,marginBottom:6,fontWeight:'700'},
+  input:{backgroundColor:'#F5F5F7',borderRadius:12,borderWidth:1,borderColor:'#E5E7EB',paddingHorizontal:14,paddingVertical:12,color:'#111216',fontSize:14,...Platform.select({web:{outlineStyle:'none'}})},
+  inputErr:{borderColor:'#DC2626'},
+  errText:{color:'#DC2626',fontSize:12,marginTop:4,fontWeight:'600'},
+  saveBtn:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,backgroundColor:'#111216',borderRadius:13,paddingVertical:15,marginTop:22},
+  saveBtnText:{color:'#FFFFFF',fontWeight:'700',fontSize:15.5},
 });
 
-// ── Playlist Modal styles ─────────────────────────────────────────────────────
 const pl = StyleSheet.create({
-  overlay:{flex:1,backgroundColor:'rgba(0,0,0,0.75)',justifyContent:'flex-end'},
-  sheet:{backgroundColor:'#0A0A0A',borderTopLeftRadius:20,borderTopRightRadius:20,borderWidth:1,borderColor:C.border,maxHeight:'88%'},
-  header:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',padding:18,borderBottomWidth:1,borderBottomColor:C.border},
-  headerTitle:{fontSize:17,fontWeight:'700',color:C.white},
+  overlay:{flex:1,backgroundColor:'rgba(17,18,22,0.55)',justifyContent:'flex-end'},
+  sheet:{backgroundColor:'#FFFFFF',borderTopLeftRadius:22,borderTopRightRadius:22,maxHeight:'88%'},
+  header:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',padding:18,borderBottomWidth:1,borderBottomColor:'#E5E7EB'},
+  headerTitle:{fontSize:17,fontWeight:'800',color:'#111216'},
   createRow:{flexDirection:'row',gap:10,marginBottom:16},
-  createInput:{flex:1,backgroundColor:'rgba(255,255,255,0.06)',borderRadius:10,borderWidth:1,borderColor:C.border,paddingHorizontal:14,paddingVertical:12,color:C.white,fontSize:14},
-  createBtn:{width:46,height:46,borderRadius:10,backgroundColor:C.gold,justifyContent:'center',alignItems:'center'},
+  createInput:{flex:1,backgroundColor:'#F5F5F7',borderRadius:12,borderWidth:1,borderColor:'#E5E7EB',paddingHorizontal:14,paddingVertical:12,color:'#111216',fontSize:14},
+  createBtn:{width:46,height:46,borderRadius:12,backgroundColor:'#111216',justifyContent:'center',alignItems:'center'},
   emptyWrap:{paddingVertical:30,alignItems:'center'},
-  emptyText:{color:C.textMuted,fontSize:14,textAlign:'center'},
-  plCard:{flexDirection:'row',alignItems:'center',backgroundColor:'rgba(255,255,255,0.04)',borderRadius:12,borderWidth:1,borderColor:C.border,padding:14,marginBottom:8,gap:12},
-  plIconWrap:{width:38,height:38,borderRadius:10,backgroundColor:'rgba(240,165,0,0.1)',justifyContent:'center',alignItems:'center'},
-  plName:{fontSize:15,fontWeight:'700',color:C.white},
-  plCount:{fontSize:12,color:C.textMuted,marginTop:2},
+  emptyText:{color:'#6B7280',fontSize:14,textAlign:'center'},
+  plCard:{flexDirection:'row',alignItems:'center',backgroundColor:'#F5F5F7',borderRadius:14,borderWidth:1,borderColor:'#E5E7EB',padding:14,marginBottom:8,gap:12},
+  plIconWrap:{width:38,height:38,borderRadius:10,backgroundColor:'#FFFFFF',borderWidth:1,borderColor:'#E5E7EB',justifyContent:'center',alignItems:'center'},
+  plName:{fontSize:15,fontWeight:'700',color:'#111216'},
+  plCount:{fontSize:12,color:'#6B7280',marginTop:2},
   plAction:{padding:4},
-  sectionLabel:{fontSize:11,color:C.textMuted,fontWeight:'700',letterSpacing:0.8,marginBottom:10},
-  songRow:{flexDirection:'row',alignItems:'center',gap:12,paddingVertical:10,borderBottomWidth:1,borderBottomColor:C.border},
-  checkbox:{width:24,height:24,borderRadius:6,borderWidth:1.5,borderColor:C.border,justifyContent:'center',alignItems:'center'},
-  checkboxOn:{backgroundColor:C.gold,borderColor:C.gold},
-  songTitle:{fontSize:14,fontWeight:'600',color:C.white},
-  songArtist:{fontSize:12,color:C.textMuted,marginTop:1},
+  sectionLabel:{fontSize:11,color:'#6B7280',fontWeight:'800',letterSpacing:0.8,marginBottom:10},
+  songRow:{flexDirection:'row',alignItems:'center',gap:12,paddingVertical:10,borderBottomWidth:1,borderBottomColor:'#F3F4F6'},
+  checkbox:{width:24,height:24,borderRadius:6,borderWidth:1.5,borderColor:'#D1D5DB',justifyContent:'center',alignItems:'center'},
+  checkboxOn:{backgroundColor:'#111216',borderColor:'#111216'},
+  songTitle:{fontSize:14,fontWeight:'600',color:'#111216'},
+  songArtist:{fontSize:12,color:'#6B7280',marginTop:1},
 });

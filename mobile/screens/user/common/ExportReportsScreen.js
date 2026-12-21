@@ -2,17 +2,16 @@ import React, { useContext, useState, useCallback, useMemo } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   SafeAreaView, ActivityIndicator, TextInput, Platform,
-  RefreshControl, Switch, Alert
+  RefreshControl, Switch, Alert, StatusBar
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import { C } from '../../../constants/theme';
 import {
-  ChevronLeft, ChevronRight, ChevronDown, FileText, Download,
+  ChevronLeft, ChevronDown, FileText, Download,
   Trash2, Eye, Search, Clock, CheckCircle, AlertTriangle,
-  BarChart2, Filter, Plus, X
+  BarChart2, Plus, X
 } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
-import ParticleBackground from '../../../components/ParticleBackground';
 import SecurityFooter from '../../../components/SecurityFooter';
 import {
   REPORT_MODULES, generateReport, toCSV, toJSON, toHTML,
@@ -25,9 +24,9 @@ import { RANGES } from '../../../services/analyticsService';
 const SMART_RANGES = RANGES.filter(r => r !== 'Custom');
 const EXPORT_FORMATS = ['CSV', 'JSON', 'PDF'];
 
-// ── STEP: 'home' | 'configure' | 'preview' ──────────────────────────────────
-
 export default function ExportReportsScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
   const [step, setStep]         = useState('home');
 
@@ -214,24 +213,21 @@ export default function ExportReportsScreen({ navigation }) {
 
     return (
       <SafeAreaView style={s.safe}>
-        <ParticleBackground />
-        <View style={s.header}>
+        <View style={[s.header, { paddingTop: topInset + 10 }]}>
           <TouchableOpacity onPress={() => { setStep('configure'); setExportMsg(''); }} style={s.backBtn}>
-            <ChevronLeft color={C.white} size={28} />
+            <ChevronLeft color="#111216" size={26} />
           </TouchableOpacity>
           <Text style={s.headerTitle}>Report Preview</Text>
           <View style={{ width: 32 }} />
         </View>
 
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-          {/* Meta */}
           <View style={s.previewMeta}>
             <Text style={s.previewModLabel}>{report.moduleLabel}</Text>
             <Text style={s.previewRange}>{report.range} · {report.start} → {report.end}</Text>
             <Text style={s.previewGenAt}>Generated: {new Date(report.generatedAt).toLocaleString()}</Text>
           </View>
 
-          {/* Summary */}
           <View style={s.section}>
             <Text style={s.secTitle}>SUMMARY</Text>
             {Object.entries(report.summary || {}).map(([k, v]) => {
@@ -245,17 +241,14 @@ export default function ExportReportsScreen({ navigation }) {
             })}
           </View>
 
-          {/* Details */}
           {report.details?.length > 0 && (
             <View style={s.section}>
               <Text style={s.secTitle}>DETAILS ({report.details.length} records)</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={true}>
                 <View>
-                  {/* Header row */}
                   <View style={s.tableHeader}>
                     {cols.map(c => <Text key={c} style={s.tableHead}>{c}</Text>)}
                   </View>
-                  {/* Data rows */}
                   {report.details.slice(0, 50).map((row, i) => (
                     <View key={i} style={[s.tableRow, i%2===0&&s.tableRowAlt]}>
                       {cols.map(c => (
@@ -265,7 +258,7 @@ export default function ExportReportsScreen({ navigation }) {
                   ))}
                   {report.details.length > 50 && (
                     <View style={s.tableRow}>
-                      <Text style={[s.tableCell, {color:C.textMuted}]}>...and {report.details.length - 50} more records (exported in full)</Text>
+                      <Text style={[s.tableCell, {color:'#6B7280'}]}>...and {report.details.length - 50} more records (exported in full)</Text>
                     </View>
                   )}
                 </View>
@@ -275,21 +268,20 @@ export default function ExportReportsScreen({ navigation }) {
 
           {report.details?.length === 0 && (
             <View style={s.emptyState}>
-              <FileText color={C.textMuted} size={40} />
+              <FileText color="#9CA3AF" size={40} />
               <Text style={s.emptyTitle}>No records found</Text>
               <Text style={s.emptyDesc}>No data available for the selected module and period.</Text>
             </View>
           )}
 
-          {/* Export buttons */}
           <View style={s.section}>
             <Text style={s.secTitle}>EXPORT AS</Text>
             {exportMsg ? (
-              <View style={[s.exportMsg, { borderColor: exportMsg.includes('success') ? '#22C55E' : '#EF4444' }]}>
+              <View style={[s.exportMsg, { borderColor: exportMsg.includes('success') ? '#16A34A' : '#DC2626', backgroundColor: exportMsg.includes('success') ? '#F0FDF4' : '#FEF2F2' }]}>
                 {exportMsg.includes('success')
-                  ? <CheckCircle color="#22C55E" size={16} />
-                  : <AlertTriangle color="#EF4444" size={16} />}
-                <Text style={[s.exportMsgText, { color: exportMsg.includes('success') ? '#22C55E' : '#EF4444' }]}>{exportMsg}</Text>
+                  ? <CheckCircle color="#16A34A" size={16} />
+                  : <AlertTriangle color="#DC2626" size={16} />}
+                <Text style={[s.exportMsgText, { color: exportMsg.includes('success') ? '#16A34A' : '#DC2626' }]}>{exportMsg}</Text>
               </View>
             ) : null}
             <View style={s.exportBtnsRow}>
@@ -301,8 +293,8 @@ export default function ExportReportsScreen({ navigation }) {
                   disabled={!!exporting}
                 >
                   {exporting === fmt
-                    ? <ActivityIndicator color={C.black} size="small" />
-                    : <Download color={C.black} size={18} />}
+                    ? <ActivityIndicator color="#FFFFFF" size="small" />
+                    : <Download color="#FFFFFF" size={17} />}
                   <Text style={s.exportBtnText}>{fmt}</Text>
                 </TouchableOpacity>
               ))}
@@ -322,14 +314,12 @@ export default function ExportReportsScreen({ navigation }) {
     );
   }
 
-  // CONFIGURE STEP
   if (step === 'configure') {
     return (
       <SafeAreaView style={s.safe}>
-        <ParticleBackground />
-        <View style={s.header}>
+        <View style={[s.header, { paddingTop: topInset + 10 }]}>
           <TouchableOpacity onPress={() => setStep('home')} style={s.backBtn}>
-            <ChevronLeft color={C.white} size={28} />
+            <ChevronLeft color="#111216" size={26} />
           </TouchableOpacity>
           <Text style={s.headerTitle}>Create Report</Text>
           <View style={{ width: 32 }} />
@@ -337,40 +327,38 @@ export default function ExportReportsScreen({ navigation }) {
 
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
 
-          {/* Module picker */}
           <View style={s.section}>
             <Text style={s.secTitle}>SELECT MODULE</Text>
             <TouchableOpacity style={s.picker} onPress={() => setShowModulePicker(p=>!p)}>
-              <Text style={[s.pickerText, !selectedModule && { color: C.textMuted }]}>
+              <Text style={[s.pickerText, !selectedModule && { color: '#9CA3AF' }]}>
                 {selectedModule?.label || 'Choose a module...'}
               </Text>
-              <ChevronDown color={C.gold} size={16} />
+              <ChevronDown color="#111216" size={16} />
             </TouchableOpacity>
             {showModulePicker && (
               <View style={s.pickerMenu}>
                 {REPORT_MODULES.map(m => (
                   <TouchableOpacity key={m.key} style={s.pickerOpt} onPress={() => { setSelectedModule(m); setShowModulePicker(false); }}>
-                    <Text style={[s.pickerOptText, selectedModule?.key===m.key && { color: C.gold, fontWeight:'700' }]}>{m.label}</Text>
-                    {selectedModule?.key === m.key && <CheckCircle color={C.gold} size={16} />}
+                    <Text style={[s.pickerOptText, selectedModule?.key===m.key && { color: '#111216', fontWeight:'700' }]}>{m.label}</Text>
+                    {selectedModule?.key === m.key && <CheckCircle color="#111216" size={16} />}
                   </TouchableOpacity>
                 ))}
               </View>
             )}
           </View>
 
-          {/* Date range */}
           <View style={s.section}>
             <Text style={s.secTitle}>DATE RANGE</Text>
             <TouchableOpacity style={s.picker} onPress={() => setShowRangePicker(p=>!p)}>
               <Text style={s.pickerText}>{range}</Text>
-              <ChevronDown color={C.gold} size={16} />
+              <ChevronDown color="#111216" size={16} />
             </TouchableOpacity>
             {showRangePicker && (
               <View style={s.pickerMenu}>
                 {[...SMART_RANGES, 'Custom'].map(r => (
                   <TouchableOpacity key={r} style={s.pickerOpt} onPress={() => { setRange(r); setShowRangePicker(false); }}>
-                    <Text style={[s.pickerOptText, range===r && { color: C.gold, fontWeight:'700' }]}>{r}</Text>
-                    {range===r && <CheckCircle color={C.gold} size={16} />}
+                    <Text style={[s.pickerOptText, range===r && { color: '#111216', fontWeight:'700' }]}>{r}</Text>
+                    {range===r && <CheckCircle color="#111216" size={16} />}
                   </TouchableOpacity>
                 ))}
               </View>
@@ -379,7 +367,7 @@ export default function ExportReportsScreen({ navigation }) {
               <View style={s.customRow}>
                 <TextInput
                   style={[s.custInput, {flex:1}, Platform.select({ web: { outlineStyle: 'none' } })]}
-                  placeholder="Start DD/MM/YYYY" placeholderTextColor={C.textMuted}
+                  placeholder="Start DD/MM/YYYY" placeholderTextColor="#9CA3AF"
                   value={customStart}
                   onChangeText={v => {
                     const digits = v.replace(/[^0-9]/g, '');
@@ -392,7 +380,7 @@ export default function ExportReportsScreen({ navigation }) {
                 />
                 <TextInput
                   style={[s.custInput, {flex:1}, Platform.select({ web: { outlineStyle: 'none' } })]}
-                  placeholder="End DD/MM/YYYY" placeholderTextColor={C.textMuted}
+                  placeholder="End DD/MM/YYYY" placeholderTextColor="#9CA3AF"
                   value={customEnd}
                   onChangeText={v => {
                     const digits = v.replace(/[^0-9]/g, '');
@@ -408,7 +396,6 @@ export default function ExportReportsScreen({ navigation }) {
             {customErr ? <Text style={s.errText}>{customErr}</Text> : null}
           </View>
 
-          {/* Options */}
           <View style={s.section}>
             <Text style={s.secTitle}>REPORT OPTIONS</Text>
             {[
@@ -417,20 +404,19 @@ export default function ExportReportsScreen({ navigation }) {
               { key: 'includeDates',      label: 'Include dates'            },
               { key: 'includeCategories', label: 'Include categories'       },
               { key: 'includeNotes',      label: 'Include notes/description' },
-            ].map(o => (
-              <View key={o.key} style={s.optRow}>
+            ].map((o, i, arr) => (
+              <View key={o.key} style={[s.optRow, i === arr.length - 1 && { borderBottomWidth: 0 }]}>
                 <Text style={s.optLabel}>{o.label}</Text>
                 <Switch
                   value={opts[o.key]}
                   onValueChange={v => setOpts(prev=>({...prev,[o.key]:v}))}
-                  trackColor={{ false: C.border, true: C.gold }}
-                  thumbColor={opts[o.key] ? C.black : '#888'}
+                  trackColor={{ false: '#D1D5DB', true: '#111216' }}
+                  thumbColor="#FFFFFF"
                 />
               </View>
             ))}
           </View>
 
-          {/* Generate button */}
           {genError ? <Text style={s.errText}>{genError}</Text> : null}
           <TouchableOpacity
             style={[s.generateBtn, generating && s.generateBtnDisabled]}
@@ -438,8 +424,8 @@ export default function ExportReportsScreen({ navigation }) {
             disabled={generating}
           >
             {generating
-              ? <ActivityIndicator color={C.black} size="small" />
-              : <Eye color={C.black} size={18} />}
+              ? <ActivityIndicator color="#FFFFFF" size="small" />
+              : <Eye color="#FFFFFF" size={18} />}
             <Text style={s.generateBtnText}>{generating ? 'Generating...' : 'Preview Report'}</Text>
           </TouchableOpacity>
 
@@ -449,11 +435,9 @@ export default function ExportReportsScreen({ navigation }) {
     );
   }
 
-  // HOME STEP ────────────────────────────────────────────────────────────────
   return (
     <SafeAreaView style={s.safe}>
-      <ParticleBackground />
-      <View style={s.header}>
+      <View style={[s.header, { paddingTop: topInset + 10 }]}>
         <View style={{ width: 32 }} />
         <Text style={s.headerTitle}>Export & Reports</Text>
         <View style={{ width: 32 }} />
@@ -462,25 +446,24 @@ export default function ExportReportsScreen({ navigation }) {
       <ScrollView
         contentContainerStyle={s.scroll}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => loadHistory(true)} tintColor={C.gold} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => loadHistory(true)} tintColor="#111216" />}
       >
 
-        {/* Hero card */}
         <View style={s.heroCard}>
-          <BarChart2 color={C.gold} size={32} />
+          <View style={s.heroIconWrap}>
+            <BarChart2 color="#111216" size={26} />
+          </View>
           <View style={{ flex: 1 }}>
             <Text style={s.heroTitle}>Reports & Exports</Text>
             <Text style={s.heroSub}>Generate reports from your actual app data and export in CSV, JSON or PDF format.</Text>
           </View>
         </View>
 
-        {/* Create report button */}
         <TouchableOpacity style={s.createBtn} onPress={() => { setStep('configure'); setGenError(''); setExportMsg(''); }}>
-          <Plus color={C.black} size={20} />
+          <Plus color="#FFFFFF" size={20} />
           <Text style={s.createBtnText}>Create New Report</Text>
         </TouchableOpacity>
 
-        {/* Available modules */}
         <View style={s.section}>
           <Text style={s.secTitle}>AVAILABLE MODULES</Text>
           <View style={s.moduleGrid}>
@@ -493,7 +476,6 @@ export default function ExportReportsScreen({ navigation }) {
           </View>
         </View>
 
-        {/* Export formats info */}
         <View style={s.section}>
           <Text style={s.secTitle}>EXPORT FORMATS</Text>
           {[
@@ -508,27 +490,25 @@ export default function ExportReportsScreen({ navigation }) {
           ))}
         </View>
 
-        {/* Recent reports */}
         <View style={s.section}>
           <Text style={s.secTitle}>RECENT REPORTS</Text>
-          {/* Search bar */}
           <View style={s.searchBar}>
-            <Search color={C.textMuted} size={16} />
+            <Search color="#6B7280" size={16} />
             <TextInput
               style={s.searchInput}
               placeholder="Search reports..."
-              placeholderTextColor={C.textMuted}
+              placeholderTextColor="#9CA3AF"
               value={histSearch}
               onChangeText={setHistSearch}
             />
-            {histSearch ? <TouchableOpacity onPress={() => setHistSearch('')}><X color={C.textMuted} size={16} /></TouchableOpacity> : null}
+            {histSearch ? <TouchableOpacity onPress={() => setHistSearch('')}><X color="#6B7280" size={16} /></TouchableOpacity> : null}
           </View>
 
           {histLoading ? (
-            <ActivityIndicator color={C.gold} size="small" style={{ marginVertical: 20 }} />
+            <ActivityIndicator color="#111216" size="small" style={{ marginVertical: 20 }} />
           ) : filteredHistory.length === 0 ? (
             <View style={s.emptyState}>
-              <Clock color={C.textMuted} size={36} />
+              <Clock color="#9CA3AF" size={36} />
               <Text style={s.emptyTitle}>{histSearch ? 'No matching reports' : 'No reports yet'}</Text>
               <Text style={s.emptyDesc}>{histSearch ? 'Try a different search term.' : 'Create your first report using the button above.'}</Text>
             </View>
@@ -536,7 +516,7 @@ export default function ExportReportsScreen({ navigation }) {
             filteredHistory.map(h => (
               <View key={h.id} style={s.histCard}>
                 <View style={s.histLeft}>
-                  <View style={s.histIconWrap}><FileText color={C.gold} size={18} /></View>
+                  <View style={s.histIconWrap}><FileText color="#111216" size={18} /></View>
                   <View style={{ flex: 1 }}>
                     <Text style={s.histName} numberOfLines={1}>{h.reportName}</Text>
                     <Text style={s.histMeta}>{h.moduleLabel} · {h.range}</Text>
@@ -548,7 +528,7 @@ export default function ExportReportsScreen({ navigation }) {
                   </View>
                 </View>
                 <TouchableOpacity style={s.histDeleteBtn} onPress={() => handleDelete(h.id, h.reportName)}>
-                  <Trash2 color="#EF4444" size={18} />
+                  <Trash2 color="#DC2626" size={18} />
                 </TouchableOpacity>
               </View>
             ))
@@ -564,121 +544,115 @@ export default function ExportReportsScreen({ navigation }) {
 
 const COL_W = 110;
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 14,
-    borderBottomWidth: 1, borderBottomColor: C.border, backgroundColor: 'rgba(5,5,5,0.9)'
+    paddingHorizontal: 16, paddingBottom: 12,
+    borderBottomWidth: 1, borderBottomColor: '#E5E7EB', backgroundColor: '#FFFFFF'
   },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: C.white },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: '#111216' },
   backBtn: { padding: 4 },
-  scroll: { padding: 14, paddingBottom: 60 },
+  scroll: { padding: 16, paddingBottom: 60 },
 
   heroCard: {
     flexDirection: 'row', alignItems: 'center', gap: 14,
-    backgroundColor: C.card, borderRadius: 14, borderWidth: 1, borderColor: C.border, padding: 18, marginBottom: 14
+    backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', padding: 16, marginBottom: 14
   },
-  heroTitle: { fontSize: 17, fontWeight: '700', color: C.white, marginBottom: 4 },
-  heroSub: { fontSize: 13, color: C.textMuted, lineHeight: 20 },
+  heroIconWrap: { width: 48, height: 48, borderRadius: 14, backgroundColor: '#F2F2F7', justifyContent: 'center', alignItems: 'center' },
+  heroTitle: { fontSize: 17, fontWeight: '800', color: '#111216', marginBottom: 3 },
+  heroSub: { fontSize: 13, color: '#6B7280', lineHeight: 19 },
 
   createBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
-    backgroundColor: C.gold, borderRadius: 12, padding: 16, marginBottom: 14
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    backgroundColor: '#111216', borderRadius: 13, padding: 15, marginBottom: 14
   },
-  createBtnText: { color: C.black, fontWeight: '800', fontSize: 16 },
+  createBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15.5 },
 
-  section: { backgroundColor: C.card, borderRadius: 14, borderWidth: 1, borderColor: C.border, padding: 14, marginBottom: 12 },
-  secTitle: { fontSize: 11, color: C.gold, fontWeight: '700', letterSpacing: 0.8, marginBottom: 12 },
+  section: { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', padding: 15, marginBottom: 12 },
+  secTitle: { fontSize: 11, color: '#6B7280', fontWeight: '800', letterSpacing: 1.2, marginBottom: 12 },
 
   moduleGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   moduleChip: {
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20,
-    borderWidth: 1, borderColor: C.border, backgroundColor: 'rgba(255,255,255,0.04)'
+    borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F5F5F7'
   },
-  moduleChipText: { fontSize: 12, color: C.white },
+  moduleChipText: { fontSize: 12.5, color: '#111216', fontWeight: '600' },
 
   fmtRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 10 },
-  fmtBadge: { backgroundColor: C.gold, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, minWidth: 44, alignItems: 'center' },
-  fmtBadgeText: { color: C.black, fontWeight: '800', fontSize: 12 },
-  fmtDesc: { flex: 1, fontSize: 13, color: C.textMuted, lineHeight: 20 },
+  fmtBadge: { backgroundColor: '#111216', borderRadius: 7, paddingHorizontal: 8, paddingVertical: 4, minWidth: 46, alignItems: 'center' },
+  fmtBadgeText: { color: '#FFFFFF', fontWeight: '800', fontSize: 11.5 },
+  fmtDesc: { flex: 1, fontSize: 13, color: '#6B7280', lineHeight: 19 },
 
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 10, borderWidth: 1,
-    borderColor: C.border, paddingHorizontal: 12, height: 44, marginBottom: 12
+    backgroundColor: '#F5F5F7', borderRadius: 12, borderWidth: 1,
+    borderColor: '#E5E7EB', paddingHorizontal: 12, height: 42, marginBottom: 12
   },
-  searchInput: { flex: 1, color: C.white, fontSize: 14 },
+  searchInput: { flex: 1, color: '#111216', fontSize: 14 },
 
-  // History card
   histCard: {
     flexDirection: 'row', alignItems: 'flex-start',
-    backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 10, borderWidth: 1,
-    borderColor: C.border, padding: 12, marginBottom: 8
+    backgroundColor: '#F5F5F7', borderRadius: 12, borderWidth: 1,
+    borderColor: '#E5E7EB', padding: 12, marginBottom: 8
   },
   histLeft: { flex: 1, flexDirection: 'row', gap: 10 },
-  histIconWrap: { width: 36, height: 36, borderRadius: 9, backgroundColor: 'rgba(240,165,0,0.1)', justifyContent: 'center', alignItems: 'center' },
-  histName: { fontSize: 14, fontWeight: '700', color: C.white, marginBottom: 3 },
-  histMeta: { fontSize: 12, color: C.textMuted },
+  histIconWrap: { width: 36, height: 36, borderRadius: 10, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB', justifyContent: 'center', alignItems: 'center' },
+  histName: { fontSize: 14, fontWeight: '700', color: '#111216', marginBottom: 3 },
+  histMeta: { fontSize: 12, color: '#6B7280' },
   histBadgeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 5 },
-  histFmtBadge: { backgroundColor: 'rgba(240,165,0,0.15)', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 },
-  histFmtText: { fontSize: 11, color: C.gold, fontWeight: '700' },
-  histDate: { fontSize: 11, color: C.textMuted },
+  histFmtBadge: { backgroundColor: '#111216', borderRadius: 5, paddingHorizontal: 6, paddingVertical: 2 },
+  histFmtText: { fontSize: 10.5, color: '#FFFFFF', fontWeight: '700' },
+  histDate: { fontSize: 11, color: '#6B7280' },
   histDeleteBtn: { padding: 6 },
 
-  // Picker
   picker: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 10, borderWidth: 1,
-    borderColor: C.border, paddingHorizontal: 14, paddingVertical: 13
+    backgroundColor: '#F5F5F7', borderRadius: 12, borderWidth: 1,
+    borderColor: '#E5E7EB', paddingHorizontal: 14, paddingVertical: 13
   },
-  pickerText: { fontSize: 14, color: C.white },
-  pickerMenu: { backgroundColor: 'rgba(10,10,10,0.98)', borderRadius: 10, borderWidth: 1, borderColor: C.border, overflow: 'hidden', marginTop: 6 },
-  pickerOpt: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 13, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: C.border },
-  pickerOptText: { fontSize: 14, color: C.white },
+  pickerText: { fontSize: 14, color: '#111216', fontWeight: '500' },
+  pickerMenu: { backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden', marginTop: 6 },
+  pickerOpt: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 13, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  pickerOptText: { fontSize: 14, color: '#111216' },
 
   customRow: { flexDirection: 'row', gap: 8, marginTop: 10 },
-  custInput: { backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 8, borderWidth: 1, borderColor: C.border, paddingHorizontal: 12, paddingVertical: 10, color: C.white, fontSize: 13 },
-  errText: { color: '#EF4444', fontSize: 13, marginTop: 6 },
+  custInput: { backgroundColor: '#F5F5F7', borderRadius: 10, borderWidth: 1, borderColor: '#E5E7EB', paddingHorizontal: 12, paddingVertical: 10, color: '#111216', fontSize: 13 },
+  errText: { color: '#DC2626', fontSize: 13, marginTop: 6, fontWeight: '600' },
 
-  // Options
-  optRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.border },
-  optLabel: { fontSize: 14, color: C.white },
+  optRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  optLabel: { fontSize: 14, color: '#111216' },
 
   generateBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
-    backgroundColor: C.gold, borderRadius: 12, padding: 16, marginTop: 14
+    backgroundColor: '#111216', borderRadius: 13, padding: 15, marginTop: 14
   },
   generateBtnDisabled: { opacity: 0.6 },
-  generateBtnText: { color: C.black, fontWeight: '800', fontSize: 16 },
+  generateBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15.5 },
 
-  // Preview
-  previewMeta: { backgroundColor: C.card, borderRadius: 14, borderWidth: 1, borderColor: C.border, padding: 16, marginBottom: 12 },
-  previewModLabel: { fontSize: 18, fontWeight: '800', color: C.white, marginBottom: 4 },
-  previewRange: { fontSize: 13, color: C.gold, fontWeight: '600' },
-  previewGenAt: { fontSize: 12, color: C.textMuted, marginTop: 4 },
+  previewMeta: { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', padding: 16, marginBottom: 12 },
+  previewModLabel: { fontSize: 18, fontWeight: '800', color: '#111216', marginBottom: 4 },
+  previewRange: { fontSize: 13, color: '#111216', fontWeight: '600' },
+  previewGenAt: { fontSize: 12, color: '#6B7280', marginTop: 4 },
 
-  sumRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: C.border },
-  sumKey: { fontSize: 13, color: C.textMuted },
-  sumVal: { fontSize: 13, color: C.white, fontWeight: '600' },
+  sumRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  sumKey: { fontSize: 13, color: '#6B7280' },
+  sumVal: { fontSize: 13, color: '#111216', fontWeight: '700' },
 
-  // Table
-  tableHeader: { flexDirection: 'row', backgroundColor: 'rgba(240,165,0,0.15)', borderRadius: 6, marginBottom: 2 },
-  tableHead: { width: COL_W, padding: 8, fontSize: 11, color: C.gold, fontWeight: '700' },
+  tableHeader: { flexDirection: 'row', backgroundColor: '#F2F2F7', borderRadius: 6, marginBottom: 2 },
+  tableHead: { width: COL_W, padding: 8, fontSize: 11, color: '#111216', fontWeight: '800' },
   tableRow: { flexDirection: 'row' },
-  tableRowAlt: { backgroundColor: 'rgba(255,255,255,0.03)' },
-  tableCell: { width: COL_W, padding: 8, fontSize: 12, color: C.white },
+  tableRowAlt: { backgroundColor: '#F9FAFB' },
+  tableCell: { width: COL_W, padding: 8, fontSize: 12, color: '#111216' },
 
-  // Export
   exportBtnsRow: { flexDirection: 'row', gap: 10, marginTop: 8 },
-  exportBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.gold, borderRadius: 10, paddingVertical: 13 },
+  exportBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#111216', borderRadius: 10, paddingVertical: 12 },
   exportBtnDisabled: { opacity: 0.6 },
-  exportBtnText: { color: C.black, fontWeight: '800', fontSize: 14 },
-  exportMsg: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 8, borderWidth: 1, padding: 10, marginBottom: 8 },
+  exportBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 },
+  exportMsg: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 10, borderWidth: 1, padding: 10, marginBottom: 8 },
   exportMsgText: { fontSize: 13, fontWeight: '600', flex: 1 },
-  platformNote: { fontSize: 12, color: C.textMuted, marginTop: 8, textAlign: 'center' },
+  platformNote: { fontSize: 12, color: '#6B7280', marginTop: 8, textAlign: 'center' },
 
-  // Empty
-  emptyState: { alignItems: 'center', paddingVertical: 30 },
-  emptyTitle: { fontSize: 16, color: C.white, fontWeight: '600', marginTop: 12, marginBottom: 6 },
-  emptyDesc: { fontSize: 13, color: C.textMuted, textAlign: 'center', lineHeight: 20 },
+  emptyState: { alignItems: 'center', paddingVertical: 28 },
+  emptyTitle: { fontSize: 16, color: '#111216', fontWeight: '700', marginTop: 12, marginBottom: 4 },
+  emptyDesc: { fontSize: 13, color: '#6B7280', textAlign: 'center', lineHeight: 19 },
 });

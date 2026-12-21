@@ -1,40 +1,41 @@
-import React, { useContext, useState, useEffect, useCallback } from 'react';
+import React, { useContext, useState, useCallback } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView,
-  Modal, TextInput, Alert, Platform
+  Modal, TextInput, Alert, Platform, StatusBar, KeyboardAvoidingView
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import { C } from '../../../constants/theme';
 import {
-  ChevronLeft, BellPlus, Bell, BellOff, Check, Trash2, PenLine,
+  BellPlus, Bell, Check, Trash2, PenLine,
   Search, ChevronDown, ChevronUp, Clock, Calendar, RotateCcw,
   AlertTriangle, CheckCircle, Timer, AlarmClock
 } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
-import ParticleBackground from '../../../components/ParticleBackground';
 import SecurityFooter from '../../../components/SecurityFooter';
 import {
   getReminders, addReminder, updateReminder, deleteReminder, completeReminder,
-  getReminderStatus, validateReminderDate, validateReminderTime,
+  getReminderStatus, validateReminderDate,
   formatDisplayDate, formatDisplayTime, todayDateStr,
   REPEAT_OPTIONS, PRIORITY_OPTIONS, FILTER_OPTIONS
 } from '../../../services/reminderService';
 
 const PRIORITY_COLORS = {
-  Low: '#22C55E',
-  Medium: '#F0A500',
-  High: '#F97316',
-  Urgent: '#EF4444'
+  Low: '#16A34A',
+  Medium: '#111216',
+  High: '#EA580C',
+  Urgent: '#DC2626'
 };
 
 const STATUS_COLORS = {
-  Today: '#F0A500',
-  Upcoming: '#22C55E',
-  Overdue: '#EF4444',
-  Completed: '#606060'
+  Today: '#111216',
+  Upcoming: '#16A34A',
+  Overdue: '#DC2626',
+  Completed: '#6B7280'
 };
 
 export default function AdvancedRemindersScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
 
   const [reminders, setReminders] = useState([]);
@@ -183,22 +184,20 @@ export default function AdvancedRemindersScreen({ navigation }) {
   });
 
   const StatusIcon = ({ status }) => {
-    if (status === 'Completed') return <CheckCircle color="#606060" size={18} />;
-    if (status === 'Overdue') return <AlertTriangle color="#EF4444" size={18} />;
-    if (status === 'Today') return <AlarmClock color="#F0A500" size={18} />;
-    return <Timer color="#22C55E" size={18} />;
+    if (status === 'Completed') return <CheckCircle color="#6B7280" size={18} />;
+    if (status === 'Overdue') return <AlertTriangle color="#DC2626" size={18} />;
+    if (status === 'Today') return <AlarmClock color="#111216" size={18} />;
+    return <Timer color="#16A34A" size={18} />;
   };
 
   return (
     <SafeAreaView style={s.safe}>
-      <ParticleBackground />
-
       {/* HEADER */}
-      <View style={s.header}>
+      <View style={[s.header, { paddingTop: topInset + 10 }]}>
         <View style={{ width: 28 }} />
         <Text style={s.headerTitle}>Advanced Reminders</Text>
         <TouchableOpacity style={s.addHeaderBtn} onPress={openAdd}>
-          <BellPlus color={C.gold} size={24} />
+          <BellPlus color="#111216" size={23} />
         </TouchableOpacity>
       </View>
 
@@ -206,17 +205,17 @@ export default function AdvancedRemindersScreen({ navigation }) {
 
         {/* SEARCH */}
         <View style={s.searchRow}>
-          <Search color={C.textMuted} size={17} style={{ marginRight: 8 }} />
+          <Search color="#6B7280" size={17} style={{ marginRight: 8 }} />
           <TextInput
             style={s.searchInput}
             placeholder="Search reminders..."
-            placeholderTextColor={C.textMuted}
+            placeholderTextColor="#9CA3AF"
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
           {searchQuery.length > 0 && (
             <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Text style={{ color: C.gold, fontSize: 13, fontWeight: '600' }}>Clear</Text>
+              <Text style={{ color: '#111216', fontSize: 13, fontWeight: '700' }}>Clear</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -237,7 +236,7 @@ export default function AdvancedRemindersScreen({ navigation }) {
         {/* REMINDER LIST */}
         {displayed.length === 0 ? (
           <View style={s.emptyState}>
-            <Bell size={48} color={C.textMuted} />
+            <Bell size={44} color="#9CA3AF" />
             <Text style={s.emptyTitle}>
               {searchQuery ? 'No results found' : activeFilter !== 'All' ? `No ${activeFilter} reminders` : 'No reminders yet'}
             </Text>
@@ -258,19 +257,19 @@ export default function AdvancedRemindersScreen({ navigation }) {
                 <View style={s.cardTop}>
                   <View style={[s.priorityDot, { backgroundColor: PRIORITY_COLORS[rem.priority] }]} />
                   <View style={s.cardMain}>
-                    <Text style={[s.cardTitle, rem.completed && { color: C.textMuted, textDecorationLine: 'line-through' }]}>
+                    <Text style={[s.cardTitle, rem.completed && { color: '#9CA3AF', textDecorationLine: 'line-through' }]}>
                       {rem.title}
                     </Text>
                     {rem.description ? <Text style={s.cardDesc} numberOfLines={2}>{rem.description}</Text> : null}
 
                     <View style={s.cardMeta}>
-                      <Calendar color={C.textMuted} size={13} />
+                      <Calendar color="#6B7280" size={13} />
                       <Text style={s.cardMetaText}>{formatDisplayDate(rem.date)}</Text>
-                      <Clock color={C.textMuted} size={13} style={{ marginLeft: 10 }} />
+                      <Clock color="#6B7280" size={13} style={{ marginLeft: 10 }} />
                       <Text style={s.cardMetaText}>{formatDisplayTime(rem.time)}</Text>
                       {rem.repeat !== 'One Time' && (
                         <>
-                          <RotateCcw color={C.textMuted} size={13} style={{ marginLeft: 10 }} />
+                          <RotateCcw color="#6B7280" size={13} style={{ marginLeft: 10 }} />
                           <Text style={s.cardMetaText}>{rem.repeat}</Text>
                         </>
                       )}
@@ -283,30 +282,29 @@ export default function AdvancedRemindersScreen({ navigation }) {
                   </View>
                 </View>
 
-                {/* ACTIONS */}
                 {!rem.completed && (
                   <View style={s.cardActions}>
                     <TouchableOpacity style={s.actionBtn} onPress={() => openEdit(rem)}>
-                      <PenLine color={C.white} size={15} />
+                      <PenLine color="#111216" size={15} />
                       <Text style={s.actionBtnText}>Edit</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={[s.actionBtn, s.actionBtnSuccess]} onPress={() => handleComplete(rem)}>
-                      <Check color={C.black} size={15} />
-                      <Text style={[s.actionBtnText, { color: C.black }]}>Done</Text>
+                      <Check color="#FFFFFF" size={15} />
+                      <Text style={[s.actionBtnText, { color: '#FFFFFF' }]}>Done</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={[s.actionBtn, s.actionBtnDel]} onPress={() => handleDelete(rem)}>
-                      <Trash2 color="#F44336" size={15} />
+                      <Trash2 color="#DC2626" size={15} />
                     </TouchableOpacity>
                   </View>
                 )}
                 {rem.completed && (
                   <View style={s.cardActions}>
                     <TouchableOpacity style={[s.actionBtn, s.actionBtnDel]} onPress={() => handleDelete(rem)}>
-                      <Trash2 color="#F44336" size={15} />
-                      <Text style={[s.actionBtnText, { color: '#F44336' }]}>Delete</Text>
+                      <Trash2 color="#DC2626" size={15} />
+                      <Text style={[s.actionBtnText, { color: '#DC2626' }]}>Delete</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={s.actionBtn} onPress={() => updateReminder(user.user_id, rem.id, { completed: false }).then(load)}>
-                      <RotateCcw color={C.white} size={15} />
+                      <RotateCcw color="#111216" size={15} />
                       <Text style={s.actionBtnText}>Restore</Text>
                     </TouchableOpacity>
                   </View>
@@ -322,14 +320,14 @@ export default function AdvancedRemindersScreen({ navigation }) {
 
       {/* FLOATING ADD BUTTON */}
       <TouchableOpacity style={s.fab} onPress={openAdd}>
-        <BellPlus color={C.black} size={22} />
+        <BellPlus color="#FFFFFF" size={22} />
       </TouchableOpacity>
 
       {/* ===================== REMINDER FORM MODAL ===================== */}
-      <Modal visible={showForm} transparent animationType="slide">
-        <View style={s.overlay}>
+      <Modal visible={showForm} transparent animationType="slide" statusBarTranslucent onRequestClose={() => { setShowForm(false); resetForm(); }}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={s.overlay}>
           <View style={s.modalBox}>
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={s.modalHeader}>
                 <Text style={s.modalTitle}>{editingId ? 'Edit Reminder' : 'New Reminder'}</Text>
                 <TouchableOpacity onPress={() => { setShowForm(false); resetForm(); }}>
@@ -343,16 +341,16 @@ export default function AdvancedRemindersScreen({ navigation }) {
               <TextInput
                 style={s.input}
                 placeholder="Reminder title..."
-                placeholderTextColor={C.textMuted}
+                placeholderTextColor="#9CA3AF"
                 value={fTitle}
                 onChangeText={setFTitle}
               />
 
               <Text style={s.label}>Description (optional)</Text>
               <TextInput
-                style={[s.input, { height: 70 }]}
+                style={[s.input, { height: 70, textAlignVertical: 'top' }]}
                 placeholder="Add notes..."
-                placeholderTextColor={C.textMuted}
+                placeholderTextColor="#9CA3AF"
                 value={fDesc}
                 onChangeText={setFDesc}
                 multiline
@@ -363,10 +361,9 @@ export default function AdvancedRemindersScreen({ navigation }) {
               <TextInput
                 style={[s.input, Platform.select({ web: { outlineStyle: 'none' } })]}
                 placeholder="e.g. 15/09/2026"
-                placeholderTextColor={C.textMuted}
+                placeholderTextColor="#9CA3AF"
                 value={fDate}
                 onChangeText={text => {
-                  // Allow only digits and slashes, auto-insert slashes
                   const digits = text.replace(/[^0-9]/g, '');
                   let formatted = digits;
                   if (digits.length > 2) formatted = digits.slice(0, 2) + '/' + digits.slice(2);
@@ -381,7 +378,7 @@ export default function AdvancedRemindersScreen({ navigation }) {
               <TextInput
                 style={[s.input, Platform.select({ web: { outlineStyle: 'none' } })]}
                 placeholder="e.g. 09:30 AM or 02:00 PM"
-                placeholderTextColor={C.textMuted}
+                placeholderTextColor="#9CA3AF"
                 value={fTime}
                 onChangeText={text => {
                   const cleaned = text.replace(/[^0-9:APMapm ]/g, '');
@@ -393,13 +390,13 @@ export default function AdvancedRemindersScreen({ navigation }) {
               <Text style={s.label}>Repeat</Text>
               <TouchableOpacity style={s.picker} onPress={() => setShowRepeatPicker(!showRepeatPicker)}>
                 <Text style={s.pickerText}>{fRepeat}</Text>
-                {showRepeatPicker ? <ChevronUp color={C.textMuted} size={18} /> : <ChevronDown color={C.textMuted} size={18} />}
+                {showRepeatPicker ? <ChevronUp color="#6B7280" size={18} /> : <ChevronDown color="#6B7280" size={18} />}
               </TouchableOpacity>
               {showRepeatPicker && (
                 <View style={s.pickerMenu}>
                   {REPEAT_OPTIONS.map(opt => (
                     <TouchableOpacity key={opt} style={s.pickerOption} onPress={() => { setFRepeat(opt); setShowRepeatPicker(false); }}>
-                      <Text style={[s.pickerOptionText, fRepeat === opt && { color: C.gold }]}>{opt}</Text>
+                      <Text style={[s.pickerOptionText, fRepeat === opt && { color: '#111216', fontWeight: '700' }]}>{opt}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -411,7 +408,7 @@ export default function AdvancedRemindersScreen({ navigation }) {
                   <View style={[s.dot, { backgroundColor: PRIORITY_COLORS[fPriority] }]} />
                   <Text style={s.pickerText}>{fPriority}</Text>
                 </View>
-                {showPriorityPicker ? <ChevronUp color={C.textMuted} size={18} /> : <ChevronDown color={C.textMuted} size={18} />}
+                {showPriorityPicker ? <ChevronUp color="#6B7280" size={18} /> : <ChevronDown color="#6B7280" size={18} />}
               </TouchableOpacity>
               {showPriorityPicker && (
                 <View style={s.pickerMenu}>
@@ -419,7 +416,7 @@ export default function AdvancedRemindersScreen({ navigation }) {
                     <TouchableOpacity key={opt} style={s.pickerOption} onPress={() => { setFPriority(opt); setShowPriorityPicker(false); }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                         <View style={[s.dot, { backgroundColor: PRIORITY_COLORS[opt] }]} />
-                        <Text style={[s.pickerOptionText, fPriority === opt && { color: C.gold }]}>{opt}</Text>
+                        <Text style={[s.pickerOptionText, fPriority === opt && { color: '#111216', fontWeight: '700' }]}>{opt}</Text>
                       </View>
                     </TouchableOpacity>
                   ))}
@@ -433,106 +430,106 @@ export default function AdvancedRemindersScreen({ navigation }) {
               <View style={{ height: 20 }} />
             </ScrollView>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(240, 165, 0, 0.18)', backgroundColor: 'rgba(10, 10, 10, 0.92)'
+    paddingHorizontal: 16, paddingBottom: 12,
+    borderBottomWidth: 1, borderBottomColor: '#E5E7EB', backgroundColor: '#FFFFFF'
   },
-  headerTitle: { fontSize: 18, fontWeight: '800', color: C.white, letterSpacing: 0.3 },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: '#111216', letterSpacing: 0.1 },
   backBtn: { padding: 4 },
   addHeaderBtn: { padding: 4 },
 
-  scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 100 },
+  scroll: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 100 },
 
   searchRow: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255, 255, 255, 0.035)',
-    borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)',
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF',
+    borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB',
     paddingHorizontal: 12, marginBottom: 12
   },
-  searchInput: { flex: 1, height: 42, color: C.white, fontSize: 14, ...Platform.select({ web: { outlineStyle: 'none' } }) },
+  searchInput: { flex: 1, height: 42, color: '#111216', fontSize: 14, ...Platform.select({ web: { outlineStyle: 'none' } }) },
 
-  chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)', marginRight: 8 },
-  chipActive: { backgroundColor: C.gold, borderColor: C.gold },
-  chipText: { fontSize: 13, color: '#8E8E93', fontWeight: '600' },
-  chipTextActive: { color: C.black, fontWeight: '800' },
+  chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, borderWidth: 1, borderColor: '#E5E7EB', marginRight: 8, backgroundColor: '#FFFFFF' },
+  chipActive: { backgroundColor: '#111216', borderColor: '#111216' },
+  chipText: { fontSize: 13, color: '#6B7280', fontWeight: '600' },
+  chipTextActive: { color: '#FFFFFF', fontWeight: '700' },
 
   card: {
-    backgroundColor: 'rgba(255, 255, 255, 0.035)', borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)',
-    padding: 14, marginBottom: 10,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 6, elevation: 2
+    backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB',
+    padding: 15, marginBottom: 10,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 4, elevation: 1
   },
   cardDone: { opacity: 0.6 },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start' },
   priorityDot: { width: 10, height: 10, borderRadius: 5, marginTop: 5, marginRight: 10 },
   cardMain: { flex: 1 },
-  cardTitle: { fontSize: 15, fontWeight: '700', color: C.white, marginBottom: 4, letterSpacing: 0.2 },
-  cardDesc: { fontSize: 13, color: '#8E8E93', marginBottom: 6, lineHeight: 18 },
+  cardTitle: { fontSize: 15.5, fontWeight: '700', color: '#111216', marginBottom: 4 },
+  cardDesc: { fontSize: 13, color: '#6B7280', marginBottom: 6, lineHeight: 18 },
   cardMeta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
-  cardMetaText: { fontSize: 12, color: C.textMuted, marginLeft: 4 },
+  cardMetaText: { fontSize: 12, color: '#6B7280', marginLeft: 4 },
   statusBadge: { alignItems: 'center', gap: 3, marginLeft: 8 },
-  statusText: { fontSize: 11, fontWeight: '600' },
+  statusText: { fontSize: 11, fontWeight: '700' },
 
   cardActions: { flexDirection: 'row', gap: 8, marginTop: 12 },
   actionBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    paddingVertical: 7, paddingHorizontal: 12, borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: C.border
+    paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10,
+    backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB'
   },
-  actionBtnText: { color: C.white, fontSize: 13, fontWeight: '600' },
-  actionBtnSuccess: { backgroundColor: C.gold, borderColor: C.gold },
-  actionBtnDel: { backgroundColor: 'rgba(244,67,54,0.08)', borderColor: 'rgba(244,67,54,0.3)' },
+  actionBtnText: { color: '#111216', fontSize: 13, fontWeight: '600' },
+  actionBtnSuccess: { backgroundColor: '#111216', borderColor: '#111216' },
+  actionBtnDel: { backgroundColor: '#FEF2F2', borderColor: '#FECACA' },
 
   emptyState: { paddingTop: 60, alignItems: 'center', paddingHorizontal: 24 },
-  emptyTitle: { fontSize: 18, color: C.white, fontWeight: '600', marginTop: 16, marginBottom: 8 },
-  emptyDesc: { fontSize: 14, color: C.textMuted, textAlign: 'center', lineHeight: 22 },
-  emptyCTA: { marginTop: 20, backgroundColor: C.gold, paddingHorizontal: 28, paddingVertical: 12, borderRadius: 10 },
-  emptyCTAText: { color: C.black, fontWeight: '700', fontSize: 15 },
+  emptyTitle: { fontSize: 17, color: '#111216', fontWeight: '700', marginTop: 14, marginBottom: 6 },
+  emptyDesc: { fontSize: 13.5, color: '#6B7280', textAlign: 'center', lineHeight: 20 },
+  emptyCTA: { marginTop: 20, backgroundColor: '#111216', paddingHorizontal: 28, paddingVertical: 12, borderRadius: 12 },
+  emptyCTAText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
 
   fab: {
-    position: 'absolute', right: 20, bottom: 32,
+    position: 'absolute', right: 20, bottom: 26,
     width: 56, height: 56, borderRadius: 28,
-    backgroundColor: C.gold, justifyContent: 'center', alignItems: 'center',
-    shadowColor: C.gold, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.5, shadowRadius: 8,
-    elevation: 8
+    backgroundColor: '#111216', justifyContent: 'center', alignItems: 'center',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 8,
+    elevation: 6
   },
 
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.82)', justifyContent: 'flex-end' },
+  overlay: { flex: 1, backgroundColor: 'rgba(17,18,22,0.55)', justifyContent: 'flex-end' },
   modalBox: {
-    backgroundColor: C.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20,
-    borderWidth: 1, borderColor: C.border, padding: 20, maxHeight: '90%'
+    backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22,
+    padding: 20, maxHeight: '90%'
   },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  modalTitle: { fontSize: 18, color: C.white, fontWeight: '700' },
-  modalClose: { fontSize: 15, color: C.gold, fontWeight: '600' },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
+  modalTitle: { fontSize: 18, color: '#111216', fontWeight: '800' },
+  modalClose: { fontSize: 15, color: '#6B7280', fontWeight: '600' },
 
-  label: { fontSize: 12, color: C.textMuted, fontWeight: '600', letterSpacing: 0.5, marginBottom: 6, marginTop: 14 },
+  label: { fontSize: 12, color: '#6B7280', fontWeight: '700', letterSpacing: 0.4, marginBottom: 6, marginTop: 14 },
   input: {
-    backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 10, borderWidth: 1,
-    borderColor: C.border, paddingHorizontal: 14, paddingVertical: 10,
-    color: C.white, fontSize: 14
+    backgroundColor: '#F5F5F7', borderRadius: 12, borderWidth: 1,
+    borderColor: '#E5E7EB', paddingHorizontal: 14, paddingVertical: 11,
+    color: '#111216', fontSize: 14
   },
 
   picker: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 10, borderWidth: 1,
-    borderColor: C.border, paddingHorizontal: 14, paddingVertical: 12
+    backgroundColor: '#F5F5F7', borderRadius: 12, borderWidth: 1,
+    borderColor: '#E5E7EB', paddingHorizontal: 14, paddingVertical: 12
   },
-  pickerText: { fontSize: 14, color: C.white },
-  pickerMenu: { backgroundColor: 'rgba(15,15,15,0.98)', borderRadius: 10, borderWidth: 1, borderColor: C.border, overflow: 'hidden', marginTop: 4 },
-  pickerOption: { paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: C.border },
-  pickerOptionText: { fontSize: 14, color: C.white },
+  pickerText: { fontSize: 14, color: '#111216', fontWeight: '500' },
+  pickerMenu: { backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden', marginTop: 4 },
+  pickerOption: { paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  pickerOptionText: { fontSize: 14, color: '#111216' },
   dot: { width: 10, height: 10, borderRadius: 5 },
 
-  errorText: { color: '#EF4444', fontSize: 13, marginBottom: 8, fontWeight: '500' },
+  errorText: { color: '#DC2626', fontSize: 13, marginBottom: 8, fontWeight: '600' },
 
-  saveBtn: { backgroundColor: C.gold, borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 20 },
-  saveBtnText: { color: C.black, fontWeight: '700', fontSize: 15 }
+  saveBtn: { backgroundColor: '#111216', borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 20 },
+  saveBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 }
 });

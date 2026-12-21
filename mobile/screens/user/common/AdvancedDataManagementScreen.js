@@ -1,20 +1,19 @@
-import React, { useContext, useState, useCallback, useMemo } from 'react';
+import React, { useContext, useState, useCallback } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   SafeAreaView, ActivityIndicator, Alert, Platform,
-  TextInput, Switch, KeyboardAvoidingView
+  TextInput, StatusBar
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
-import { C } from '../../../constants/theme';
 import {
-  ChevronLeft, Database, Download, Upload, Trash2,
+  Database, Download, Upload, Trash2,
   ChevronRight, Search, FileText, CheckCircle, AlertTriangle,
-  Clock, Shield, Settings, Server, RefreshCw, X
+  Clock, Shield, Server, RefreshCw, X
 } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
-import ParticleBackground from '../../../components/ParticleBackground';
 import SecurityFooter from '../../../components/SecurityFooter';
 import {
   DATA_MODULES, computeDataOverview, exportData,
@@ -22,36 +21,32 @@ import {
   getBackupSummary, getActivity, fmtBytes, fmtTs
 } from '../../../services/dataManagementService';
 
-// ── Components ───────────────────────────────────────────────────────────────
-
 const TABS = ['Overview', 'Export', 'Import', 'Manage', 'Activity'];
 
-// ── OVERVIEW TAB
 const OverviewTab = ({ loading, stats, onModuleClick }) => {
-  if (loading) return <View style={s.center}><ActivityIndicator color={C.gold} size="large" /></View>;
+  if (loading) return <View style={s.center}><ActivityIndicator color="#111216" size="large" /></View>;
   if (!stats) return null;
 
   return (
     <View style={s.tabContent}>
-      {/* Hero Stats */}
       <View style={s.statsGrid}>
         <View style={s.statBox}>
-          <Database color={C.gold} size={20} />
+          <Database color="#111216" size={20} />
           <Text style={s.statVal}>{stats.totalRecords}</Text>
           <Text style={s.statLbl}>Total Records</Text>
         </View>
         <View style={s.statBox}>
-          <Server color={C.gold} size={20} />
+          <Server color="#111216" size={20} />
           <Text style={s.statVal}>{stats.activeModules}</Text>
           <Text style={s.statLbl}>Active Modules</Text>
         </View>
         <View style={s.statBox}>
-          <Shield color={C.gold} size={20} />
+          <Shield color="#111216" size={20} />
           <Text style={s.statVal}>{fmtBytes(stats.totalBytes)}</Text>
           <Text style={s.statLbl}>Storage Used</Text>
         </View>
         <View style={s.statBox}>
-          <Clock color={C.gold} size={20} />
+          <Clock color="#111216" size={20} />
           <Text style={s.statVal}>{fmtTs(stats.latestAll).split(',')[0]}</Text>
           <Text style={s.statLbl}>Last Updated</Text>
         </View>
@@ -60,7 +55,7 @@ const OverviewTab = ({ loading, stats, onModuleClick }) => {
       <Text style={s.secTitle}>MODULE BREAKDOWN</Text>
       {stats.modules.sort((a,b) => b.count - a.count).map(m => (
         <TouchableOpacity key={m.key} style={s.modRow} onPress={() => onModuleClick(m)}>
-          <View style={s.modIcon}><Database color={C.gold} size={16} /></View>
+          <View style={s.modIcon}><Database color="#111216" size={16} /></View>
           <View style={{ flex: 1 }}>
             <Text style={s.modName}>{m.label}</Text>
             {m.count > 0 ? (
@@ -69,7 +64,7 @@ const OverviewTab = ({ loading, stats, onModuleClick }) => {
               <Text style={s.modSubEmpty}>No data</Text>
             )}
           </View>
-          <ChevronRight color={C.textMuted} size={16} />
+          <ChevronRight color="#9CA3AF" size={16} />
         </TouchableOpacity>
       ))}
     </View>
@@ -136,7 +131,7 @@ const ExportTab = ({ user, stats, onExportDone }) => {
           {DATA_MODULES.map(m => (
             <TouchableOpacity key={m.key} style={s.chkRow} onPress={() => toggleSelect(m.key)}>
               <View style={[s.chk, selected.has(m.key) && s.chkOn]}>
-                {selected.has(m.key) && <CheckCircle color={C.black} size={14} />}
+                {selected.has(m.key) && <CheckCircle color="#FFFFFF" size={14} />}
               </View>
               <Text style={s.chkLabel}>{m.label}</Text>
             </TouchableOpacity>
@@ -146,13 +141,13 @@ const ExportTab = ({ user, stats, onExportDone }) => {
 
       {msg && (
         <View style={[s.msgBox, msg.err ? s.msgErr : s.msgOk]}>
-          {msg.err ? <AlertTriangle color="#EF4444" size={16} /> : <CheckCircle color="#22C55E" size={16} />}
-          <Text style={[s.msgText, msg.err ? {color:'#EF4444'} : {color:'#22C55E'}]}>{msg.text}</Text>
+          {msg.err ? <AlertTriangle color="#DC2626" size={16} /> : <CheckCircle color="#16A34A" size={16} />}
+          <Text style={[s.msgText, msg.err ? {color:'#DC2626'} : {color:'#16A34A'}]}>{msg.text}</Text>
         </View>
       )}
 
       <TouchableOpacity style={[s.primaryBtn, exporting && { opacity: 0.6 }]} onPress={doExport} disabled={exporting}>
-        {exporting ? <ActivityIndicator color={C.black} size="small" /> : <Download color={C.black} size={18} />}
+        {exporting ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Download color="#FFFFFF" size={18} />}
         <Text style={s.primaryBtnText}>{exporting ? 'Exporting...' : 'Export Data'}</Text>
       </TouchableOpacity>
     </View>
@@ -237,13 +232,13 @@ const ImportTab = ({ user, onImportDone }) => {
       <Text style={s.pText}>Restore previously exported data. Only valid Tushu JSON export files are supported.</Text>
 
       <TouchableOpacity style={s.pickFileBtn} onPress={pickFile}>
-        <Upload color={C.gold} size={24} />
+        <Upload color="#111216" size={24} />
         <Text style={s.pickFileText}>{file ? 'Select Different File' : 'Select JSON Export File'}</Text>
       </TouchableOpacity>
 
       {file && bundle && (
         <View style={s.fileInfo}>
-          <FileText color={C.gold} size={20} />
+          <FileText color="#111216" size={20} />
           <View style={{ flex: 1 }}>
             <Text style={s.fileName}>{file.name}</Text>
             <Text style={s.fileMeta}>Version {bundle.version} · {Object.keys(bundle.modules).length} modules</Text>
@@ -253,8 +248,8 @@ const ImportTab = ({ user, onImportDone }) => {
 
       {msg && (
         <View style={[s.msgBox, msg.err ? s.msgErr : s.msgOk]}>
-          {msg.err ? <AlertTriangle color="#EF4444" size={16} /> : <CheckCircle color="#22C55E" size={16} />}
-          <Text style={[s.msgText, msg.err ? {color:'#EF4444'} : {color:'#22C55E'}]}>{msg.text}</Text>
+          {msg.err ? <AlertTriangle color="#DC2626" size={16} /> : <CheckCircle color="#16A34A" size={16} />}
+          <Text style={[s.msgText, msg.err ? {color:'#DC2626'} : {color:'#16A34A'}]}>{msg.text}</Text>
         </View>
       )}
 
@@ -273,7 +268,7 @@ const ImportTab = ({ user, onImportDone }) => {
           </Text>
 
           <TouchableOpacity style={[s.primaryBtn, importing && { opacity: 0.6 }]} onPress={doImport} disabled={importing}>
-            {importing ? <ActivityIndicator color={C.black} size="small" /> : <Upload color={C.black} size={18} />}
+            {importing ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Upload color="#FFFFFF" size={18} />}
             <Text style={s.primaryBtnText}>{importing ? 'Importing...' : 'Start Import'}</Text>
           </TouchableOpacity>
         </View>
@@ -319,13 +314,13 @@ const ManageTab = ({ user, stats, onClearDone }) => {
       
       {msg && (
         <View style={[s.msgBox, msg.err ? s.msgErr : s.msgOk]}>
-          <Text style={[s.msgText, msg.err ? {color:'#EF4444'} : {color:'#22C55E'}]}>{msg.text}</Text>
+          <Text style={[s.msgText, msg.err ? {color:'#DC2626'} : {color:'#16A34A'}]}>{msg.text}</Text>
         </View>
       )}
 
       <View style={s.searchBar}>
-        <Search color={C.textMuted} size={16} />
-        <TextInput style={s.searchInput} placeholder="Search modules..." placeholderTextColor={C.textMuted} value={search} onChangeText={setSearch} />
+        <Search color="#6B7280" size={16} />
+        <TextInput style={s.searchInput} placeholder="Search modules..." placeholderTextColor="#9CA3AF" value={search} onChangeText={setSearch} />
       </View>
 
       <Text style={s.secTitle}>ACTIVE MODULES</Text>
@@ -336,7 +331,7 @@ const ManageTab = ({ user, stats, onClearDone }) => {
             <Text style={s.clearSub}>{m.count} records · {fmtBytes(m.bytes)}</Text>
           </View>
           <TouchableOpacity style={s.clearBtn} onPress={() => handleClear(m)}>
-            <Trash2 color="#EF4444" size={16} />
+            <Trash2 color="#DC2626" size={16} />
           </TouchableOpacity>
         </View>
       ))}
@@ -344,7 +339,6 @@ const ManageTab = ({ user, stats, onClearDone }) => {
   );
 };
 
-// ── ACTIVITY TAB
 const ActivityTab = ({ activities }) => (
   <View style={s.tabContent}>
     {activities.length === 0 ? (
@@ -352,9 +346,9 @@ const ActivityTab = ({ activities }) => (
     ) : activities.map(a => (
       <View key={a.id} style={s.actRow}>
         <View style={s.actIcon}>
-          {a.type === 'export' ? <Download color={C.gold} size={16} /> :
-           a.type === 'import' ? <Upload color="#22C55E" size={16} /> :
-           <Trash2 color="#EF4444" size={16} />}
+          {a.type === 'export' ? <Download color="#111216" size={16} /> :
+           a.type === 'import' ? <Upload color="#16A34A" size={16} /> :
+           <Trash2 color="#DC2626" size={16} />}
         </View>
         <View style={{ flex: 1 }}>
           <Text style={s.actDetail}>{a.detail}</Text>
@@ -365,8 +359,9 @@ const ActivityTab = ({ activities }) => (
   </View>
 );
 
-// ── MAIN SCREEN ───────────────────────────────────────────────────────────────
 export default function AdvancedDataManagementScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
   const [tab, setTab] = useState('Overview');
   const [loading, setLoading] = useState(true);
@@ -395,16 +390,13 @@ export default function AdvancedDataManagementScreen({ navigation }) {
 
   return (
     <SafeAreaView style={s.safe}>
-      <ParticleBackground />
-
-      <View style={s.header}>
+      <View style={[s.header, { paddingTop: topInset + 10 }]}>
         <View style={{ width: 28 }} />
         <Text style={s.headerTitle}>Data Management</Text>
-        <TouchableOpacity onPress={loadAll} style={s.refreshBtn}><RefreshCw color={C.gold} size={20} /></TouchableOpacity>
+        <TouchableOpacity onPress={loadAll} style={s.refreshBtn}><RefreshCw color="#111216" size={20} /></TouchableOpacity>
       </View>
 
-      {/* Tabs */}
-      <View>
+      <View style={{ backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: '#E5E7EB' }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.tabScroll}>
           {TABS.map(t => (
             <TouchableOpacity key={t} style={[s.tabBtn, tab===t && s.tabBtnOn]} onPress={() => setTab(t)}>
@@ -421,12 +413,11 @@ export default function AdvancedDataManagementScreen({ navigation }) {
         {tab === 'Manage'   && <ManageTab user={user} stats={stats} onClearDone={loadAll} />}
         {tab === 'Activity' && <ActivityTab activities={activities} />}
 
-        {/* Backup widget if overview */}
         {tab === 'Overview' && backupSum && (
           <View style={s.bkupWidget}>
-            <Text style={s.secTitle}>BACKUP STATUS</Text>
+            <Text style={[s.secTitle, { marginTop: 0 }]}>BACKUP STATUS</Text>
             <View style={s.bkupRow}>
-              <View style={s.bkupIcon}><Shield color="#22C55E" size={20} /></View>
+              <View style={s.bkupIcon}><Shield color="#16A34A" size={20} /></View>
               <View>
                 <Text style={s.bkupName}>Advanced Backup & Sync</Text>
                 <Text style={s.bkupSub}>Last backed up: {fmtTs(backupSum.latestDate)}</Text>
@@ -439,13 +430,12 @@ export default function AdvancedDataManagementScreen({ navigation }) {
         <View style={{ height: 40 }} />
       </ScrollView>
 
-      {/* Detail Modal */}
       {detailMod && (
         <View style={s.overlay}>
           <View style={s.sheet}>
             <View style={s.sheetHead}>
               <Text style={s.sheetTitle}>{detailMod.label}</Text>
-              <TouchableOpacity onPress={() => setDetailMod(null)}><X color={C.white} size={22} /></TouchableOpacity>
+              <TouchableOpacity onPress={() => setDetailMod(null)}><X color="#111216" size={22} /></TouchableOpacity>
             </View>
             <View style={s.sheetBody}>
               <View style={s.sheetStatRow}>
@@ -470,92 +460,91 @@ export default function AdvancedDataManagementScreen({ navigation }) {
   );
 }
 
-// ── Styles ────────────────────────────────────────────────────────────────────
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.border, backgroundColor: 'rgba(5,5,5,0.9)' },
-  headerTitle: { fontSize: 16, fontWeight: '700', color: C.white },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#E5E7EB', backgroundColor: '#FFFFFF' },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: '#111216' },
   backBtn: { padding: 4 }, refreshBtn: { padding: 4 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 40 },
   
-  tabScroll: { paddingHorizontal: 14, paddingVertical: 12, gap: 10, borderBottomWidth: 1, borderBottomColor: C.border },
-  tabBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: C.border, backgroundColor: 'rgba(255,255,255,0.05)' },
-  tabBtnOn: { backgroundColor: C.gold, borderColor: C.gold },
-  tabText: { fontSize: 13, color: C.white, fontWeight: '600' },
-  tabTextOn: { color: C.black, fontWeight: '700' },
+  tabScroll: { paddingHorizontal: 16, paddingVertical: 11, gap: 8 },
+  tabBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F5F5F7' },
+  tabBtnOn: { backgroundColor: '#111216', borderColor: '#111216' },
+  tabText: { fontSize: 13, color: '#6B7280', fontWeight: '600' },
+  tabTextOn: { color: '#FFFFFF', fontWeight: '700' },
 
   scroll: { padding: 16 },
   tabContent: { flex: 1 },
-  secTitle: { fontSize: 11, color: C.gold, fontWeight: '700', letterSpacing: 0.8, marginBottom: 12, marginTop: 16 },
-  pText: { fontSize: 13, color: C.textMuted, lineHeight: 20, marginBottom: 12 },
+  secTitle: { fontSize: 11, color: '#6B7280', fontWeight: '800', letterSpacing: 1.1, marginBottom: 12, marginTop: 14 },
+  pText: { fontSize: 13.5, color: '#6B7280', lineHeight: 20, marginBottom: 12 },
 
-  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 16 },
-  statBox: { width: '48%', backgroundColor: C.card, borderRadius: 12, borderWidth: 1, borderColor: C.border, padding: 16, alignItems: 'center' },
-  statVal: { fontSize: 18, fontWeight: '700', color: C.white, marginTop: 10, marginBottom: 4 },
-  statLbl: { fontSize: 11, color: C.textMuted },
+  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 10, justifyContent: 'space-between' },
+  statBox: { width: '48.3%', backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#E5E7EB', padding: 16, alignItems: 'center' },
+  statVal: { fontSize: 18, fontWeight: '800', color: '#111216', marginTop: 8, marginBottom: 3 },
+  statLbl: { fontSize: 11.5, color: '#6B7280', fontWeight: '600' },
 
-  modRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.card, borderRadius: 12, borderWidth: 1, borderColor: C.border, padding: 14, marginBottom: 8 },
-  modIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(240,165,0,0.1)', justifyContent: 'center', alignItems: 'center' },
-  modName: { fontSize: 14, fontWeight: '700', color: C.white },
-  modSub: { fontSize: 12, color: C.textMuted, marginTop: 2 },
-  modSubEmpty: { fontSize: 12, color: C.gold, marginTop: 2, opacity: 0.8 },
+  modRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#E5E7EB', padding: 14, marginBottom: 8 },
+  modIcon: { width: 38, height: 38, borderRadius: 10, backgroundColor: '#F2F2F7', justifyContent: 'center', alignItems: 'center' },
+  modName: { fontSize: 14.5, fontWeight: '700', color: '#111216' },
+  modSub: { fontSize: 12, color: '#6B7280', marginTop: 2 },
+  modSubEmpty: { fontSize: 12, color: '#9CA3AF', marginTop: 2 },
 
   fmtRow: { flexDirection: 'row', gap: 10, marginBottom: 16 },
-  fmtBtn: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: C.border, backgroundColor: 'rgba(255,255,255,0.05)' },
-  fmtBtnOn: { backgroundColor: 'rgba(240,165,0,0.15)', borderColor: C.gold },
-  fmtText: { fontSize: 14, color: C.white },
-  fmtTextOn: { color: C.gold, fontWeight: '700' },
+  fmtBtn: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF' },
+  fmtBtnOn: { backgroundColor: '#111216', borderColor: '#111216' },
+  fmtText: { fontSize: 14, color: '#111216', fontWeight: '600' },
+  fmtTextOn: { color: '#FFFFFF', fontWeight: '700' },
 
-  selBox: { backgroundColor: C.card, borderRadius: 12, borderWidth: 1, borderColor: C.border, padding: 14, marginBottom: 16 },
-  selHead: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: C.border },
-  selHeadText: { fontSize: 14, fontWeight: '700', color: C.white },
-  selActText: { fontSize: 13, color: C.gold, fontWeight: '600' },
+  selBox: { backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#E5E7EB', padding: 14, marginBottom: 16 },
+  selHead: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  selHeadText: { fontSize: 14, fontWeight: '700', color: '#111216' },
+  selActText: { fontSize: 13, color: '#111216', fontWeight: '700' },
   chkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
-  chk: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: C.border, justifyContent: 'center', alignItems: 'center' },
-  chkOn: { backgroundColor: C.gold, borderColor: C.gold },
-  chkLabel: { fontSize: 14, color: C.white },
+  chk: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: '#D1D5DB', justifyContent: 'center', alignItems: 'center' },
+  chkOn: { backgroundColor: '#111216', borderColor: '#111216' },
+  chkLabel: { fontSize: 14, color: '#111216' },
 
-  msgBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 10, borderWidth: 1, marginBottom: 16 },
-  msgOk: { backgroundColor: 'rgba(34,197,94,0.1)', borderColor: 'rgba(34,197,94,0.3)' },
-  msgErr: { backgroundColor: 'rgba(239,68,68,0.1)', borderColor: 'rgba(239,68,68,0.3)' },
+  msgBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, borderWidth: 1, marginBottom: 16 },
+  msgOk: { backgroundColor: '#F0FDF4', borderColor: '#BBF7D0' },
+  msgErr: { backgroundColor: '#FEF2F2', borderColor: '#FECACA' },
   msgText: { fontSize: 13, fontWeight: '600', flex: 1 },
 
-  primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: C.gold, borderRadius: 12, paddingVertical: 16, marginTop: 10 },
-  primaryBtnText: { color: C.black, fontWeight: '800', fontSize: 15 },
+  primaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#111216', borderRadius: 13, paddingVertical: 15, marginTop: 10 },
+  primaryBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
 
-  pickFileBtn: { borderStyle: 'dashed', borderWidth: 2, borderColor: C.border, borderRadius: 14, padding: 30, alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.02)', marginBottom: 16 },
-  pickFileText: { color: C.gold, fontWeight: '600', marginTop: 12, fontSize: 14 },
-  fileInfo: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.card, borderRadius: 10, padding: 14, borderWidth: 1, borderColor: C.border, marginBottom: 16 },
-  fileName: { fontSize: 14, fontWeight: '700', color: C.white },
-  fileMeta: { fontSize: 12, color: C.textMuted, marginTop: 2 },
-  stratBox: { backgroundColor: C.card, borderRadius: 12, borderWidth: 1, borderColor: C.border, padding: 16, marginTop: 8 },
-  stratDesc: { fontSize: 12, color: '#EF4444', fontStyle: 'italic', marginBottom: 16, lineHeight: 18 },
+  pickFileBtn: { borderStyle: 'dashed', borderWidth: 2, borderColor: '#D1D5DB', borderRadius: 16, padding: 28, alignItems: 'center', backgroundColor: '#FFFFFF', marginBottom: 16 },
+  pickFileText: { color: '#111216', fontWeight: '700', marginTop: 10, fontSize: 14 },
+  fileInfo: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFFFFF', borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#E5E7EB', marginBottom: 16 },
+  fileName: { fontSize: 14, fontWeight: '700', color: '#111216' },
+  fileMeta: { fontSize: 12, color: '#6B7280', marginTop: 2 },
+  stratBox: { backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#E5E7EB', padding: 16, marginTop: 8 },
+  stratDesc: { fontSize: 12, color: '#DC2626', fontStyle: 'italic', marginBottom: 14, lineHeight: 18 },
 
-  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.card, borderRadius: 10, borderWidth: 1, borderColor: C.border, paddingHorizontal: 12, height: 44, marginBottom: 16 },
-  searchInput: { flex: 1, color: C.white, fontSize: 14, ...Platform.select({ web: { outlineStyle: 'none' } }) },
-  clearRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: C.card, borderRadius: 10, borderWidth: 1, borderColor: C.border, padding: 14, marginBottom: 8 },
-  clearName: { fontSize: 14, fontWeight: '700', color: C.white },
-  clearSub: { fontSize: 12, color: C.textMuted, marginTop: 2 },
-  clearBtn: { padding: 10, backgroundColor: 'rgba(239,68,68,0.1)', borderRadius: 8 },
+  searchBar: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', paddingHorizontal: 12, height: 44, marginBottom: 12 },
+  searchInput: { flex: 1, color: '#111216', fontSize: 14, ...Platform.select({ web: { outlineStyle: 'none' } }) },
+  clearRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#E5E7EB', padding: 14, marginBottom: 8 },
+  clearName: { fontSize: 14.5, fontWeight: '700', color: '#111216' },
+  clearSub: { fontSize: 12, color: '#6B7280', marginTop: 2 },
+  clearBtn: { padding: 10, backgroundColor: '#FEF2F2', borderRadius: 10, borderWidth: 1, borderColor: '#FECACA' },
 
-  actRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.card, borderRadius: 10, borderWidth: 1, borderColor: C.border, padding: 14, marginBottom: 8 },
-  actIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.05)', justifyContent: 'center', alignItems: 'center' },
-  actDetail: { fontSize: 13, color: C.white, fontWeight: '600' },
-  actTime: { fontSize: 11, color: C.textMuted, marginTop: 4 },
+  actRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#E5E7EB', padding: 14, marginBottom: 8 },
+  actIcon: { width: 38, height: 38, borderRadius: 10, backgroundColor: '#F2F2F7', justifyContent: 'center', alignItems: 'center' },
+  actDetail: { fontSize: 13.5, color: '#111216', fontWeight: '600' },
+  actTime: { fontSize: 11.5, color: '#6B7280', marginTop: 3 },
 
-  bkupWidget: { marginTop: 24, backgroundColor: C.card, borderRadius: 12, borderWidth: 1, borderColor: C.border, padding: 16 },
+  bkupWidget: { marginTop: 18, backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', padding: 16 },
   bkupRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  bkupIcon: { width: 40, height: 40, borderRadius: 10, backgroundColor: 'rgba(34,197,94,0.1)', justifyContent: 'center', alignItems: 'center' },
-  bkupName: { fontSize: 14, fontWeight: '700', color: C.white },
-  bkupSub: { fontSize: 12, color: C.textMuted, marginTop: 2 },
+  bkupIcon: { width: 42, height: 42, borderRadius: 12, backgroundColor: '#F0FDF4', justifyContent: 'center', alignItems: 'center' },
+  bkupName: { fontSize: 14.5, fontWeight: '700', color: '#111216' },
+  bkupSub: { fontSize: 12, color: '#6B7280', marginTop: 2 },
 
-  overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.8)', justifyContent: 'center', padding: 20, zIndex: 100 },
-  sheet: { backgroundColor: '#0A0A0A', borderRadius: 16, borderWidth: 1, borderColor: C.border },
-  sheetHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: C.border },
-  sheetTitle: { fontSize: 16, fontWeight: '700', color: C.white },
-  sheetBody: { padding: 16 },
-  sheetStatRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
-  sheetStatLbl: { fontSize: 13, color: C.textMuted },
-  sheetStatVal: { fontSize: 14, color: C.white, fontWeight: '600' },
-  sheetNote: { fontSize: 12, color: C.gold, marginTop: 16, textAlign: 'center', fontStyle: 'italic', lineHeight: 18 },
+  overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(17,18,22,0.55)', justifyContent: 'center', padding: 20, zIndex: 100 },
+  sheet: { backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 1, borderColor: '#E5E7EB' },
+  sheetHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 18, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
+  sheetTitle: { fontSize: 17, fontWeight: '800', color: '#111216' },
+  sheetBody: { padding: 18 },
+  sheetStatRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  sheetStatLbl: { fontSize: 13, color: '#6B7280' },
+  sheetStatVal: { fontSize: 14, color: '#111216', fontWeight: '700' },
+  sheetNote: { fontSize: 12, color: '#6B7280', marginTop: 16, textAlign: 'center', fontStyle: 'italic', lineHeight: 18 },
 });

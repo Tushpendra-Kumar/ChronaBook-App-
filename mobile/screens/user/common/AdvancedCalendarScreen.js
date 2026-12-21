@@ -1,27 +1,26 @@
 import React, { useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  SafeAreaView, Modal, TextInput, Alert, Platform
+  SafeAreaView, Modal, TextInput, Alert, Platform, StatusBar, KeyboardAvoidingView
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import { C } from '../../../constants/theme';
 import {
   ChevronLeft, ChevronRight, Plus, PenLine, Trash2, Check,
   Calendar, Clock, RotateCcw, Tag, AlertTriangle, CheckCircle,
   Timer, AlarmClock, Search, X
 } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
-import ParticleBackground from '../../../components/ParticleBackground';
 import SecurityFooter from '../../../components/SecurityFooter';
 import {
   getEvents, addEvent, updateEvent, deleteEvent, completeEvent,
-  expandRecurring, getEventStatus, validateDate, validateTime,
+  expandRecurring, getEventStatus, validateDate,
   formatDisplayDate, formatDisplayTime, toDateStr, todayStr,
   MONTH_NAMES, DAY_NAMES, EVENT_CATEGORIES, REPEAT_OPTIONS, PRIORITY_OPTIONS
 } from '../../../services/calendarService';
 
-const PRIORITY_COLORS = { Low: '#22C55E', Medium: '#F0A500', High: '#F97316', Urgent: '#EF4444' };
-const STATUS_COLORS = { Today: '#F0A500', Upcoming: '#22C55E', Overdue: '#EF4444', Completed: '#606060' };
+const PRIORITY_COLORS = { Low: '#16A34A', Medium: '#111216', High: '#EA580C', Urgent: '#DC2626' };
+const STATUS_COLORS = { Today: '#111216', Upcoming: '#16A34A', Overdue: '#DC2626', Completed: '#6B7280' };
 const FILTER_TABS = ['All', 'Today', 'Upcoming', 'Overdue', 'Completed'];
 
 function buildCalendarGrid(year, month) {
@@ -45,6 +44,8 @@ function buildCalendarGrid(year, month) {
 const BLANK_FORM = { title: '', description: '', date: todayStr(), time: '', repeat: 'One Time', category: 'Personal', priority: 'Medium' };
 
 export default function AdvancedCalendarScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
   const today = new Date();
 
@@ -260,22 +261,20 @@ export default function AdvancedCalendarScreen({ navigation }) {
   const setField = (key, val) => setForm(f => ({ ...f, [key]: val }));
 
   const StatusIcon = ({ status, size = 16 }) => {
-    if (status === 'Completed') return <CheckCircle color="#606060" size={size} />;
-    if (status === 'Overdue') return <AlertTriangle color="#EF4444" size={size} />;
-    if (status === 'Today') return <AlarmClock color="#F0A500" size={size} />;
-    return <Timer color="#22C55E" size={size} />;
+    if (status === 'Completed') return <CheckCircle color="#6B7280" size={size} />;
+    if (status === 'Overdue') return <AlertTriangle color="#DC2626" size={size} />;
+    if (status === 'Today') return <AlarmClock color="#111216" size={size} />;
+    return <Timer color="#16A34A" size={size} />;
   };
 
   return (
     <SafeAreaView style={s.safe}>
-      <ParticleBackground />
-
       {/* ── HEADER ── */}
-      <View style={s.header}>
+      <View style={[s.header, { paddingTop: topInset + 10 }]}>
         <View style={{ width: 28 }} />
         <Text style={s.headerTitle}>Advanced Calendar</Text>
         <TouchableOpacity onPress={() => openAdd()} style={s.backBtn}>
-          <Plus color={C.gold} size={26} />
+          <Plus color="#111216" size={25} />
         </TouchableOpacity>
       </View>
 
@@ -284,17 +283,16 @@ export default function AdvancedCalendarScreen({ navigation }) {
         {/* ── MONTH NAVIGATOR ── */}
         <View style={s.monthNav}>
           <TouchableOpacity onPress={prevMonth} style={s.monthNavBtn}>
-            <ChevronLeft color={C.white} size={22} />
+            <ChevronLeft color="#111216" size={20} />
           </TouchableOpacity>
           <Text style={s.monthTitle}>{MONTH_NAMES[curMonth - 1]} {curYear}</Text>
           <TouchableOpacity onPress={nextMonth} style={s.monthNavBtn}>
-            <ChevronRight color={C.white} size={22} />
+            <ChevronRight color="#111216" size={20} />
           </TouchableOpacity>
         </View>
 
         {/* ── CALENDAR GRID ── */}
         <View style={s.calGrid}>
-          {/* Day headers */}
           <View style={s.calRow}>
             {DAY_NAMES.map(d => (
               <View key={d} style={s.calCell}>
@@ -302,7 +300,6 @@ export default function AdvancedCalendarScreen({ navigation }) {
               </View>
             ))}
           </View>
-          {/* Date rows */}
           {grid.map((week, ri) => (
             <View key={ri} style={s.calRow}>
               {week.map((day, ci) => {
@@ -317,13 +314,13 @@ export default function AdvancedCalendarScreen({ navigation }) {
                     style={[s.calCell, isSelected && s.calCellSelected, isToday && !isSelected && s.calCellToday]}
                     onPress={() => setSelectedDate(dateStr)}
                   >
-                    <Text style={[s.calDayText, isSelected && s.calDayTextSelected, isToday && !isSelected && { color: C.gold }]}>
+                    <Text style={[s.calDayText, isSelected && s.calDayTextSelected, isToday && !isSelected && { color: '#111216', fontWeight: '800' }]}>
                       {day}
                     </Text>
                     {dotCount > 0 && (
                       <View style={s.dotRow}>
                         {[...Array(Math.min(dotCount, 3))].map((_, di) => (
-                          <View key={di} style={s.dot} />
+                          <View key={di} style={[s.dot, isSelected && { backgroundColor: '#FFFFFF' }]} />
                         ))}
                       </View>
                     )}
@@ -338,11 +335,11 @@ export default function AdvancedCalendarScreen({ navigation }) {
         <View style={s.selectedSection}>
           <View style={s.selectedHeader}>
             <View style={s.selectedHeaderLeft}>
-              <Calendar color={C.gold} size={16} />
+              <Calendar color="#111216" size={16} />
               <Text style={s.selectedHeaderText}>{formatDisplayDate(selectedDate)}</Text>
             </View>
             <TouchableOpacity style={s.addDateBtn} onPress={() => openAdd(selectedDate)}>
-              <Plus color={C.black} size={15} />
+              <Plus color="#FFFFFF" size={15} />
               <Text style={s.addDateBtnText}>Add</Text>
             </TouchableOpacity>
           </View>
@@ -358,13 +355,13 @@ export default function AdvancedCalendarScreen({ navigation }) {
                 <TouchableOpacity key={ev.id} style={[s.eventCard, ev.completed && { opacity: 0.55 }]} onPress={() => setDetailEvent(ev)}>
                   <View style={[s.priorityBar, { backgroundColor: PRIORITY_COLORS[ev.priority] }]} />
                   <View style={s.eventCardBody}>
-                    <Text style={[s.eventTitle, ev.completed && { textDecorationLine: 'line-through', color: C.textMuted }]}>
+                    <Text style={[s.eventTitle, ev.completed && { textDecorationLine: 'line-through', color: '#9CA3AF' }]}>
                       {ev.title}
                     </Text>
                     <View style={s.eventMeta}>
-                      {ev.time ? <><Clock color={C.textMuted} size={12} /><Text style={s.metaText}>{formatDisplayTime(ev.time)}</Text></> : null}
-                      {ev.repeat !== 'One Time' ? <><RotateCcw color={C.textMuted} size={12} style={{ marginLeft: 8 }} /><Text style={s.metaText}>{ev.repeat}</Text></> : null}
-                      <View style={[s.statusBadge, { backgroundColor: STATUS_COLORS[status] + '22', marginLeft: 8 }]}>
+                      {ev.time ? <><Clock color="#6B7280" size={12} /><Text style={s.metaText}>{formatDisplayTime(ev.time)}</Text></> : null}
+                      {ev.repeat !== 'One Time' ? <><RotateCcw color="#6B7280" size={12} style={{ marginLeft: 8 }} /><Text style={s.metaText}>{ev.repeat}</Text></> : null}
+                      <View style={[s.statusBadge, { backgroundColor: '#F2F2F7', marginLeft: 8 }]}>
                         <Text style={[s.statusBadgeText, { color: STATUS_COLORS[status] }]}>{status}</Text>
                       </View>
                     </View>
@@ -375,22 +372,21 @@ export default function AdvancedCalendarScreen({ navigation }) {
           )}
         </View>
 
-        {/* ── DIVIDER ── */}
         <View style={s.divider} />
 
         {/* ── SEARCH ── */}
         <View style={s.searchRow}>
-          <Search color={C.textMuted} size={16} style={{ marginRight: 8 }} />
+          <Search color="#6B7280" size={16} style={{ marginRight: 8 }} />
           <TextInput
             style={s.searchInput}
             placeholder="Search events..."
-            placeholderTextColor={C.textMuted}
+            placeholderTextColor="#9CA3AF"
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
           {searchQuery.length > 0 && (
             <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <X color={C.textMuted} size={16} />
+              <X color="#6B7280" size={16} />
             </TouchableOpacity>
           )}
         </View>
@@ -408,7 +404,7 @@ export default function AdvancedCalendarScreen({ navigation }) {
         <Text style={s.sectionTitle}>ALL EVENTS</Text>
         {filteredListEvents.length === 0 ? (
           <View style={s.emptyAll}>
-            <Calendar color={C.textMuted} size={44} />
+            <Calendar color="#9CA3AF" size={44} />
             <Text style={s.emptyAllTitle}>{searchQuery ? 'No results found' : 'No events yet'}</Text>
             <Text style={s.emptyAllDesc}>
               {searchQuery ? 'Try a different search term.' : 'Tap + to create your first calendar event.'}
@@ -422,16 +418,16 @@ export default function AdvancedCalendarScreen({ navigation }) {
                 <View style={[s.priorityBar, { backgroundColor: PRIORITY_COLORS[ev.priority] }]} />
                 <View style={s.eventCardBody}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <Text style={[s.eventTitle, { flex: 1 }, ev.completed && { textDecorationLine: 'line-through', color: C.textMuted }]}>
+                    <Text style={[s.eventTitle, { flex: 1 }, ev.completed && { textDecorationLine: 'line-through', color: '#9CA3AF' }]}>
                       {ev.title}
                     </Text>
                     <StatusIcon status={status} />
                   </View>
                   <View style={s.eventMeta}>
-                    <Calendar color={C.textMuted} size={12} />
+                    <Calendar color="#6B7280" size={12} />
                     <Text style={s.metaText}>{formatDisplayDate(ev.date)}</Text>
-                    {ev.time ? <><Clock color={C.textMuted} size={12} style={{ marginLeft: 8 }} /><Text style={s.metaText}>{formatDisplayTime(ev.time)}</Text></> : null}
-                    {ev.category ? <><Tag color={C.textMuted} size={12} style={{ marginLeft: 8 }} /><Text style={s.metaText}>{ev.category}</Text></> : null}
+                    {ev.time ? <><Clock color="#6B7280" size={12} style={{ marginLeft: 8 }} /><Text style={s.metaText}>{formatDisplayTime(ev.time)}</Text></> : null}
+                    {ev.category ? <><Tag color="#6B7280" size={12} style={{ marginLeft: 8 }} /><Text style={s.metaText}>{ev.category}</Text></> : null}
                   </View>
                 </View>
               </TouchableOpacity>
@@ -444,8 +440,8 @@ export default function AdvancedCalendarScreen({ navigation }) {
       </ScrollView>
 
       {/* ===================== EVENT FORM MODAL ===================== */}
-      <Modal visible={showForm} transparent animationType="slide">
-        <View style={s.overlay}>
+      <Modal visible={showForm} transparent animationType="slide" statusBarTranslucent onRequestClose={() => { setShowForm(false); setFormError(''); }}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={s.overlay}>
           <View style={s.modalBox}>
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={s.modalHeader}>
@@ -458,16 +454,16 @@ export default function AdvancedCalendarScreen({ navigation }) {
               {formError ? <Text style={s.errorText}>{formError}</Text> : null}
 
               <Text style={s.label}>Title *</Text>
-              <TextInput style={s.input} placeholder="Event title..." placeholderTextColor={C.textMuted} value={form.title} onChangeText={v => setField('title', v)} />
+              <TextInput style={s.input} placeholder="Event title..." placeholderTextColor="#9CA3AF" value={form.title} onChangeText={v => setField('title', v)} />
 
               <Text style={s.label}>Description (optional)</Text>
-              <TextInput style={[s.input, { height: 64 }]} placeholder="Notes..." placeholderTextColor={C.textMuted} value={form.description} onChangeText={v => setField('description', v)} multiline />
+              <TextInput style={[s.input, { height: 64, textAlignVertical: 'top' }]} placeholder="Notes..." placeholderTextColor="#9CA3AF" value={form.description} onChangeText={v => setField('description', v)} multiline />
 
               <Text style={s.label}>Date (DD/MM/YYYY) *</Text>
               <TextInput
                 style={[s.input, Platform.select({ web: { outlineStyle: 'none' } })]}
                 placeholder="e.g. 15/09/2026"
-                placeholderTextColor={C.textMuted}
+                placeholderTextColor="#9CA3AF"
                 value={form.date}
                 onChangeText={v => {
                   const digits = v.replace(/[^0-9]/g, '');
@@ -483,52 +479,49 @@ export default function AdvancedCalendarScreen({ navigation }) {
               <TextInput
                 style={[s.input, Platform.select({ web: { outlineStyle: 'none' } })]}
                 placeholder="e.g. 09:30 AM or 02:00 PM"
-                placeholderTextColor={C.textMuted}
+                placeholderTextColor="#9CA3AF"
                 value={form.time}
                 onChangeText={v => setField('time', v.replace(/[^0-9:APMapm ]/g, '').slice(0, 8))}
                 maxLength={8}
               />
 
-              {/* Repeat Picker */}
               <Text style={s.label}>Repeat</Text>
               <TouchableOpacity style={s.picker} onPress={() => { setShowRepeatPicker(!showRepeatPicker); setShowCatPicker(false); setShowPriorityPicker(false); }}>
                 <Text style={s.pickerText}>{form.repeat}</Text>
-                <ChevronRight color={C.textMuted} size={16} />
+                <ChevronRight color="#6B7280" size={16} />
               </TouchableOpacity>
               {showRepeatPicker && (
                 <View style={s.pickerMenu}>
                   {REPEAT_OPTIONS.map(opt => (
                     <TouchableOpacity key={opt} style={s.pickerOpt} onPress={() => { setField('repeat', opt); setShowRepeatPicker(false); }}>
-                      <Text style={[s.pickerOptText, form.repeat === opt && { color: C.gold }]}>{opt}</Text>
+                      <Text style={[s.pickerOptText, form.repeat === opt && { color: '#111216', fontWeight: '700' }]}>{opt}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
               )}
 
-              {/* Category Picker */}
               <Text style={s.label}>Category</Text>
               <TouchableOpacity style={s.picker} onPress={() => { setShowCatPicker(!showCatPicker); setShowRepeatPicker(false); setShowPriorityPicker(false); }}>
                 <Text style={s.pickerText}>{form.category}</Text>
-                <ChevronRight color={C.textMuted} size={16} />
+                <ChevronRight color="#6B7280" size={16} />
               </TouchableOpacity>
               {showCatPicker && (
                 <View style={s.pickerMenu}>
                   {EVENT_CATEGORIES.map(opt => (
                     <TouchableOpacity key={opt} style={s.pickerOpt} onPress={() => { setField('category', opt); setShowCatPicker(false); }}>
-                      <Text style={[s.pickerOptText, form.category === opt && { color: C.gold }]}>{opt}</Text>
+                      <Text style={[s.pickerOptText, form.category === opt && { color: '#111216', fontWeight: '700' }]}>{opt}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
               )}
 
-              {/* Priority Picker */}
               <Text style={s.label}>Priority</Text>
               <TouchableOpacity style={s.picker} onPress={() => { setShowPriorityPicker(!showPriorityPicker); setShowRepeatPicker(false); setShowCatPicker(false); }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <View style={[s.priorityDot, { backgroundColor: PRIORITY_COLORS[form.priority] }]} />
                   <Text style={s.pickerText}>{form.priority}</Text>
                 </View>
-                <ChevronRight color={C.textMuted} size={16} />
+                <ChevronRight color="#6B7280" size={16} />
               </TouchableOpacity>
               {showPriorityPicker && (
                 <View style={s.pickerMenu}>
@@ -536,7 +529,7 @@ export default function AdvancedCalendarScreen({ navigation }) {
                     <TouchableOpacity key={opt} style={s.pickerOpt} onPress={() => { setField('priority', opt); setShowPriorityPicker(false); }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                         <View style={[s.priorityDot, { backgroundColor: PRIORITY_COLORS[opt] }]} />
-                        <Text style={[s.pickerOptText, form.priority === opt && { color: C.gold }]}>{opt}</Text>
+                        <Text style={[s.pickerOptText, form.priority === opt && { color: '#111216', fontWeight: '700' }]}>{opt}</Text>
                       </View>
                     </TouchableOpacity>
                   ))}
@@ -549,11 +542,11 @@ export default function AdvancedCalendarScreen({ navigation }) {
               <View style={{ height: 24 }} />
             </ScrollView>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* ===================== EVENT DETAIL MODAL ===================== */}
-      <Modal visible={!!detailEvent} transparent animationType="slide">
+      <Modal visible={!!detailEvent} transparent animationType="slide" statusBarTranslucent onRequestClose={() => setDetailEvent(null)}>
         <View style={s.overlay}>
           <View style={s.modalBox}>
             {detailEvent && (() => {
@@ -567,16 +560,16 @@ export default function AdvancedCalendarScreen({ navigation }) {
                     </TouchableOpacity>
                   </View>
 
-                  <View style={[s.statusRow, { borderColor: STATUS_COLORS[status] + '55', backgroundColor: STATUS_COLORS[status] + '11' }]}>
+                  <View style={[s.statusRow, { borderColor: '#E5E7EB', backgroundColor: '#F5F5F7' }]}>
                     <StatusIcon status={status} size={16} />
                     <Text style={[s.statusRowText, { color: STATUS_COLORS[status] }]}>{status}</Text>
                   </View>
 
                   {[
-                    { icon: <Calendar color={C.textMuted} size={15} />, val: formatDisplayDate(detailEvent.date) },
-                    detailEvent.time ? { icon: <Clock color={C.textMuted} size={15} />, val: formatDisplayTime(detailEvent.time) } : null,
-                    { icon: <RotateCcw color={C.textMuted} size={15} />, val: detailEvent.repeat },
-                    { icon: <Tag color={C.textMuted} size={15} />, val: detailEvent.category },
+                    { icon: <Calendar color="#6B7280" size={15} />, val: formatDisplayDate(detailEvent.date) },
+                    detailEvent.time ? { icon: <Clock color="#6B7280" size={15} />, val: formatDisplayTime(detailEvent.time) } : null,
+                    { icon: <RotateCcw color="#6B7280" size={15} />, val: detailEvent.repeat },
+                    { icon: <Tag color="#6B7280" size={15} />, val: detailEvent.category },
                   ].filter(Boolean).map((row, i) => (
                     <View key={i} style={s.detailRow}>
                       {row.icon}
@@ -584,7 +577,7 @@ export default function AdvancedCalendarScreen({ navigation }) {
                     </View>
                   ))}
 
-                  <View style={[s.priorityPill, { backgroundColor: PRIORITY_COLORS[detailEvent.priority] + '22', borderColor: PRIORITY_COLORS[detailEvent.priority] + '55' }]}>
+                  <View style={[s.priorityPill, { backgroundColor: '#F5F5F7', borderColor: '#E5E7EB' }]}>
                     <View style={[s.priorityDot, { backgroundColor: PRIORITY_COLORS[detailEvent.priority] }]} />
                     <Text style={[s.priorityPillText, { color: PRIORITY_COLORS[detailEvent.priority] }]}>{detailEvent.priority} Priority</Text>
                   </View>
@@ -595,17 +588,17 @@ export default function AdvancedCalendarScreen({ navigation }) {
 
                   <View style={s.detailActions}>
                     <TouchableOpacity style={s.detailBtn} onPress={() => openEdit(detailEvent)}>
-                      <PenLine color={C.white} size={16} />
+                      <PenLine color="#111216" size={16} />
                       <Text style={s.detailBtnText}>Edit</Text>
                     </TouchableOpacity>
                     {!detailEvent.completed && (
                       <TouchableOpacity style={[s.detailBtn, s.detailBtnSuccess]} onPress={() => handleComplete(detailEvent)}>
-                        <Check color={C.black} size={16} />
-                        <Text style={[s.detailBtnText, { color: C.black }]}>Done</Text>
+                        <Check color="#FFFFFF" size={16} />
+                        <Text style={[s.detailBtnText, { color: '#FFFFFF' }]}>Done</Text>
                       </TouchableOpacity>
                     )}
                     <TouchableOpacity style={[s.detailBtn, s.detailBtnDel]} onPress={() => handleDelete(detailEvent)}>
-                      <Trash2 color="#EF4444" size={16} />
+                      <Trash2 color="#DC2626" size={16} />
                     </TouchableOpacity>
                   </View>
                 </ScrollView>
@@ -616,7 +609,7 @@ export default function AdvancedCalendarScreen({ navigation }) {
       </Modal>
 
       {/* ===================== RECURRING SCOPE MODAL ===================== */}
-      <Modal visible={showScopeModal} transparent animationType="fade">
+      <Modal visible={showScopeModal} transparent animationType="fade" statusBarTranslucent onRequestClose={() => { setShowScopeModal(false); setPendingScopeAction(null); }}>
         <View style={s.scopeOverlay}>
           <View style={s.scopeBox}>
             <Text style={s.scopeTitle}>Recurring Event</Text>
@@ -628,8 +621,8 @@ export default function AdvancedCalendarScreen({ navigation }) {
             <TouchableOpacity style={s.scopeBtn} onPress={() => handleScopeChoice('this')}>
               <Text style={s.scopeBtnText}>This event only</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[s.scopeBtn, { borderColor: C.gold }]} onPress={() => handleScopeChoice('all')}>
-              <Text style={[s.scopeBtnText, { color: C.gold }]}>All events in series</Text>
+            <TouchableOpacity style={[s.scopeBtn, { backgroundColor: '#111216', borderColor: '#111216' }]} onPress={() => handleScopeChoice('all')}>
+              <Text style={[s.scopeBtnText, { color: '#FFFFFF' }]}>All events in series</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => { setShowScopeModal(false); setPendingScopeAction(null); }}>
               <Text style={s.scopeCancel}>Cancel</Text>
@@ -642,115 +635,104 @@ export default function AdvancedCalendarScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 14,
-    borderBottomWidth: 1, borderBottomColor: C.border, backgroundColor: 'rgba(5,5,5,0.9)'
+    paddingHorizontal: 16, paddingBottom: 12,
+    borderBottomWidth: 1, borderBottomColor: '#E5E7EB', backgroundColor: '#FFFFFF'
   },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: C.white },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: '#111216' },
   backBtn: { padding: 4 },
-  scroll: { padding: 14, paddingBottom: 60 },
+  scroll: { padding: 16, paddingBottom: 60 },
 
-  // Month nav
   monthNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-  monthNavBtn: { padding: 8, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: C.border },
-  monthTitle: { fontSize: 17, fontWeight: '700', color: C.white },
+  monthNavBtn: { padding: 8, borderRadius: 10, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB' },
+  monthTitle: { fontSize: 17, fontWeight: '800', color: '#111216' },
 
-  // Calendar grid
-  calGrid: { backgroundColor: C.card, borderRadius: 14, borderWidth: 1, borderColor: C.border, padding: 8, marginBottom: 16 },
+  calGrid: { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', padding: 10, marginBottom: 16 },
   calRow: { flexDirection: 'row' },
-  calCell: { flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: 8 },
-  calCellSelected: { backgroundColor: C.gold },
-  calCellToday: { borderWidth: 1, borderColor: C.gold },
-  dayName: { fontSize: 11, color: C.textMuted, fontWeight: '600' },
-  calDayText: { fontSize: 14, color: C.white, fontWeight: '500' },
-  calDayTextSelected: { color: C.black, fontWeight: '800' },
+  calCell: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 10 },
+  calCellSelected: { backgroundColor: '#111216' },
+  calCellToday: { borderWidth: 1.5, borderColor: '#111216' },
+  dayName: { fontSize: 11.5, color: '#6B7280', fontWeight: '700' },
+  calDayText: { fontSize: 14, color: '#111216', fontWeight: '600' },
+  calDayTextSelected: { color: '#FFFFFF', fontWeight: '800' },
   dotRow: { flexDirection: 'row', gap: 2, marginTop: 2 },
-  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: C.gold },
+  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: '#111216' },
 
-  // Selected date section
-  selectedSection: { backgroundColor: C.card, borderRadius: 14, borderWidth: 1, borderColor: C.border, padding: 14, marginBottom: 16 },
+  selectedSection: { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', padding: 14, marginBottom: 16 },
   selectedHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   selectedHeaderLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  selectedHeaderText: { fontSize: 15, color: C.white, fontWeight: '600' },
-  addDateBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.gold, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
-  addDateBtnText: { color: C.black, fontWeight: '700', fontSize: 13 },
+  selectedHeaderText: { fontSize: 15, color: '#111216', fontWeight: '700' },
+  addDateBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#111216', paddingHorizontal: 13, paddingVertical: 7, borderRadius: 999 },
+  addDateBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
   emptyDate: { paddingVertical: 16, alignItems: 'center' },
-  emptyDateText: { color: C.textMuted, fontSize: 13 },
+  emptyDateText: { color: '#6B7280', fontSize: 13 },
 
-  // Event card
-  eventCard: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 10, borderWidth: 1, borderColor: C.border, marginBottom: 8, overflow: 'hidden' },
+  eventCard: { flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', marginBottom: 8, overflow: 'hidden' },
   priorityBar: { width: 4 },
   eventCardBody: { flex: 1, padding: 12 },
-  eventTitle: { fontSize: 14, fontWeight: '600', color: C.white, marginBottom: 4 },
+  eventTitle: { fontSize: 14.5, fontWeight: '700', color: '#111216', marginBottom: 4 },
   eventMeta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
-  metaText: { fontSize: 12, color: C.textMuted, marginLeft: 4 },
+  metaText: { fontSize: 12, color: '#6B7280', marginLeft: 4 },
   statusBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 },
   statusBadgeText: { fontSize: 11, fontWeight: '700' },
 
-  // Divider
-  divider: { height: 1, backgroundColor: C.border, marginVertical: 16 },
+  divider: { height: 1, backgroundColor: '#E5E7EB', marginVertical: 14 },
 
-  // Search
-  searchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.card, borderRadius: 10, borderWidth: 1, borderColor: C.border, paddingHorizontal: 12, marginBottom: 12 },
-  searchInput: { flex: 1, height: 42, color: C.white, fontSize: 14, ...Platform.select({ web: { outlineStyle: 'none' } }) },
+  searchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', paddingHorizontal: 12, marginBottom: 12 },
+  searchInput: { flex: 1, height: 42, color: '#111216', fontSize: 14, ...Platform.select({ web: { outlineStyle: 'none' } }) },
 
-  // Filter chips
-  chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, borderWidth: 1, borderColor: C.border, marginRight: 8 },
-  chipActive: { backgroundColor: C.gold, borderColor: C.gold },
-  chipText: { fontSize: 13, color: C.textMuted, fontWeight: '500' },
-  chipTextActive: { color: C.black, fontWeight: '700' },
+  chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, borderWidth: 1, borderColor: '#E5E7EB', marginRight: 8, backgroundColor: '#FFFFFF' },
+  chipActive: { backgroundColor: '#111216', borderColor: '#111216' },
+  chipText: { fontSize: 13, color: '#6B7280', fontWeight: '600' },
+  chipTextActive: { color: '#FFFFFF', fontWeight: '700' },
 
-  sectionTitle: { fontSize: 11, color: C.textMuted, fontWeight: '700', letterSpacing: 1, marginBottom: 10 },
+  sectionTitle: { fontSize: 11, color: '#6B7280', fontWeight: '800', letterSpacing: 1.4, marginBottom: 10 },
 
-  // Empty all
-  emptyAll: { alignItems: 'center', paddingVertical: 40 },
-  emptyAllTitle: { fontSize: 17, color: C.white, fontWeight: '600', marginTop: 12 },
-  emptyAllDesc: { fontSize: 13, color: C.textMuted, textAlign: 'center', marginTop: 6 },
+  emptyAll: { alignItems: 'center', paddingVertical: 36 },
+  emptyAllTitle: { fontSize: 17, color: '#111216', fontWeight: '700', marginTop: 12 },
+  emptyAllDesc: { fontSize: 13, color: '#6B7280', textAlign: 'center', marginTop: 6 },
 
-  // Modals
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'flex-end' },
-  modalBox: { backgroundColor: C.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderWidth: 1, borderColor: C.border, padding: 20, maxHeight: '90%' },
+  overlay: { flex: 1, backgroundColor: 'rgba(17,18,22,0.55)', justifyContent: 'flex-end' },
+  modalBox: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, maxHeight: '90%' },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14, gap: 12 },
-  modalTitle: { fontSize: 18, color: C.white, fontWeight: '700', flex: 1 },
-  modalClose: { fontSize: 15, color: C.gold, fontWeight: '600' },
+  modalTitle: { fontSize: 18, color: '#111216', fontWeight: '800', flex: 1 },
+  modalClose: { fontSize: 15, color: '#6B7280', fontWeight: '600' },
 
-  label: { fontSize: 12, color: C.textMuted, fontWeight: '600', letterSpacing: 0.5, marginBottom: 6, marginTop: 14 },
-  input: { backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 10, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, paddingVertical: 10, color: C.white, fontSize: 14 },
-  errorText: { color: '#EF4444', fontSize: 13, marginBottom: 8, fontWeight: '500' },
+  label: { fontSize: 12, color: '#6B7280', fontWeight: '700', letterSpacing: 0.4, marginBottom: 6, marginTop: 14 },
+  input: { backgroundColor: '#F5F5F7', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', paddingHorizontal: 14, paddingVertical: 11, color: '#111216', fontSize: 14 },
+  errorText: { color: '#DC2626', fontSize: 13, marginBottom: 8, fontWeight: '600' },
 
-  picker: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 10, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, paddingVertical: 12 },
-  pickerText: { fontSize: 14, color: C.white },
-  pickerMenu: { backgroundColor: 'rgba(10,10,10,0.98)', borderRadius: 10, borderWidth: 1, borderColor: C.border, overflow: 'hidden', marginTop: 4 },
-  pickerOpt: { paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: C.border },
-  pickerOptText: { fontSize: 14, color: C.white },
+  picker: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#F5F5F7', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', paddingHorizontal: 14, paddingVertical: 12 },
+  pickerText: { fontSize: 14, color: '#111216', fontWeight: '500' },
+  pickerMenu: { backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden', marginTop: 4 },
+  pickerOpt: { paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  pickerOptText: { fontSize: 14, color: '#111216' },
 
-  saveBtn: { backgroundColor: C.gold, borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 22 },
-  saveBtnText: { color: C.black, fontWeight: '700', fontSize: 15 },
+  saveBtn: { backgroundColor: '#111216', borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 22 },
+  saveBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
 
   priorityDot: { width: 10, height: 10, borderRadius: 5 },
 
-  // Detail modal
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: 10, borderWidth: 1, marginBottom: 14 },
   statusRowText: { fontWeight: '700', fontSize: 14 },
-  detailRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.border },
-  detailRowText: { fontSize: 14, color: C.white },
+  detailRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  detailRowText: { fontSize: 14, color: '#111216', fontWeight: '500' },
   priorityPill: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1, marginTop: 14, alignSelf: 'flex-start' },
-  priorityPillText: { fontSize: 13, fontWeight: '600' },
-  detailDesc: { fontSize: 13, color: C.textMuted, marginTop: 14, lineHeight: 20 },
+  priorityPillText: { fontSize: 13, fontWeight: '700' },
+  detailDesc: { fontSize: 13, color: '#6B7280', marginTop: 14, lineHeight: 20 },
   detailActions: { flexDirection: 'row', gap: 10, marginTop: 20 },
-  detailBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: C.border },
-  detailBtnText: { color: C.white, fontWeight: '600', fontSize: 14 },
-  detailBtnSuccess: { backgroundColor: C.gold, borderColor: C.gold },
-  detailBtnDel: { flex: 0.5, backgroundColor: 'rgba(239,68,68,0.08)', borderColor: 'rgba(239,68,68,0.3)' },
+  detailBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: 12, backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB' },
+  detailBtnText: { color: '#111216', fontWeight: '700', fontSize: 14 },
+  detailBtnSuccess: { backgroundColor: '#111216', borderColor: '#111216' },
+  detailBtnDel: { flex: 0.5, backgroundColor: '#FEF2F2', borderColor: '#FECACA' },
 
-  // Scope modal
-  scopeOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'center', padding: 24 },
-  scopeBox: { backgroundColor: C.bg, borderRadius: 16, borderWidth: 1, borderColor: C.border, padding: 24 },
-  scopeTitle: { fontSize: 17, fontWeight: '700', color: C.white, marginBottom: 8 },
-  scopeDesc: { fontSize: 14, color: C.textMuted, marginBottom: 20, lineHeight: 22 },
-  scopeBtn: { paddingVertical: 13, borderRadius: 10, alignItems: 'center', borderWidth: 1, borderColor: C.border, marginBottom: 10 },
-  scopeBtnText: { color: C.white, fontWeight: '600', fontSize: 14 },
-  scopeCancel: { textAlign: 'center', color: C.textMuted, marginTop: 8, fontSize: 14 },
+  scopeOverlay: { flex: 1, backgroundColor: 'rgba(17,18,22,0.55)', justifyContent: 'center', padding: 24 },
+  scopeBox: { backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 1, borderColor: '#E5E7EB', padding: 24 },
+  scopeTitle: { fontSize: 18, fontWeight: '800', color: '#111216', marginBottom: 8 },
+  scopeDesc: { fontSize: 13.5, color: '#6B7280', marginBottom: 20, lineHeight: 20 },
+  scopeBtn: { paddingVertical: 13, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F5F5F7', marginBottom: 10 },
+  scopeBtnText: { color: '#111216', fontWeight: '700', fontSize: 14 },
+  scopeCancel: { textAlign: 'center', color: '#6B7280', marginTop: 8, fontSize: 14, fontWeight: '600' },
 });

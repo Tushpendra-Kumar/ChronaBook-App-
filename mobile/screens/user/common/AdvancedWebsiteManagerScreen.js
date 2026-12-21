@@ -2,17 +2,16 @@ import React, { useContext, useState, useCallback, useMemo } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   SafeAreaView, TextInput, Modal, ActivityIndicator,
-  Alert, Platform, Linking, FlatList, KeyboardAvoidingView
+  Alert, Platform, Linking, FlatList, KeyboardAvoidingView, StatusBar
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import { C } from '../../../constants/theme';
 import {
-  ChevronLeft, Plus, Search, X, Globe, Star, ExternalLink,
-  Edit3, Trash2, ChevronDown, Filter, ArrowUpDown, Heart,
-  Link2, Tag, FileText, SlidersHorizontal, CheckCircle
+  Plus, Search, X, Globe, Star, ExternalLink,
+  Edit3, Trash2, ChevronDown, Filter, ArrowUpDown,
+  CheckCircle
 } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
-import ParticleBackground from '../../../components/ParticleBackground';
 import SecurityFooter from '../../../components/SecurityFooter';
 import {
   getWebsiteLinks, addWebsiteLink, updateWebsiteLink, deleteWebsiteLink
@@ -60,22 +59,22 @@ const openURL = async (url) => {
 // ── Empty & No-results states ─────────────────────────────────────────────────
 const EmptyState = ({ onAdd }) => (
   <View style={s.emptyWrap}>
-    <Globe color={C.textMuted} size={56} />
+    <Globe color="#9CA3AF" size={50} />
     <Text style={s.emptyTitle}>No websites saved yet</Text>
     <Text style={s.emptySub}>Add your useful websites and keep them ready for later.</Text>
     <TouchableOpacity style={s.emptyBtn} onPress={onAdd}>
-      <Plus color={C.black} size={18} /><Text style={s.emptyBtnText}>Add Website</Text>
+      <Plus color="#FFFFFF" size={18} /><Text style={s.emptyBtnText}>Add Website</Text>
     </TouchableOpacity>
   </View>
 );
 
 const NoResults = ({ onClear }) => (
   <View style={s.emptyWrap}>
-    <Search color={C.textMuted} size={48} />
+    <Search color="#9CA3AF" size={44} />
     <Text style={s.emptyTitle}>No websites found</Text>
     <Text style={s.emptySub}>Try a different keyword or reset the filter.</Text>
     <TouchableOpacity style={s.emptyBtn} onPress={onClear}>
-      <X color={C.black} size={16} /><Text style={s.emptyBtnText}>Clear Filter</Text>
+      <X color="#FFFFFF" size={16} /><Text style={s.emptyBtnText}>Clear Filter</Text>
     </TouchableOpacity>
   </View>
 );
@@ -118,53 +117,48 @@ const AddEditModal = ({ visible, editing, onClose, onSave }) => {
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" transparent statusBarTranslucent onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <View style={m.overlay}>
           <View style={m.sheet}>
             <View style={m.header}>
               <Text style={m.title}>{editing ? 'Edit Website' : 'Add Website'}</Text>
-              <TouchableOpacity onPress={onClose}><X color={C.white} size={22} /></TouchableOpacity>
+              <TouchableOpacity onPress={onClose}><X color="#111216" size={22} /></TouchableOpacity>
             </View>
 
             <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-              {/* Name */}
               <Text style={m.label}>Website Name <Text style={m.req}>*</Text></Text>
-              <TextInput style={[m.input, errors.name && m.inputErr]} placeholder="e.g. Netflix" placeholderTextColor={C.textMuted} value={form.name} onChangeText={v => field('name', v)} maxLength={100} />
+              <TextInput style={[m.input, errors.name && m.inputErr]} placeholder="e.g. Netflix" placeholderTextColor="#9CA3AF" value={form.name} onChangeText={v => field('name', v)} maxLength={100} />
               {errors.name ? <Text style={m.errText}>{errors.name}</Text> : null}
 
-              {/* URL */}
               <Text style={m.label}>Website URL <Text style={m.req}>*</Text></Text>
-              <TextInput style={[m.input, errors.url && m.inputErr]} placeholder="https://example.com or www.example.com" placeholderTextColor={C.textMuted} value={form.url} onChangeText={v => { field('url', v); if (errors.url) setErrors(p=>({...p,url:''})); }} autoCapitalize="none" autoCorrect={false} keyboardType="url" maxLength={500} />
+              <TextInput style={[m.input, errors.url && m.inputErr]} placeholder="https://example.com or www.example.com" placeholderTextColor="#9CA3AF" value={form.url} onChangeText={v => { field('url', v); if (errors.url) setErrors(p=>({...p,url:''})); }} autoCapitalize="none" autoCorrect={false} keyboardType="url" maxLength={500} />
               {errors.url ? <Text style={m.errText}>{errors.url}</Text> : null}
 
-              {/* Purpose */}
               <Text style={m.label}>Purpose / Description</Text>
-              <TextInput style={m.input} placeholder="What is this website for?" placeholderTextColor={C.textMuted} value={form.purpose} onChangeText={v => field('purpose', v)} maxLength={200} />
+              <TextInput style={m.input} placeholder="What is this website for?" placeholderTextColor="#9CA3AF" value={form.purpose} onChangeText={v => field('purpose', v)} maxLength={200} />
 
-              {/* Category */}
               <Text style={m.label}>Category</Text>
               <TouchableOpacity style={[m.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]} onPress={() => setShowCatPicker(p => !p)}>
-                <Text style={{ color: C.white, fontSize: 14 }}>{form.category}</Text>
-                <ChevronDown color={C.gold} size={16} />
+                <Text style={{ color: '#111216', fontSize: 14, fontWeight: '500' }}>{form.category}</Text>
+                <ChevronDown color="#6B7280" size={16} />
               </TouchableOpacity>
               {showCatPicker && (
                 <View style={m.catMenu}>
                   {CATEGORIES.filter(c => c !== 'All').map(cat => (
                     <TouchableOpacity key={cat} style={m.catOpt} onPress={() => { field('category', cat); setShowCatPicker(false); }}>
-                      <Text style={[m.catOptText, form.category === cat && { color: C.gold, fontWeight: '700' }]}>{cat}</Text>
-                      {form.category === cat && <CheckCircle color={C.gold} size={15} />}
+                      <Text style={[m.catOptText, form.category === cat && { color: '#111216', fontWeight: '700' }]}>{cat}</Text>
+                      {form.category === cat && <CheckCircle color="#111216" size={15} />}
                     </TouchableOpacity>
                   ))}
                 </View>
               )}
 
-              {/* Notes */}
               <Text style={m.label}>Notes (optional)</Text>
-              <TextInput style={[m.input, { height: 80, textAlignVertical: 'top' }]} placeholder="Additional notes..." placeholderTextColor={C.textMuted} value={form.notes} onChangeText={v => field('notes', v)} multiline maxLength={500} />
+              <TextInput style={[m.input, { height: 80, textAlignVertical: 'top' }]} placeholder="Additional notes..." placeholderTextColor="#9CA3AF" value={form.notes} onChangeText={v => field('notes', v)} multiline maxLength={500} />
 
               <TouchableOpacity style={[m.saveBtn, saving && { opacity: 0.6 }]} onPress={handleSave} disabled={saving}>
-                {saving ? <ActivityIndicator color={C.black} size="small" /> : <CheckCircle color={C.black} size={18} />}
+                {saving ? <ActivityIndicator color="#FFFFFF" size="small" /> : <CheckCircle color="#FFFFFF" size={18} />}
                 <Text style={m.saveBtnText}>{saving ? 'Saving...' : editing ? 'Update Website' : 'Save Website'}</Text>
               </TouchableOpacity>
             </ScrollView>
@@ -175,19 +169,18 @@ const AddEditModal = ({ visible, editing, onClose, onSave }) => {
   );
 };
 
-// ── Website Card ──────────────────────────────────────────────────────────────
 const WebsiteCard = ({ item, onOpen, onEdit, onDelete, onFavorite }) => (
   <View style={s.card}>
     <View style={s.cardTop}>
       <View style={s.cardIconWrap}>
-        <Globe color={C.gold} size={22} />
+        <Globe color="#111216" size={21} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={s.cardName} numberOfLines={1}>{item.name}</Text>
         <Text style={s.cardDomain} numberOfLines={1}>{getDomain(item.url)}</Text>
       </View>
       <TouchableOpacity style={s.favBtn} onPress={() => onFavorite(item)}>
-        <Star color={item.favorite ? C.gold : C.textMuted} size={18} fill={item.favorite ? C.gold : 'none'} />
+        <Star color={item.favorite ? '#111216' : '#9CA3AF'} size={18} fill={item.favorite ? '#111216' : 'none'} />
       </TouchableOpacity>
     </View>
 
@@ -200,21 +193,22 @@ const WebsiteCard = ({ item, onOpen, onEdit, onDelete, onFavorite }) => (
 
     <View style={s.cardActions}>
       <TouchableOpacity style={s.openBtn} onPress={() => onOpen(item)}>
-        <ExternalLink color={C.black} size={15} />
+        <ExternalLink color="#FFFFFF" size={15} />
         <Text style={s.openBtnText}>Open</Text>
       </TouchableOpacity>
       <TouchableOpacity style={s.iconBtn} onPress={() => onEdit(item)}>
-        <Edit3 color={C.gold} size={17} />
+        <Edit3 color="#111216" size={16} />
       </TouchableOpacity>
-      <TouchableOpacity style={s.iconBtn} onPress={() => onDelete(item)}>
-        <Trash2 color="#EF4444" size={17} />
+      <TouchableOpacity style={[s.iconBtn, { backgroundColor: '#FEF2F2', borderColor: '#FECACA' }]} onPress={() => onDelete(item)}>
+        <Trash2 color="#DC2626" size={16} />
       </TouchableOpacity>
     </View>
   </View>
 );
 
-// ── MAIN SCREEN ───────────────────────────────────────────────────────────────
 export default function AdvancedWebsiteManagerScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
   const [websites, setWebsites] = useState([]);
   const [loading, setLoading]   = useState(true);
@@ -315,86 +309,76 @@ export default function AdvancedWebsiteManagerScreen({ navigation }) {
 
   return (
     <SafeAreaView style={s.safe}>
-      <ParticleBackground />
-
-      {/* HEADER */}
-      <View style={s.header}>
+      <View style={[s.header, { paddingTop: topInset + 10 }]}>
         <View style={{ width: 28 }} />
         <Text style={s.headerTitle}>Website & Link Manager</Text>
         <TouchableOpacity style={s.addIconBtn} onPress={() => { setEditing(null); setModalVisible(true); }}>
-          <Plus color={C.gold} size={24} />
+          <Plus color="#111216" size={24} />
         </TouchableOpacity>
       </View>
 
-      {/* SEARCH + CONTROLS */}
       <View style={s.searchWrap}>
         <View style={s.searchBar}>
-          <Search color={C.textMuted} size={18} />
+          <Search color="#6B7280" size={18} />
           <TextInput
             style={s.searchInput}
             placeholder="Search websites, links or purpose..."
-            placeholderTextColor={C.textMuted}
+            placeholderTextColor="#9CA3AF"
             value={search}
             onChangeText={setSearch}
             autoCapitalize="none"
             autoCorrect={false}
           />
-          {search ? <TouchableOpacity onPress={() => setSearch('')}><X color={C.textMuted} size={16} /></TouchableOpacity> : null}
+          {search ? <TouchableOpacity onPress={() => setSearch('')}><X color="#6B7280" size={16} /></TouchableOpacity> : null}
         </View>
         <View style={s.controlRow}>
-          {/* Filter by category */}
           <TouchableOpacity style={s.ctrlBtn} onPress={() => { setShowFilter(p=>!p); setShowSort(false); }}>
-            <Filter color={C.gold} size={14} />
+            <Filter color="#111216" size={14} />
             <Text style={s.ctrlBtnText}>{category}</Text>
-            <ChevronDown color={C.gold} size={12} />
+            <ChevronDown color="#6B7280" size={12} />
           </TouchableOpacity>
-          {/* Sort */}
           <TouchableOpacity style={s.ctrlBtn} onPress={() => { setShowSort(p=>!p); setShowFilter(false); }}>
-            <ArrowUpDown color={C.gold} size={14} />
+            <ArrowUpDown color="#111216" size={14} />
             <Text style={s.ctrlBtnText}>{SORT_OPTIONS.find(o=>o.key===sort)?.label || 'Sort'}</Text>
-            <ChevronDown color={C.gold} size={12} />
+            <ChevronDown color="#6B7280" size={12} />
           </TouchableOpacity>
-          {/* Count */}
           <Text style={s.countText}>{displayed.length} site{displayed.length !== 1 ? 's' : ''}</Text>
         </View>
 
-        {/* Category dropdown */}
         {showFilter && (
           <View style={s.dropdown}>
             {CATEGORIES.map(cat => (
               <TouchableOpacity key={cat} style={s.dropOpt} onPress={() => { setCategory(cat); setShowFilter(false); }}>
-                <Text style={[s.dropOptText, category===cat && { color: C.gold, fontWeight:'700' }]}>{cat}</Text>
-                {category===cat && <CheckCircle color={C.gold} size={14} />}
+                <Text style={[s.dropOptText, category===cat && { color: '#111216', fontWeight:'700' }]}>{cat}</Text>
+                {category===cat && <CheckCircle color="#111216" size={14} />}
               </TouchableOpacity>
             ))}
           </View>
         )}
 
-        {/* Sort dropdown */}
         {showSort && (
           <View style={s.dropdown}>
             {SORT_OPTIONS.map(o => (
               <TouchableOpacity key={o.key} style={s.dropOpt} onPress={() => { setSort(o.key); setShowSort(false); }}>
-                <Text style={[s.dropOptText, sort===o.key && { color: C.gold, fontWeight:'700' }]}>{o.label}</Text>
-                {sort===o.key && <CheckCircle color={C.gold} size={14} />}
+                <Text style={[s.dropOptText, sort===o.key && { color: '#111216', fontWeight:'700' }]}>{o.label}</Text>
+                {sort===o.key && <CheckCircle color="#111216" size={14} />}
               </TouchableOpacity>
             ))}
           </View>
         )}
       </View>
 
-      {/* MAIN CONTENT */}
       {loading ? (
         <View style={s.centerState}>
-          <ActivityIndicator color={C.gold} size="large" />
+          <ActivityIndicator color="#111216" size="large" />
         </View>
       ) : websites.length === 0 ? (
-        <ScrollView contentContainerStyle={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
           <EmptyState onAdd={() => { setEditing(null); setModalVisible(true); }} />
           <SecurityFooter />
         </ScrollView>
       ) : displayed.length === 0 ? (
-        <ScrollView contentContainerStyle={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
           <NoResults onClear={resetFilters} />
           <SecurityFooter />
         </ScrollView>
@@ -418,7 +402,6 @@ export default function AdvancedWebsiteManagerScreen({ navigation }) {
         />
       )}
 
-      {/* ADD/EDIT MODAL */}
       <AddEditModal
         visible={modalVisible}
         editing={editing}
@@ -429,92 +412,91 @@ export default function AdvancedWebsiteManagerScreen({ navigation }) {
   );
 }
 
-// ── Styles ────────────────────────────────────────────────────────────────────
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 14,
-    borderBottomWidth: 1, borderBottomColor: C.border, backgroundColor: 'rgba(5,5,5,0.9)'
+    paddingHorizontal: 16, paddingBottom: 12,
+    borderBottomWidth: 1, borderBottomColor: '#E5E7EB', backgroundColor: '#FFFFFF'
   },
-  headerTitle: { fontSize: 16, fontWeight: '700', color: C.white, flex: 1, textAlign: 'center' },
+  headerTitle: { fontSize: 17, fontWeight: '800', color: '#111216', flex: 1, textAlign: 'center' },
   backBtn: { padding: 4 },
   addIconBtn: { padding: 4 },
 
-  searchWrap: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4, zIndex: 20 },
+  searchWrap: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6, zIndex: 20 },
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: C.card, borderRadius: 12, borderWidth: 1, borderColor: C.border,
+    backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB',
     paddingHorizontal: 14, height: 46, marginBottom: 8
   },
-  searchInput: { flex: 1, color: C.white, fontSize: 14, ...Platform.select({ web: { outlineStyle: 'none' } }) },
+  searchInput: { flex: 1, color: '#111216', fontSize: 14, ...Platform.select({ web: { outlineStyle: 'none' } }) },
 
   controlRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   ctrlBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: C.card, borderRadius: 20, borderWidth: 1, borderColor: C.border,
+    backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 1, borderColor: '#E5E7EB',
     paddingHorizontal: 12, paddingVertical: 7
   },
-  ctrlBtnText: { fontSize: 12, color: C.white, maxWidth: 90 },
-  countText: { marginLeft: 'auto', fontSize: 12, color: C.textMuted },
+  ctrlBtnText: { fontSize: 12.5, color: '#111216', fontWeight: '600', maxWidth: 100 },
+  countText: { marginLeft: 'auto', fontSize: 12, color: '#6B7280', fontWeight: '600' },
 
   dropdown: {
-    position: 'absolute', top: 90, left: 0, right: 0, zIndex: 100,
-    backgroundColor: 'rgba(10,10,10,0.98)', borderRadius: 10,
-    borderWidth: 1, borderColor: C.border, overflow: 'hidden'
+    position: 'absolute', top: 100, left: 16, right: 16, zIndex: 100,
+    backgroundColor: '#FFFFFF', borderRadius: 12,
+    borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 6
   },
   dropOpt: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingVertical: 13, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: C.border
+    paddingVertical: 13, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: '#F3F4F6'
   },
-  dropOptText: { fontSize: 14, color: C.white },
+  dropOptText: { fontSize: 14, color: '#111216' },
 
-  list: { padding: 14, paddingBottom: 20 },
+  list: { padding: 16, paddingBottom: 20 },
 
   card: {
-    backgroundColor: C.card, borderRadius: 14, borderWidth: 1, borderColor: C.border,
-    padding: 14, marginBottom: 10
+    backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB',
+    padding: 15, marginBottom: 10
   },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
-  cardIconWrap: { width: 42, height: 42, borderRadius: 12, backgroundColor: 'rgba(240,165,0,0.12)', justifyContent: 'center', alignItems: 'center' },
-  cardName: { fontSize: 15, fontWeight: '700', color: C.white },
-  cardDomain: { fontSize: 12, color: C.gold, marginTop: 2 },
+  cardIconWrap: { width: 42, height: 42, borderRadius: 12, backgroundColor: '#F2F2F7', justifyContent: 'center', alignItems: 'center' },
+  cardName: { fontSize: 15.5, fontWeight: '700', color: '#111216' },
+  cardDomain: { fontSize: 12, color: '#6B7280', marginTop: 2 },
   favBtn: { padding: 4 },
-  cardPurpose: { fontSize: 13, color: C.textMuted, lineHeight: 18, marginBottom: 8 },
+  cardPurpose: { fontSize: 13, color: '#6B7280', lineHeight: 18, marginBottom: 8 },
   cardMeta: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10, flexWrap: 'wrap' },
-  catBadge: { backgroundColor: 'rgba(240,165,0,0.12)', borderRadius: 6, borderWidth: 1, borderColor: 'rgba(240,165,0,0.3)', paddingHorizontal: 8, paddingVertical: 3 },
-  catBadgeText: { fontSize: 11, color: C.gold, fontWeight: '700' },
-  cardNotes: { fontSize: 12, color: C.textMuted, flex: 1 },
+  catBadge: { backgroundColor: '#F2F2F7', borderRadius: 6, borderWidth: 1, borderColor: '#E5E7EB', paddingHorizontal: 8, paddingVertical: 3 },
+  catBadgeText: { fontSize: 11, color: '#111216', fontWeight: '700' },
+  cardNotes: { fontSize: 12, color: '#6B7280', flex: 1 },
   cardActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   openBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    backgroundColor: C.gold, borderRadius: 8, paddingVertical: 9
+    backgroundColor: '#111216', borderRadius: 10, paddingVertical: 10
   },
-  openBtnText: { color: C.black, fontWeight: '700', fontSize: 13 },
-  iconBtn: { width: 40, height: 40, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: C.border, justifyContent: 'center', alignItems: 'center' },
+  openBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13.5 },
+  iconBtn: { width: 40, height: 40, borderRadius: 10, backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB', justifyContent: 'center', alignItems: 'center' },
 
   centerState: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, paddingVertical: 60 },
-  emptyTitle: { fontSize: 18, fontWeight: '700', color: C.white, marginTop: 16, marginBottom: 8 },
-  emptySub: { fontSize: 14, color: C.textMuted, textAlign: 'center', lineHeight: 22, marginBottom: 24 },
-  emptyBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.gold, borderRadius: 10, paddingHorizontal: 20, paddingVertical: 12 },
-  emptyBtnText: { color: C.black, fontWeight: '700', fontSize: 14 },
+  emptyTitle: { fontSize: 18, fontWeight: '700', color: '#111216', marginTop: 14, marginBottom: 6 },
+  emptySub: { fontSize: 14, color: '#6B7280', textAlign: 'center', lineHeight: 20, marginBottom: 22 },
+  emptyBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#111216', borderRadius: 12, paddingHorizontal: 22, paddingVertical: 12 },
+  emptyBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14.5 },
 });
 
-// ── Modal styles ──────────────────────────────────────────────────────────────
 const m = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#0A0A0A', borderTopLeftRadius: 20, borderTopRightRadius: 20, borderWidth: 1, borderColor: C.border, maxHeight: '92%' },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 18, borderBottomWidth: 1, borderBottomColor: C.border },
-  title: { fontSize: 17, fontWeight: '700', color: C.white },
-  label: { fontSize: 13, color: C.textMuted, marginTop: 14, marginBottom: 6, fontWeight: '600' },
-  req: { color: '#EF4444' },
-  input: { backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 10, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, paddingVertical: 12, color: C.white, fontSize: 14, ...Platform.select({ web: { outlineStyle: 'none' } }) },
-  inputErr: { borderColor: '#EF4444' },
-  errText: { color: '#EF4444', fontSize: 12, marginTop: 4 },
-  catMenu: { backgroundColor: 'rgba(10,10,10,0.98)', borderRadius: 10, borderWidth: 1, borderColor: C.border, marginTop: 6, overflow: 'hidden' },
-  catOpt: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: C.border },
-  catOptText: { fontSize: 14, color: C.white },
-  saveBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: C.gold, borderRadius: 12, paddingVertical: 15, marginTop: 20 },
-  saveBtnText: { color: C.black, fontWeight: '800', fontSize: 15 },
+  overlay: { flex: 1, backgroundColor: 'rgba(17,18,22,0.55)', justifyContent: 'flex-end' },
+  sheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, maxHeight: '92%' },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 18, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
+  title: { fontSize: 18, fontWeight: '800', color: '#111216' },
+  label: { fontSize: 12.5, color: '#6B7280', marginTop: 14, marginBottom: 6, fontWeight: '700' },
+  req: { color: '#DC2626' },
+  input: { backgroundColor: '#F5F5F7', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', paddingHorizontal: 14, paddingVertical: 12, color: '#111216', fontSize: 14, ...Platform.select({ web: { outlineStyle: 'none' } }) },
+  inputErr: { borderColor: '#DC2626' },
+  errText: { color: '#DC2626', fontSize: 12, marginTop: 4, fontWeight: '600' },
+  catMenu: { backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', marginTop: 6, overflow: 'hidden' },
+  catOpt: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  catOptText: { fontSize: 14, color: '#111216' },
+  saveBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#111216', borderRadius: 13, paddingVertical: 15, marginTop: 22 },
+  saveBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15.5 },
 });

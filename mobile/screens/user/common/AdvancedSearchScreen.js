@@ -1,31 +1,28 @@
 import React, { useContext, useState, useCallback, useEffect } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  SafeAreaView, TextInput, ActivityIndicator, FlatList, Keyboard, Platform
+  SafeAreaView, TextInput, ActivityIndicator, FlatList, Keyboard, Platform, StatusBar
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import { C } from '../../../constants/theme';
 import {
-  ChevronLeft, Search, X, Clock, SlidersHorizontal,
+  Search, X, Clock, SlidersHorizontal,
   FolderOpen, CircleDollarSign, Calendar, CheckSquare, 
   ChevronRight, Bookmark, Film
 } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
-import ParticleBackground from '../../../components/ParticleBackground';
 
-// Reuse the full functional search engine built previously
 import { searchAll, getRecentSearches, saveRecentSearch, clearRecentSearches } from '../../../services/searchService';
 
-// ── Search Filters ────────────────────────────────────────────────────────────
 const FILTER_TABS = ['All', 'Tasks', 'Finance', 'Reminders', 'Calendar', 'Entertainment'];
 
 const FILTER_ICONS = {
-  All: <FolderOpen size={14} color={C.textMuted} />,
-  Tasks: <CheckSquare size={14} color={C.textMuted} />,
-  Finance: <CircleDollarSign size={14} color={C.textMuted} />,
-  Reminders: <Bookmark size={14} color={C.textMuted} />,
-  Calendar: <Calendar size={14} color={C.textMuted} />,
-  Entertainment: <Film size={14} color={C.textMuted} />,
+  All: <FolderOpen size={14} color="#6B7280" />,
+  Tasks: <CheckSquare size={14} color="#6B7280" />,
+  Finance: <CircleDollarSign size={14} color="#6B7280" />,
+  Reminders: <Bookmark size={14} color="#6B7280" />,
+  Calendar: <Calendar size={14} color="#6B7280" />,
+  Entertainment: <Film size={14} color="#6B7280" />,
 };
 
 // Map screen filter tabs to underlying engine categories
@@ -35,6 +32,8 @@ const mapFilterToCategory = (filterTab) => {
 };
 
 export default function AdvancedSearchScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
 
   const [query, setQuery] = useState('');
@@ -115,12 +114,12 @@ export default function AdvancedSearchScreen({ navigation }) {
   const renderResult = ({ item }) => (
     <TouchableOpacity style={s.resultCard} onPress={() => handleResultClick(item)}>
       <View style={s.resultIconWrap}>
-        <Search color={C.gold} size={18} />
+        <Search color="#111216" size={18} />
       </View>
       <View style={s.resultBody}>
         <View style={s.resultTopRow}>
           <Text style={s.resultTitle} numberOfLines={1}>{item.title}</Text>
-          <ChevronRight color={C.textMuted} size={16} />
+          <ChevronRight color="#9CA3AF" size={16} />
         </View>
         <Text style={s.resultModule}>{item.moduleName.toUpperCase()}</Text>
         {item.subtitle ? <Text style={s.resultDetail} numberOfLines={2}>{item.subtitle}</Text> : null}
@@ -130,23 +129,21 @@ export default function AdvancedSearchScreen({ navigation }) {
 
   return (
     <SafeAreaView style={s.safe}>
-      <ParticleBackground />
-
       {/* HEADER */}
-      <View style={s.header}>
+      <View style={[s.header, { paddingTop: topInset + 10 }]}>
         <View style={{ width: 32 }} />
         <Text style={s.headerTitle}>Advanced Search</Text>
         <View style={{ width: 32 }} />
       </View>
 
-      {/* SEARCH BAR — Fixed Focus Outline */}
+      {/* SEARCH BAR */}
       <View style={s.searchBarWrap}>
         <View style={s.searchBar}>
-          <Search color={C.textMuted} size={18} />
+          <Search color="#6B7280" size={18} />
           <TextInput
             style={s.searchInput}
             placeholder="Search anything across your app..."
-            placeholderTextColor={C.textMuted}
+            placeholderTextColor="#9CA3AF"
             value={query}
             onChangeText={onChangeText}
             autoFocus={false}
@@ -157,7 +154,7 @@ export default function AdvancedSearchScreen({ navigation }) {
           />
           {query.length > 0 && (
             <TouchableOpacity onPress={onClear} style={{ padding: 4 }}>
-              <X color={C.textMuted} size={16} />
+              <X color="#6B7280" size={16} />
             </TouchableOpacity>
           )}
         </View>
@@ -176,8 +173,7 @@ export default function AdvancedSearchScreen({ navigation }) {
                 activeOpacity={0.7}
               >
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  {/* Clone icon element to inject color dynamically */}
-                  {React.cloneElement(FILTER_ICONS[f], { color: isActive ? C.black : C.textMuted })}
+                  {React.cloneElement(FILTER_ICONS[f], { color: isActive ? '#FFFFFF' : '#6B7280' })}
                   <Text style={[s.chipText, isActive && s.chipTextActive]}>{f}</Text>
                 </View>
               </TouchableOpacity>
@@ -189,11 +185,10 @@ export default function AdvancedSearchScreen({ navigation }) {
       {/* MAIN CONTENT */}
       {loading ? (
         <View style={s.centerState}>
-          <ActivityIndicator color={C.gold} size="large" />
+          <ActivityIndicator color="#111216" size="large" />
           <Text style={s.centerText}>Searching...</Text>
         </View>
       ) : !searched ? (
-        /* Empty / Initial State */
         <ScrollView contentContainerStyle={s.initialContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           {recents.length > 0 && (
             <View style={s.recentsSection}>
@@ -204,8 +199,8 @@ export default function AdvancedSearchScreen({ navigation }) {
                 </TouchableOpacity>
               </View>
               {recents.map((r, i) => (
-                <TouchableOpacity key={i} style={s.recentItem} onPress={() => onRecentTap(r)}>
-                  <Clock color={C.textMuted} size={15} />
+                <TouchableOpacity key={i} style={[s.recentItem, i === recents.length - 1 && { borderBottomWidth: 0 }]} onPress={() => onRecentTap(r)}>
+                  <Clock color="#6B7280" size={15} />
                   <Text style={s.recentText}>{r}</Text>
                 </TouchableOpacity>
               ))}
@@ -213,7 +208,7 @@ export default function AdvancedSearchScreen({ navigation }) {
           )}
 
           <View style={s.tipsSection}>
-            <Text style={s.sectionLabel}>SEARCH ACROSS</Text>
+            <Text style={[s.sectionLabel, { marginBottom: 6 }]}>SEARCH ACROSS</Text>
             {[
               'Work Tasks, Daily Tasks, Quick Notes',
               'Expenses, Khata Book, Bills, EMIs, Goals',
@@ -221,8 +216,8 @@ export default function AdvancedSearchScreen({ navigation }) {
               'Family Events, Website & Links, Music',
               'Advanced Reminders, Advanced Calendar',
               'Attachments & Files'
-            ].map((tip, i) => (
-              <View key={i} style={s.tipRow}>
+            ].map((tip, i, arr) => (
+              <View key={i} style={[s.tipRow, i === arr.length - 1 && { borderBottomWidth: 0 }]}>
                 <View style={s.tipDot} />
                 <Text style={s.tipText}>{tip}</Text>
               </View>
@@ -230,20 +225,18 @@ export default function AdvancedSearchScreen({ navigation }) {
           </View>
         </ScrollView>
       ) : displayResults.length === 0 ? (
-        /* No Results */
         <View style={s.centerState}>
-          <Search color={C.textMuted} size={48} />
+          <Search color="#9CA3AF" size={48} />
           <Text style={s.emptyTitle}>No results found</Text>
           <Text style={s.emptyDesc}>Try a different keyword or choose a different category.</Text>
-          <TouchableOpacity onPress={onClear} style={{ marginTop: 20, padding: 12, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 8, borderWidth: 1, borderColor: C.border }}>
-            <Text style={{ color: C.gold, fontSize: 14, fontWeight: '600' }}>Clear Search</Text>
+          <TouchableOpacity onPress={onClear} style={{ marginTop: 20, paddingHorizontal: 20, paddingVertical: 11, backgroundColor: '#111216', borderRadius: 10 }}>
+            <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '700' }}>Clear Search</Text>
           </TouchableOpacity>
         </View>
       ) : (
-        /* Results */
         <View style={{ flex: 1 }}>
           <View style={s.resultsHeader}>
-            <SlidersHorizontal color={C.textMuted} size={14} />
+            <SlidersHorizontal color="#6B7280" size={14} />
             <Text style={s.resultsCount}>{displayResults.length} result{displayResults.length !== 1 ? 's' : ''}</Text>
           </View>
           <FlatList
@@ -260,81 +253,69 @@ export default function AdvancedSearchScreen({ navigation }) {
   );
 }
 
-// Global stylesheet fixes for React Native Web outline
-const injectedStyles = `
-  input:focus, textarea:focus {
-    outline: none !important;
-    box-shadow: none !important;
-  }
-`;
-
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 14,
-    borderBottomWidth: 1, borderBottomColor: C.border, backgroundColor: 'rgba(5,5,5,0.9)'
+    paddingHorizontal: 16, paddingBottom: 12,
+    borderBottomWidth: 1, borderBottomColor: '#E5E7EB', backgroundColor: '#FFFFFF'
   },
-  headerTitle: { fontSize: 16, fontWeight: '700', color: C.white },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: '#111216' },
   backBtn: { padding: 4 },
 
-  searchBarWrap: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 10 },
+  searchBarWrap: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 },
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: C.card, borderRadius: 12,
-    borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, height: 46
+    backgroundColor: '#FFFFFF', borderRadius: 14,
+    borderWidth: 1, borderColor: '#E5E7EB', paddingHorizontal: 14, height: 48
   },
-  // By using React Native Web's outline style we block the white border
   searchInput: { 
-    flex: 1, color: C.white, fontSize: 15, 
-    ...Platform.select({ web: { outlineStyle: 'none' } }) // CRITICAL FIX
+    flex: 1, color: '#111216', fontSize: 15, 
+    ...Platform.select({ web: { outlineStyle: 'none' } })
   },
 
   filterWrap: { paddingBottom: 10 },
-  filterScroll: { paddingHorizontal: 14, gap: 8 },
+  filterScroll: { paddingHorizontal: 16, gap: 8 },
   chip: { 
     flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, 
-    borderRadius: 20, borderWidth: 1, borderColor: C.border, backgroundColor: 'rgba(255,255,255,0.03)',
-    ...Platform.select({ web: { outlineStyle: 'none' } }) // FIX FOR CHIPS
+    borderRadius: 20, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF',
+    ...Platform.select({ web: { outlineStyle: 'none' } })
   },
-  chipActive: { backgroundColor: C.gold, borderColor: C.gold },
-  chipText: { fontSize: 13, color: C.textMuted, fontWeight: '600' },
-  chipTextActive: { color: C.black, fontWeight: '700' },
+  chipActive: { backgroundColor: '#111216', borderColor: '#111216' },
+  chipText: { fontSize: 13, color: '#6B7280', fontWeight: '600' },
+  chipTextActive: { color: '#FFFFFF', fontWeight: '700' },
 
-  // Loading / empty
   centerState: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, paddingBottom: 60 },
-  centerText: { color: C.textMuted, marginTop: 12, fontSize: 14 },
-  emptyTitle: { fontSize: 18, color: C.white, fontWeight: '600', marginTop: 16, marginBottom: 8 },
-  emptyDesc: { fontSize: 14, color: C.textMuted, textAlign: 'center', lineHeight: 22 },
+  centerText: { color: '#6B7280', marginTop: 12, fontSize: 14 },
+  emptyTitle: { fontSize: 18, color: '#111216', fontWeight: '700', marginTop: 14, marginBottom: 6 },
+  emptyDesc: { fontSize: 14, color: '#6B7280', textAlign: 'center', lineHeight: 20 },
 
-  // Results
   resultsHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingBottom: 10 },
-  resultsCount: { fontSize: 12, color: C.textMuted, fontWeight: '600' },
-  resultsList: { paddingHorizontal: 14, paddingBottom: 40 },
+  resultsCount: { fontSize: 12, color: '#6B7280', fontWeight: '700' },
+  resultsList: { paddingHorizontal: 16, paddingBottom: 40 },
   resultCard: {
     flexDirection: 'row', alignItems: 'flex-start',
-    backgroundColor: C.card, borderRadius: 12, borderWidth: 1, borderColor: C.border,
+    backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#E5E7EB',
     padding: 14, marginBottom: 8
   },
-  resultIconWrap: { width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(240,165,0,0.10)', justifyContent: 'center', alignItems: 'center', marginRight: 12 },
+  resultIconWrap: { width: 38, height: 38, borderRadius: 11, backgroundColor: '#F2F2F7', justifyContent: 'center', alignItems: 'center', marginRight: 12 },
   resultBody: { flex: 1 },
   resultTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 },
-  resultTitle: { fontSize: 15, fontWeight: '700', color: C.white, flex: 1 },
-  resultModule: { fontSize: 10, color: C.gold, fontWeight: '700', letterSpacing: 0.5, marginBottom: 4 },
-  resultDetail: { fontSize: 13, color: C.textMuted, lineHeight: 18 },
+  resultTitle: { fontSize: 15, fontWeight: '700', color: '#111216', flex: 1 },
+  resultModule: { fontSize: 10.5, color: '#6B7280', fontWeight: '700', letterSpacing: 0.5, marginBottom: 4 },
+  resultDetail: { fontSize: 13, color: '#6B7280', lineHeight: 18 },
 
-  // Initial state
-  initialContent: { padding: 14, paddingBottom: 60 },
-  recentsSection: { backgroundColor: C.card, borderRadius: 14, borderWidth: 1, borderColor: C.border, padding: 16, marginBottom: 14 },
-  recentHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  sectionLabel: { fontSize: 11, color: C.textMuted, fontWeight: '700', letterSpacing: 1 },
-  clearAll: { fontSize: 12, color: C.gold, fontWeight: '600' },
-  recentItem: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
-  recentText: { fontSize: 14, color: C.white },
+  initialContent: { padding: 16, paddingBottom: 60 },
+  recentsSection: { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', padding: 16, marginBottom: 14 },
+  recentHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+  sectionLabel: { fontSize: 11, color: '#6B7280', fontWeight: '800', letterSpacing: 1.2 },
+  clearAll: { fontSize: 12, color: '#111216', fontWeight: '700' },
+  recentItem: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  recentText: { fontSize: 14, color: '#111216', fontWeight: '500' },
 
-  tipsSection: { backgroundColor: C.card, borderRadius: 14, borderWidth: 1, borderColor: C.border, padding: 16 },
-  tipRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
-  tipDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.gold, marginTop: 7 },
-  tipText: { fontSize: 13, color: C.textMuted, flex: 1, lineHeight: 20 },
+  tipsSection: { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', padding: 16 },
+  tipRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  tipDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#111216' },
+  tipText: { fontSize: 13.5, color: '#111216', flex: 1, lineHeight: 20, fontWeight: '500' },
 });

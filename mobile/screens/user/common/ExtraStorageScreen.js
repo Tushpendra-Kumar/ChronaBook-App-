@@ -1,16 +1,15 @@
 import React, { useContext, useState, useEffect, useCallback } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView,
-  Modal, TextInput, Alert, ActivityIndicator, FlatList, Platform
+  Modal, TextInput, Alert, ActivityIndicator, Platform, StatusBar, KeyboardAvoidingView
 } from 'react-native';
-import { C } from '../../../constants/theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  ChevronLeft, Paperclip, Upload, Trash2, FileText, Image as ImageIcon,
-  Search, Filter, RotateCcw, HardDrive, CloudOff, ChevronDown, ChevronUp,
-  Eye, PenLine, Info, FolderOpen
+  Paperclip, Upload, Trash2, FileText, Image as ImageIcon,
+  Search, Filter, HardDrive, CloudOff, ChevronDown, ChevronUp,
+  PenLine
 } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
-import ParticleBackground from '../../../components/ParticleBackground';
 import SecurityFooter from '../../../components/SecurityFooter';
 import {
   getAttachments, addAttachment, deleteAttachment, updateAttachment,
@@ -21,6 +20,8 @@ const SORT_OPTIONS = ['Newest First', 'Oldest First', 'Name A–Z', 'Largest Fir
 const FILTER_OPTIONS = ['All', 'Images', 'Documents', 'Recent', 'Largest Files'];
 
 export default function ExtraStorageScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
 
   const [attachments, setAttachments] = useState([]);
@@ -176,17 +177,15 @@ export default function ExtraStorageScreen({ navigation }) {
 
   const formatDate = (ts) => new Date(ts).toLocaleDateString() + ' ' + new Date(ts).toLocaleTimeString();
 
-  const getFileIcon = (type) => {
-    if (type && type.startsWith('image/')) return <ImageIcon color={C.gold} size={22} />;
-    return <FileText color={C.gold} size={22} />;
+  const getFileIcon = (type, color = '#111216', size = 22) => {
+    if (type && type.startsWith('image/')) return <ImageIcon color={color} size={size} />;
+    return <FileText color={color} size={size} />;
   };
 
   return (
     <SafeAreaView style={s.safe}>
-      <ParticleBackground />
-
       {/* HEADER */}
-      <View style={s.header}>
+      <View style={[s.header, { paddingTop: topInset + 10 }]}>
         <View style={{ width: 28 }} />
         <Text style={s.headerTitle}>Extra Storage & Attachments</Text>
         <View style={{ width: 28 }} />
@@ -197,7 +196,7 @@ export default function ExtraStorageScreen({ navigation }) {
         {/* STORAGE OVERVIEW */}
         <View style={s.storageCard}>
           <View style={s.storageRow}>
-            <View style={s.storageIconWrap}><HardDrive color={C.gold} size={24} /></View>
+            <View style={s.storageIconWrap}><HardDrive color="#FFFFFF" size={22} /></View>
             <View style={s.storageTextWrap}>
               <Text style={s.storageLabel}>Storage Used</Text>
               <Text style={s.storageValue}>{formatBytes(stats.totalSize)}</Text>
@@ -211,10 +210,10 @@ export default function ExtraStorageScreen({ navigation }) {
           <View style={s.storageDivider} />
 
           <View style={s.storageRow}>
-            <View style={s.storageIconWrap}><CloudOff color={C.textMuted} size={22} /></View>
+            <View style={s.storageIconWrap}><CloudOff color="#9CA3AF" size={20} /></View>
             <View style={{ flex: 1 }}>
               <Text style={s.storageLabel}>Cloud Storage</Text>
-              <Text style={[s.storageValue, { color: C.textMuted, fontSize: 12 }]}>
+              <Text style={[s.storageValue, { color: '#9CA3AF', fontSize: 12, fontWeight: '500' }]}>
                 Local device storage active. Cloud integration pending setup.
               </Text>
             </View>
@@ -222,11 +221,11 @@ export default function ExtraStorageScreen({ navigation }) {
 
           <View style={s.storageBreakRow}>
             <View style={s.storageBreakItem}>
-              <ImageIcon color={C.textMuted} size={16} />
+              <ImageIcon color="#9CA3AF" size={15} />
               <Text style={s.storageBreakText}>{stats.imageCount} Images</Text>
             </View>
             <View style={s.storageBreakItem}>
-              <FileText color={C.textMuted} size={16} />
+              <FileText color="#9CA3AF" size={15} />
               <Text style={s.storageBreakText}>{stats.docCount} Documents</Text>
             </View>
           </View>
@@ -234,17 +233,17 @@ export default function ExtraStorageScreen({ navigation }) {
 
         {/* ADD BUTTON */}
         <TouchableOpacity style={s.addBtn} onPress={handlePickFile}>
-          <Upload color={C.black} size={20} />
+          <Upload color="#FFFFFF" size={19} />
           <Text style={s.addBtnText}>Add Attachment</Text>
         </TouchableOpacity>
 
         {/* SEARCH */}
         <View style={s.searchRow}>
-          <Search color={C.textMuted} size={18} style={s.searchIcon} />
+          <Search color="#6B7280" size={18} style={s.searchIcon} />
           <TextInput
             style={s.searchInput}
             placeholder="Search by name, description or module..."
-            placeholderTextColor={C.textMuted}
+            placeholderTextColor="#9CA3AF"
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
@@ -265,15 +264,15 @@ export default function ExtraStorageScreen({ navigation }) {
 
         {/* SORT */}
         <TouchableOpacity style={s.sortRow} onPress={() => setShowSortMenu(!showSortMenu)}>
-          <Filter color={C.textMuted} size={16} />
+          <Filter color="#6B7280" size={15} />
           <Text style={s.sortText}>Sort: {activeSort}</Text>
-          {showSortMenu ? <ChevronUp color={C.textMuted} size={16} /> : <ChevronDown color={C.textMuted} size={16} />}
+          {showSortMenu ? <ChevronUp color="#6B7280" size={15} /> : <ChevronDown color="#6B7280" size={15} />}
         </TouchableOpacity>
         {showSortMenu && (
           <View style={s.sortMenu}>
             {SORT_OPTIONS.map(opt => (
               <TouchableOpacity key={opt} style={s.sortOption} onPress={() => { setActiveSort(opt); setShowSortMenu(false); }}>
-                <Text style={[s.sortOptionText, activeSort === opt && { color: C.gold }]}>{opt}</Text>
+                <Text style={[s.sortOptionText, activeSort === opt && { color: '#111216', fontWeight: '700' }]}>{opt}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -281,10 +280,10 @@ export default function ExtraStorageScreen({ navigation }) {
 
         {/* ATTACHMENT LIST */}
         {loading ? (
-          <ActivityIndicator color={C.gold} size="large" style={{ marginTop: 40 }} />
+          <ActivityIndicator color="#111216" size="large" style={{ marginTop: 40 }} />
         ) : filteredAndSorted.length === 0 ? (
           <View style={s.emptyState}>
-            <Paperclip size={48} color={C.textMuted} />
+            <Paperclip size={44} color="#9CA3AF" />
             <Text style={s.emptyTitle}>
               {searchQuery || activeFilter !== 'All' ? 'No results found' : 'No attachments yet'}
             </Text>
@@ -309,7 +308,7 @@ export default function ExtraStorageScreen({ navigation }) {
                 {item.description ? <Text style={s.attachDesc} numberOfLines={1}>{item.description}</Text> : null}
               </View>
               <TouchableOpacity onPress={() => handleDelete(item)} style={{ padding: 8 }}>
-                <Trash2 color="#F44336" size={18} />
+                <Trash2 color="#DC2626" size={18} />
               </TouchableOpacity>
             </TouchableOpacity>
           ))
@@ -320,8 +319,8 @@ export default function ExtraStorageScreen({ navigation }) {
       </ScrollView>
 
       {/* ===================== ADD ATTACHMENT MODAL ===================== */}
-      <Modal visible={addModal} transparent animationType="slide">
-        <View style={s.overlay}>
+      <Modal visible={addModal} transparent animationType="slide" statusBarTranslucent onRequestClose={() => { setAddModal(false); setPendingFile(null); }}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={s.overlay}>
           <View style={s.modalBox}>
             <View style={s.modalHeader}>
               <Text style={s.modalTitle}>Add Attachment</Text>
@@ -344,7 +343,7 @@ export default function ExtraStorageScreen({ navigation }) {
             <TextInput
               style={s.textInput}
               placeholder="Add a note about this file..."
-              placeholderTextColor={C.textMuted}
+              placeholderTextColor="#9CA3AF"
               value={pendingDesc}
               onChangeText={setPendingDesc}
               multiline
@@ -354,7 +353,7 @@ export default function ExtraStorageScreen({ navigation }) {
             <Text style={s.inputLabel}>Associated Module</Text>
             <TouchableOpacity style={s.modulePicker} onPress={() => setShowModulePicker(true)}>
               <Text style={s.modulePickerText}>{pendingModule}</Text>
-              <ChevronDown color={C.textMuted} size={18} />
+              <ChevronDown color="#6B7280" size={18} />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -362,14 +361,14 @@ export default function ExtraStorageScreen({ navigation }) {
               onPress={handleSaveAttachment}
               disabled={uploading}
             >
-              {uploading ? <ActivityIndicator color={C.black} size="small" /> : <Text style={s.saveBtnText}>Save Attachment</Text>}
+              {uploading ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={s.saveBtnText}>Save Attachment</Text>}
             </TouchableOpacity>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* ===================== MODULE PICKER MODAL ===================== */}
-      <Modal visible={showModulePicker} transparent animationType="slide">
+      <Modal visible={showModulePicker} transparent animationType="slide" statusBarTranslucent onRequestClose={() => setShowModulePicker(false)}>
         <View style={s.overlay}>
           <View style={[s.modalBox, { height: '70%' }]}>
             <View style={s.modalHeader}>
@@ -385,7 +384,7 @@ export default function ExtraStorageScreen({ navigation }) {
                   style={[s.moduleOption, pendingModule === m && s.moduleOptionActive]}
                   onPress={() => { setPendingModule(m); setShowModulePicker(false); }}
                 >
-                  <Text style={[s.moduleOptionText, pendingModule === m && { color: C.gold }]}>{m}</Text>
+                  <Text style={[s.moduleOptionText, pendingModule === m && { color: '#111216', fontWeight: '700' }]}>{m}</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -394,8 +393,8 @@ export default function ExtraStorageScreen({ navigation }) {
       </Modal>
 
       {/* ===================== DETAIL MODAL ===================== */}
-      <Modal visible={!!detailItem} transparent animationType="slide">
-        <View style={s.overlay}>
+      <Modal visible={!!detailItem} transparent animationType="slide" statusBarTranslucent onRequestClose={() => setDetailItem(null)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={s.overlay}>
           <View style={[s.modalBox, { height: '75%' }]}>
             {detailItem && (
               <>
@@ -407,28 +406,25 @@ export default function ExtraStorageScreen({ navigation }) {
                 </View>
 
                 <ScrollView>
-                  {/* Preview / File icon */}
                   <View style={s.detailPreview}>
                     {detailItem.type && detailItem.type.startsWith('image/') && detailItem.uri ? (
-                      // Show image preview for web (data URI)
                       Platform.OS === 'web' ? (
                         <View style={s.detailImgBox}>
                           <img src={detailItem.uri} style={{ width: '100%', height: 180, objectFit: 'contain', borderRadius: 8 }} alt={detailItem.name} />
                         </View>
                       ) : (
                         <View style={s.detailImgBox}>
-                          <ImageIcon color={C.gold} size={64} />
-                          <Text style={{ color: C.textMuted, marginTop: 8, fontSize: 12 }}>Open with native viewer</Text>
+                          <ImageIcon color="#111216" size={56} />
+                          <Text style={{ color: '#6B7280', marginTop: 8, fontSize: 12 }}>Open with native viewer</Text>
                         </View>
                       )
                     ) : (
                       <View style={s.detailImgBox}>
-                        <FileText color={C.gold} size={64} />
+                        <FileText color="#111216" size={56} />
                       </View>
                     )}
                   </View>
 
-                  {/* Edit mode */}
                   {editMode ? (
                     <>
                       <Text style={s.inputLabel}>Filename</Text>
@@ -436,7 +432,7 @@ export default function ExtraStorageScreen({ navigation }) {
                         style={s.textInput}
                         value={editName}
                         onChangeText={setEditName}
-                        placeholderTextColor={C.textMuted}
+                        placeholderTextColor="#9CA3AF"
                       />
                       <Text style={s.inputLabel}>Description</Text>
                       <TextInput
@@ -444,7 +440,7 @@ export default function ExtraStorageScreen({ navigation }) {
                         value={editDesc}
                         onChangeText={setEditDesc}
                         placeholder="Add a description..."
-                        placeholderTextColor={C.textMuted}
+                        placeholderTextColor="#9CA3AF"
                         multiline
                         numberOfLines={3}
                       />
@@ -459,7 +455,6 @@ export default function ExtraStorageScreen({ navigation }) {
                     </>
                   ) : (
                     <>
-                      {/* Info rows */}
                       {[
                         { label: 'Filename', value: detailItem.name },
                         { label: 'File Type', value: detailItem.type },
@@ -476,11 +471,11 @@ export default function ExtraStorageScreen({ navigation }) {
 
                       <View style={s.detailActions}>
                         <TouchableOpacity style={s.detailEditBtn} onPress={() => setEditMode(true)}>
-                          <PenLine color={C.white} size={16} />
+                          <PenLine color="#111216" size={16} />
                           <Text style={s.detailEditBtnText}>Edit</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={s.detailDeleteBtn} onPress={() => handleDelete(detailItem)}>
-                          <Trash2 color="#F44336" size={16} />
+                          <Trash2 color="#DC2626" size={16} />
                           <Text style={s.detailDeleteBtnText}>Delete</Text>
                         </TouchableOpacity>
                       </View>
@@ -490,113 +485,111 @@ export default function ExtraStorageScreen({ navigation }) {
               </>
             )}
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#06080D' },
+  safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 12,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(240, 165, 0, 0.18)', backgroundColor: 'rgba(10, 10, 10, 0.92)'
+    paddingHorizontal: 16, paddingBottom: 12,
+    borderBottomWidth: 1, borderBottomColor: '#E5E7EB', backgroundColor: '#FFFFFF'
   },
-  headerTitle: { fontSize: 18, fontWeight: '800', color: C.white, letterSpacing: 0.3 },
+  headerTitle: { fontSize: 17, fontWeight: '800', color: '#111216', letterSpacing: 0.1 },
   backBtn: { padding: 4 },
-  scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
+  scroll: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 40 },
 
   storageCard: { 
-    backgroundColor: 'rgba(22, 19, 13, 0.92)', borderRadius: 18, 
-    borderWidth: 1.5, borderColor: 'rgba(240, 165, 0, 0.45)', padding: 18, marginBottom: 18,
-    shadowColor: C.gold, shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15, shadowRadius: 8, elevation: 3
+    backgroundColor: '#111216', borderRadius: 20, 
+    padding: 18, marginBottom: 16,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.12, shadowRadius: 12, elevation: 4
   },
   storageRow: { flexDirection: 'row', alignItems: 'center' },
-  storageIconWrap: { width: 44, height: 44, borderRadius: 13, backgroundColor: 'rgba(240, 165, 0, 0.15)', borderWidth: 1, borderColor: 'rgba(240, 165, 0, 0.35)', justifyContent: 'center', alignItems: 'center', marginRight: 14 },
+  storageIconWrap: { width: 44, height: 44, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', justifyContent: 'center', alignItems: 'center', marginRight: 14 },
   storageTextWrap: { flex: 1 },
-  storageLabel: { fontSize: 11, color: '#8E8E93', fontWeight: '800', letterSpacing: 1.8, textTransform: 'uppercase', marginBottom: 2 },
-  storageValue: { fontSize: 16, fontWeight: '700', color: C.white },
-  storageDivider: { height: 1, backgroundColor: 'rgba(240, 165, 0, 0.2)', marginVertical: 14 },
-  storageBreakRow: { flexDirection: 'row', gap: 20, marginTop: 10 },
+  storageLabel: { fontSize: 10.5, color: '#9CA3AF', fontWeight: '800', letterSpacing: 1.4, textTransform: 'uppercase', marginBottom: 2 },
+  storageValue: { fontSize: 17, fontWeight: '800', color: '#FFFFFF' },
+  storageDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.12)', marginVertical: 14 },
+  storageBreakRow: { flexDirection: 'row', gap: 20, marginTop: 12 },
   storageBreakItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  storageBreakText: { fontSize: 12, color: '#8E8E93' },
+  storageBreakText: { fontSize: 12, color: '#D1D5DB' },
 
-  addBtn: { backgroundColor: C.gold, borderRadius: 12, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
-  addBtnText: { color: C.black, fontSize: 15, fontWeight: '800', marginLeft: 8 },
+  addBtn: { backgroundColor: '#111216', borderRadius: 13, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 16, gap: 8 },
+  addBtnText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
 
-  searchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255, 255, 255, 0.035)', borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)', paddingHorizontal: 12, marginBottom: 12 },
+  searchRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', paddingHorizontal: 12, marginBottom: 12 },
   searchIcon: { marginRight: 8 },
-  searchInput: { flex: 1, height: 42, color: C.white, fontSize: 14, ...Platform.select({ web: { outlineStyle: 'none' } }) },
+  searchInput: { flex: 1, height: 42, color: '#111216', fontSize: 14, ...Platform.select({ web: { outlineStyle: 'none' } }) },
 
   filterScroll: { marginBottom: 10 },
-  filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)', marginRight: 8, backgroundColor: 'transparent' },
-  filterChipActive: { backgroundColor: C.gold, borderColor: C.gold },
-  filterChipText: { fontSize: 13, color: '#8E8E93', fontWeight: '600' },
-  filterChipTextActive: { color: C.black, fontWeight: '800' },
+  filterChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, borderWidth: 1, borderColor: '#E5E7EB', marginRight: 8, backgroundColor: '#FFFFFF' },
+  filterChipActive: { backgroundColor: '#111216', borderColor: '#111216' },
+  filterChipText: { fontSize: 13, color: '#6B7280', fontWeight: '600' },
+  filterChipTextActive: { color: '#FFFFFF', fontWeight: '700' },
 
   sortRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, marginBottom: 4 },
-  sortText: { flex: 1, fontSize: 13, color: '#8E8E93' },
-  sortMenu: { backgroundColor: 'rgba(20, 20, 20, 0.95)', borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)', marginBottom: 12, overflow: 'hidden' },
-  sortOption: { paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: 'rgba(255, 255, 255, 0.06)' },
-  sortOptionText: { fontSize: 14, color: C.white },
+  sortText: { flex: 1, fontSize: 13, color: '#6B7280', fontWeight: '500' },
+  sortMenu: { backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', marginBottom: 12, overflow: 'hidden' },
+  sortOption: { paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  sortOptionText: { fontSize: 14, color: '#111216' },
 
   attachCard: { 
-    flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255, 255, 255, 0.035)', 
-    borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)', padding: 14, marginBottom: 10,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 6, elevation: 2
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', 
+    borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', padding: 14, marginBottom: 10,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 4, elevation: 1
   },
-  attachIconWrap: { width: 44, height: 44, borderRadius: 13, backgroundColor: 'rgba(240, 165, 0, 0.12)', borderWidth: 1, borderColor: 'rgba(240, 165, 0, 0.3)', justifyContent: 'center', alignItems: 'center', marginRight: 12 },
+  attachIconWrap: { width: 44, height: 44, borderRadius: 13, backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB', justifyContent: 'center', alignItems: 'center', marginRight: 12 },
   attachInfo: { flex: 1 },
-  attachName: { fontSize: 14.5, fontWeight: '700', color: C.white, marginBottom: 3, letterSpacing: 0.2 },
-  attachMeta: { fontSize: 12, color: '#8E8E93', marginBottom: 2 },
-  attachDesc: { fontSize: 12, color: '#8E8E93', fontStyle: 'italic' },
+  attachName: { fontSize: 14.5, fontWeight: '700', color: '#111216', marginBottom: 3 },
+  attachMeta: { fontSize: 12, color: '#6B7280', marginBottom: 2 },
+  attachDesc: { fontSize: 12, color: '#6B7280', fontStyle: 'italic' },
 
-  emptyState: { paddingTop: 60, alignItems: 'center', paddingHorizontal: 24 },
-  emptyTitle: { fontSize: 18, color: C.white, fontWeight: '600', marginTop: 16, marginBottom: 8 },
-  emptyDesc: { fontSize: 14, color: C.textMuted, textAlign: 'center', lineHeight: 22 },
-  emptyCTA: { marginTop: 20, backgroundColor: C.gold, paddingHorizontal: 28, paddingVertical: 12, borderRadius: 10 },
-  emptyCTAText: { color: C.black, fontWeight: '700', fontSize: 15 },
+  emptyState: { paddingTop: 50, alignItems: 'center', paddingHorizontal: 24 },
+  emptyTitle: { fontSize: 17, color: '#111216', fontWeight: '700', marginTop: 14, marginBottom: 6 },
+  emptyDesc: { fontSize: 13.5, color: '#6B7280', textAlign: 'center', lineHeight: 20 },
+  emptyCTA: { marginTop: 20, backgroundColor: '#111216', paddingHorizontal: 26, paddingVertical: 12, borderRadius: 12 },
+  emptyCTAText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14.5 },
 
-  // Modals
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.82)', justifyContent: 'flex-end' },
-  modalBox: { backgroundColor: C.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderWidth: 1, borderColor: C.border, padding: 20, maxHeight: '85%' },
+  overlay: { flex: 1, backgroundColor: 'rgba(17,18,22,0.55)', justifyContent: 'flex-end' },
+  modalBox: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, maxHeight: '85%' },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  modalTitle: { fontSize: 18, color: C.white, fontWeight: '700', flex: 1 },
-  modalClose: { fontSize: 15, color: C.gold, fontWeight: '600' },
+  modalTitle: { fontSize: 18, color: '#111216', fontWeight: '800', flex: 1 },
+  modalClose: { fontSize: 15, color: '#6B7280', fontWeight: '600' },
 
-  filePreviewCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 10, padding: 12, marginBottom: 16 },
-  filePreviewIcon: { width: 40, height: 40, borderRadius: 8, backgroundColor: 'rgba(240,165,0,0.1)', justifyContent: 'center', alignItems: 'center' },
-  filePreviewName: { fontSize: 14, color: C.white, fontWeight: '600', marginBottom: 2 },
-  filePreviewMeta: { fontSize: 12, color: C.textMuted },
+  filePreviewCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F5F5F7', borderRadius: 12, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: '#E5E7EB' },
+  filePreviewIcon: { width: 40, height: 40, borderRadius: 10, backgroundColor: '#FFFFFF', justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB' },
+  filePreviewName: { fontSize: 14, color: '#111216', fontWeight: '700', marginBottom: 2 },
+  filePreviewMeta: { fontSize: 12, color: '#6B7280' },
 
-  inputLabel: { fontSize: 12, color: C.textMuted, fontWeight: '600', letterSpacing: 0.5, marginBottom: 6, marginTop: 14 },
-  textInput: { backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 10, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, paddingVertical: 10, color: C.white, fontSize: 14 },
+  inputLabel: { fontSize: 12, color: '#6B7280', fontWeight: '700', letterSpacing: 0.4, marginBottom: 6, marginTop: 14 },
+  textInput: { backgroundColor: '#F5F5F7', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', paddingHorizontal: 14, paddingVertical: 11, color: '#111216', fontSize: 14 },
 
-  modulePicker: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 10, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, paddingVertical: 12 },
-  modulePickerText: { fontSize: 14, color: C.white },
+  modulePicker: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#F5F5F7', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', paddingHorizontal: 14, paddingVertical: 12 },
+  modulePickerText: { fontSize: 14, color: '#111216', fontWeight: '500' },
 
-  saveBtn: { backgroundColor: C.gold, borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 20 },
-  saveBtnText: { color: C.black, fontWeight: '700', fontSize: 15 },
+  saveBtn: { backgroundColor: '#111216', borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 20 },
+  saveBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
 
-  moduleOption: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.border },
-  moduleOptionActive: { backgroundColor: 'rgba(240,165,0,0.08)' },
-  moduleOptionText: { fontSize: 15, color: C.white },
+  moduleOption: { paddingVertical: 14, paddingHorizontal: 8, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  moduleOptionActive: { backgroundColor: '#F5F5F7', borderRadius: 8 },
+  moduleOptionText: { fontSize: 15, color: '#111216' },
 
-  // Detail modal
   detailPreview: { alignItems: 'center', marginBottom: 16 },
-  detailImgBox: { backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 12, padding: 20, alignItems: 'center', width: '100%', borderWidth: 1, borderColor: C.border },
-  infoRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.border },
-  infoRowLabel: { fontSize: 13, color: C.textMuted, flex: 1 },
-  infoRowValue: { fontSize: 13, color: C.white, fontWeight: '500', flex: 2, textAlign: 'right' },
-  detailActions: { flexDirection: 'row', gap: 12, marginTop: 20, marginBottom: 8 },
-  detailEditBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)', paddingVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: C.border },
-  detailEditBtnText: { color: C.white, fontWeight: '600', fontSize: 14, marginLeft: 6 },
-  detailDeleteBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(244,67,54,0.08)', paddingVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(244,67,54,0.3)' },
-  detailDeleteBtnText: { color: '#F44336', fontWeight: '600', fontSize: 14, marginLeft: 6 },
-  detailSaveBtn: { flex: 1, backgroundColor: C.gold, alignItems: 'center', paddingVertical: 12, borderRadius: 10 },
-  detailSaveBtnText: { color: C.black, fontWeight: '700', fontSize: 14 },
-  detailCancelBtn: { flex: 1, borderWidth: 1, borderColor: C.border, alignItems: 'center', paddingVertical: 12, borderRadius: 10 },
-  detailCancelBtnText: { color: C.white, fontWeight: '500', fontSize: 14 }
+  detailImgBox: { backgroundColor: '#F5F5F7', borderRadius: 14, padding: 20, alignItems: 'center', width: '100%', borderWidth: 1, borderColor: '#E5E7EB' },
+  infoRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  infoRowLabel: { fontSize: 13, color: '#6B7280', flex: 1 },
+  infoRowValue: { fontSize: 13, color: '#111216', fontWeight: '600', flex: 2, textAlign: 'right' },
+  detailActions: { flexDirection: 'row', gap: 10, marginTop: 20, marginBottom: 8 },
+  detailEditBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#F2F2F7', paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', gap: 6 },
+  detailEditBtnText: { color: '#111216', fontWeight: '700', fontSize: 14 },
+  detailDeleteBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FEF2F2', paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: '#FECACA', gap: 6 },
+  detailDeleteBtnText: { color: '#DC2626', fontWeight: '700', fontSize: 14 },
+  detailSaveBtn: { flex: 1, backgroundColor: '#111216', alignItems: 'center', paddingVertical: 12, borderRadius: 12 },
+  detailSaveBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 },
+  detailCancelBtn: { flex: 1, backgroundColor: '#F2F2F7', alignItems: 'center', paddingVertical: 12, borderRadius: 12 },
+  detailCancelBtnText: { color: '#111216', fontWeight: '600', fontSize: 14 }
 });

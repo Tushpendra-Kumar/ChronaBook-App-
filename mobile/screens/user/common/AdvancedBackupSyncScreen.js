@@ -1,9 +1,8 @@
 import React, { useContext, useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, Switch, Alert, Modal, ActivityIndicator, Platform } from 'react-native';
-import { C } from '../../../constants/theme';
-import { ChevronLeft, Cloud, CloudOff, HardDrive, History, UploadCloud, DownloadCloud, Trash2, CheckCircle, RefreshCcw, FileJson, Info } from 'lucide-react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, Switch, Alert, Modal, ActivityIndicator, Platform, StatusBar } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ChevronRight, Cloud, CloudOff, HardDrive, History, DownloadCloud, Trash2, CheckCircle, RefreshCcw, FileJson, Info } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
-import ParticleBackground from '../../../components/ParticleBackground';
 import SecurityFooter from '../../../components/SecurityFooter';
 import { 
     fetchAvailableDataScopes, 
@@ -16,6 +15,8 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function AdvancedBackupSyncScreen({ navigation }) {
+    const insets = useSafeAreaInsets();
+    const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
     const { user } = useContext(AuthContext);
     
     const [history, setHistory] = useState([]);
@@ -193,9 +194,7 @@ export default function AdvancedBackupSyncScreen({ navigation }) {
 
     return (
         <SafeAreaView style={s.safe}>
-            <ParticleBackground />
-            
-            <View style={s.header}>
+            <View style={[s.header, { paddingTop: topInset + 10 }]}>
                 <View style={{ width: 28 }} />
                 <Text style={s.headerTitle}>Advanced Backup & Sync</Text>
                 <View style={{ width: 28 }} />
@@ -207,11 +206,11 @@ export default function AdvancedBackupSyncScreen({ navigation }) {
                 <View style={s.statusCard}>
                     <View style={s.statusRow}>
                         <View style={s.statusIconWrap}>
-                            {isBackedUp ? <CheckCircle color="#4CAF50" size={24} /> : <HardDrive color={C.textMuted} size={24} />}
+                            {isBackedUp ? <CheckCircle color="#4ADE80" size={22} /> : <HardDrive color="#FFFFFF" size={22} />}
                         </View>
                         <View style={s.statusTextWrap}>
                             <Text style={s.statusLabel}>Backup Status</Text>
-                            <Text style={[s.statusValue, { color: isBackedUp ? '#4CAF50' : C.textMuted }]}>
+                            <Text style={[s.statusValue, { color: isBackedUp ? '#4ADE80' : '#FFFFFF' }]}>
                                 {isBackedUp ? 'Backed Up' : 'Not Backed Up'}
                             </Text>
                         </View>
@@ -220,12 +219,12 @@ export default function AdvancedBackupSyncScreen({ navigation }) {
                     <View style={s.statusDivider} />
 
                     <View style={s.statusRow}>
-                        <View style={s.statusIconWrap}>
-                            <CloudOff color="#F44336" size={24} />
+                        <View style={[s.statusIconWrap, { backgroundColor: 'rgba(248,113,113,0.16)', borderColor: 'rgba(248,113,113,0.35)' }]}>
+                            <CloudOff color="#F87171" size={22} />
                         </View>
                         <View style={s.statusTextWrap}>
                             <Text style={s.statusLabel}>Sync Status</Text>
-                            <Text style={[s.statusValue, { color: '#F44336' }]}>Not Connected</Text>
+                            <Text style={[s.statusValue, { color: '#F87171' }]}>Not Connected</Text>
                         </View>
                     </View>
 
@@ -235,7 +234,7 @@ export default function AdvancedBackupSyncScreen({ navigation }) {
                         <Text style={s.statusDetailLabel}>Last Local Backup:</Text>
                         <Text style={s.statusDetailValue}>{lastBackup ? formatDate(lastBackup.timestamp) : 'Never'}</Text>
                     </View>
-                    <View style={s.statusDetailRow}>
+                    <View style={[s.statusDetailRow, { marginBottom: 0 }]}>
                         <Text style={s.statusDetailLabel}>Storage Usage:</Text>
                         <Text style={s.statusDetailValue}>{lastBackup ? formatBytes(lastBackup.sizeBytes) : '0 B'}</Text>
                     </View>
@@ -244,22 +243,22 @@ export default function AdvancedBackupSyncScreen({ navigation }) {
                 {/* PRIMARY ACTIONS */}
                 <View style={s.actionRow}>
                     <TouchableOpacity 
-                        style={[s.actionBtn, { backgroundColor: C.gold }]} 
+                        style={s.actionBtn} 
                         onPress={handleBackupNow}
                         disabled={isBackingUp}
                     >
                         {isBackingUp ? (
-                            <ActivityIndicator color={C.black} size="small" />
+                            <ActivityIndicator color="#FFFFFF" size="small" />
                         ) : (
                             <>
-                                <HardDrive color={C.black} size={20} />
-                                <Text style={[s.actionBtnText, { color: C.black }]}>Backup Now</Text>
+                                <HardDrive color="#FFFFFF" size={19} />
+                                <Text style={s.actionBtnText}>Backup Now</Text>
                             </>
                         )}
                     </TouchableOpacity>
 
                     <TouchableOpacity style={s.actionBtnSec} onPress={handleSyncNow}>
-                        <RefreshCcw color={C.white} size={20} />
+                        <RefreshCcw color="#111216" size={19} />
                         <Text style={s.actionBtnTextSec}>Sync Now</Text>
                     </TouchableOpacity>
                 </View>
@@ -270,37 +269,37 @@ export default function AdvancedBackupSyncScreen({ navigation }) {
                 <View style={s.settingGroup}>
                     {/* Select Data */}
                     <TouchableOpacity style={s.settingRow} onPress={() => setScopeModal(true)}>
-                        <View style={s.settingIconBg}><History size={20} color={C.gold} /></View>
+                        <View style={s.settingIconBg}><History size={20} color="#111216" /></View>
                         <View style={s.settingTextWrap}>
                             <Text style={s.settingLabel}>Select Backup Data</Text>
                             <Text style={s.settingDesc}>{selectedScopes.length} of {scopes.length} modules selected</Text>
                         </View>
-                        <ChevronLeft style={{ transform: [{rotate: '180deg'}] }} color={C.textMuted} size={20} />
+                        <ChevronRight color="#9CA3AF" size={20} />
                     </TouchableOpacity>
                     
                     {/* Backup History */}
-                    <TouchableOpacity style={s.settingRow} onPress={() => setHistoryModal(true)}>
-                        <View style={s.settingIconBg}><FileJson size={20} color={C.gold} /></View>
+                    <TouchableOpacity style={[s.settingRow, { borderBottomWidth: 0 }]} onPress={() => setHistoryModal(true)}>
+                        <View style={s.settingIconBg}><FileJson size={20} color="#111216" /></View>
                         <View style={s.settingTextWrap}>
                             <Text style={s.settingLabel}>Backup History & Restore</Text>
                             <Text style={s.settingDesc}>{history.length} available local backups</Text>
                         </View>
-                        <ChevronLeft style={{ transform: [{rotate: '180deg'}] }} color={C.textMuted} size={20} />
+                        <ChevronRight color="#9CA3AF" size={20} />
                     </TouchableOpacity>
                 </View>
 
                 <Text style={s.sectionTitle}>CLOUD AUTOMATION</Text>
                 
                 <View style={s.settingGroup}>
-                    <View style={s.settingRow}>
-                        <View style={s.settingIconBg}><Cloud size={20} color={C.gold} /></View>
+                    <View style={[s.settingRow, { borderBottomWidth: 0 }]}>
+                        <View style={s.settingIconBg}><Cloud size={20} color="#111216" /></View>
                         <View style={s.settingTextWrap}>
                             <Text style={s.settingLabel}>Automatic Cloud Backup</Text>
                             <Text style={s.settingDesc}>Cloud backend setup required</Text>
                         </View>
                         <Switch 
-                            trackColor={{ false: '#333', true: C.gold }}
-                            thumbColor={C.white}
+                            trackColor={{ false: '#D1D5DB', true: '#111216' }}
+                            thumbColor="#FFFFFF"
                             value={autoBackup}
                             onValueChange={(val) => {
                                 setAutoBackup(val);
@@ -323,7 +322,7 @@ export default function AdvancedBackupSyncScreen({ navigation }) {
                 
                 {!autoBackup && (
                     <View style={s.infoCard}>
-                        <Info size={20} color={C.textMuted} style={{marginBottom: 8}} />
+                        <Info size={20} color="#6B7280" style={{marginBottom: 8}} />
                         <Text style={s.infoTitle}>Local Architecture Active</Text>
                         <Text style={s.infoDesc}>Data remains securely on your device. Local backups can be manually created and exported as JSON files. Cloud automation features require a connected backend infrastructure.</Text>
                     </View>
@@ -335,7 +334,7 @@ export default function AdvancedBackupSyncScreen({ navigation }) {
             </ScrollView>
 
             {/* SCOPE SELECTOR MODAL */}
-            <Modal visible={scopeModal} transparent animationType="slide">
+            <Modal visible={scopeModal} transparent animationType="slide" statusBarTranslucent onRequestClose={() => setScopeModal(false)}>
                 <View style={s.modalOverlay}>
                     <View style={s.modalContent}>
                         <View style={s.modalHeader}>
@@ -351,8 +350,8 @@ export default function AdvancedBackupSyncScreen({ navigation }) {
                                 <View key={sItem.id} style={s.scopeRow}>
                                     <Text style={s.scopeLabel}>{sItem.label}</Text>
                                     <Switch 
-                                        trackColor={{ false: '#333', true: C.gold }}
-                                        thumbColor={C.white}
+                                        trackColor={{ false: '#D1D5DB', true: '#111216' }}
+                                        thumbColor="#FFFFFF"
                                         value={selectedScopes.includes(sItem.id)}
                                         onValueChange={(val) => {
                                             let newS = [...selectedScopes];
@@ -370,7 +369,7 @@ export default function AdvancedBackupSyncScreen({ navigation }) {
             </Modal>
 
             {/* HISTORY MODAL */}
-            <Modal visible={historyModal} transparent animationType="slide">
+            <Modal visible={historyModal} transparent animationType="slide" statusBarTranslucent onRequestClose={() => setHistoryModal(false)}>
                 <View style={s.modalOverlay}>
                     <View style={s.modalContentLarge}>
                         <View style={s.modalHeader}>
@@ -382,7 +381,7 @@ export default function AdvancedBackupSyncScreen({ navigation }) {
 
                         {history.length === 0 ? (
                             <View style={s.emptyState}>
-                                <HardDrive size={48} color={C.textMuted} />
+                                <HardDrive size={48} color="#9CA3AF" />
                                 <Text style={s.emptyTitle}>No backups yet</Text>
                                 <Text style={s.emptyDesc}>Create your first backup to keep your app data available when you need it.</Text>
                             </View>
@@ -396,18 +395,18 @@ export default function AdvancedBackupSyncScreen({ navigation }) {
                                                 <Text style={s.hCardSize}>{formatBytes(item.sizeBytes)} • {item.scopes.length} Modules</Text>
                                             </View>
                                             <TouchableOpacity onPress={() => handleDeleteBackup(item.id)} style={{padding:4}}>
-                                                <Trash2 color="#F44336" size={18} />
+                                                <Trash2 color="#DC2626" size={18} />
                                             </TouchableOpacity>
                                         </View>
                                         
                                         <View style={s.hCardActions}>
                                             <TouchableOpacity style={s.hActionBtn} onPress={() => handleRestore(item.id)}>
-                                                <DownloadCloud color={C.white} size={16} />
+                                                <DownloadCloud color="#FFFFFF" size={16} />
                                                 <Text style={s.hActionText}>Restore</Text>
                                             </TouchableOpacity>
                                             
                                             <TouchableOpacity style={s.hActionBtnSec} onPress={() => handleExportBackup(item.id)}>
-                                                <FileJson color={C.textMuted} size={16} />
+                                                <FileJson color="#111216" size={16} />
                                                 <Text style={s.hActionTextSec}>Export JSON</Text>
                                             </TouchableOpacity>
                                         </View>
@@ -424,81 +423,81 @@ export default function AdvancedBackupSyncScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-    safe: { flex: 1, backgroundColor: '#06080D' },
+    safe: { flex: 1, backgroundColor: '#F5F5F7' },
     header: { 
         flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-        paddingHorizontal: 16, paddingVertical: 12,
-        borderBottomWidth: 1, borderBottomColor: 'rgba(240, 165, 0, 0.18)', backgroundColor: 'rgba(10, 10, 10, 0.92)'
+        paddingHorizontal: 16, paddingBottom: 12,
+        borderBottomWidth: 1, borderBottomColor: '#E5E7EB', backgroundColor: '#FFFFFF'
     },
-    headerTitle: { fontSize: 18, fontWeight: '800', color: C.white, letterSpacing: 0.3 },
+    headerTitle: { fontSize: 17.5, fontWeight: '800', color: '#111216', letterSpacing: 0.1 },
     backBtn: { padding: 4 },
     
-    scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
+    scroll: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 40 },
     
     statusCard: { 
-        backgroundColor: 'rgba(22, 19, 13, 0.92)', padding: 20, borderRadius: 18, 
-        borderWidth: 1.5, borderColor: 'rgba(240, 165, 0, 0.45)', marginBottom: 20,
-        shadowColor: C.gold, shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.15, shadowRadius: 8, elevation: 3
+        backgroundColor: '#111216', padding: 20, borderRadius: 20, 
+        marginBottom: 18,
+        shadowColor: '#000', shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.12, shadowRadius: 12, elevation: 4
     },
     statusRow: { flexDirection: 'row', alignItems: 'center' },
-    statusIconWrap: { width: 44, height: 44, borderRadius: 13, backgroundColor: 'rgba(240, 165, 0, 0.15)', borderWidth: 1, borderColor: 'rgba(240, 165, 0, 0.35)', justifyContent: 'center', alignItems: 'center', marginRight: 16 },
+    statusIconWrap: { width: 44, height: 44, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', justifyContent: 'center', alignItems: 'center', marginRight: 14 },
     statusTextWrap: { flex: 1 },
-    statusLabel: { fontSize: 11, color: '#8E8E93', fontWeight: '800', letterSpacing: 1.8, textTransform: 'uppercase', marginBottom: 2 },
+    statusLabel: { fontSize: 10.5, color: '#9CA3AF', fontWeight: '800', letterSpacing: 1.4, textTransform: 'uppercase', marginBottom: 2 },
     statusValue: { fontSize: 16, fontWeight: '700' },
-    statusDivider: { height: 1, backgroundColor: 'rgba(240, 165, 0, 0.2)', marginVertical: 16 },
+    statusDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.12)', marginVertical: 14 },
     statusDetailRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
-    statusDetailLabel: { fontSize: 13, color: '#8E8E93' },
-    statusDetailValue: { fontSize: 13, color: C.white, fontWeight: '600' },
+    statusDetailLabel: { fontSize: 13, color: '#9CA3AF' },
+    statusDetailValue: { fontSize: 13, color: '#FFFFFF', fontWeight: '600' },
 
-    actionRow: { flexDirection: 'row', gap: 12, marginBottom: 24 },
-    actionBtn: { flex: 1, height: 50, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-    actionBtnText: { fontSize: 15, fontWeight: '800', marginLeft: 8 },
-    actionBtnSec: { flex: 1, height: 50, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-    actionBtnTextSec: { color: C.white, fontSize: 15, fontWeight: '700', marginLeft: 8 },
+    actionRow: { flexDirection: 'row', gap: 12, marginBottom: 22 },
+    actionBtn: { flex: 1, height: 50, borderRadius: 13, backgroundColor: '#111216', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+    actionBtnText: { color: '#FFFFFF', fontSize: 14.5, fontWeight: '700' },
+    actionBtnSec: { flex: 1, height: 50, borderRadius: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB', gap: 8 },
+    actionBtnTextSec: { color: '#111216', fontSize: 14.5, fontWeight: '700' },
 
-    sectionTitle: { fontSize: 11, color: '#8E8E93', fontWeight: '800', letterSpacing: 1.8, textTransform: 'uppercase', marginBottom: 10, marginTop: 12 },
+    sectionTitle: { fontSize: 11, color: '#6B7280', fontWeight: '800', letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 10, marginTop: 8 },
     settingGroup: { 
-        backgroundColor: 'rgba(255, 255, 255, 0.035)', borderRadius: 16, 
-        borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.08)', 
-        overflow: 'hidden', marginBottom: 20,
-        shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.15, shadowRadius: 6, elevation: 2 
+        backgroundColor: '#FFFFFF', borderRadius: 16, 
+        borderWidth: 1, borderColor: '#E5E7EB', 
+        overflow: 'hidden', marginBottom: 18,
+        shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.04, shadowRadius: 4, elevation: 1 
     },
-    settingRow: { flexDirection: 'row', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: 'rgba(255, 255, 255, 0.06)' },
-    settingIconBg: { width: 38, height: 38, borderRadius: 12, backgroundColor: 'rgba(240, 165, 0, 0.12)', borderWidth: 1, borderColor: 'rgba(240, 165, 0, 0.3)', justifyContent: 'center', alignItems: 'center', marginRight: 12 },
+    settingRow: { flexDirection: 'row', alignItems: 'center', padding: 15, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+    settingIconBg: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#E5E7EB', justifyContent: 'center', alignItems: 'center', marginRight: 12 },
     settingTextWrap: { flex: 1 },
-    settingLabel: { fontSize: 15, color: C.white, fontWeight: '700', marginBottom: 2, letterSpacing: 0.2 },
-    settingDesc: { fontSize: 12, color: '#8E8E93' },
+    settingLabel: { fontSize: 15, color: '#111216', fontWeight: '700', marginBottom: 2 },
+    settingDesc: { fontSize: 12, color: '#6B7280' },
 
-    infoCard: { backgroundColor: 'rgba(255,255,255,0.03)', padding: 20, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', alignItems: 'center' },
-    infoTitle: { color: C.white, fontSize: 15, fontWeight: '700', marginBottom: 8 },
-    infoDesc: { color: '#8E8E93', fontSize: 13, textAlign: 'center', lineHeight: 20 },
+    infoCard: { backgroundColor: '#FFFFFF', padding: 20, borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center' },
+    infoTitle: { color: '#111216', fontSize: 15, fontWeight: '700', marginBottom: 6 },
+    infoDesc: { color: '#6B7280', fontSize: 13, textAlign: 'center', lineHeight: 20 },
 
-    modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'flex-end' },
-    modalContent: { backgroundColor: C.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, height: '60%' },
-    modalContentLarge: { backgroundColor: C.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, height: '80%' },
+    modalOverlay: { flex: 1, backgroundColor: 'rgba(17,18,22,0.55)', justifyContent: 'flex-end' },
+    modalContent: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, height: '60%' },
+    modalContentLarge: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, height: '80%' },
     modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-    modalTitle: { fontSize: 18, color: C.white, fontWeight: '700' },
-    modalClose: { fontSize: 15, color: C.gold, fontWeight: '600' },
-    modalDesc: { fontSize: 13, color: C.textMuted, marginBottom: 20, lineHeight: 20 },
+    modalTitle: { fontSize: 18, color: '#111216', fontWeight: '800' },
+    modalClose: { fontSize: 15, color: '#111216', fontWeight: '700' },
+    modalDesc: { fontSize: 13, color: '#6B7280', marginBottom: 16, lineHeight: 19 },
     
     modalList: { flex: 1 },
-    scopeRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: C.border },
-    scopeLabel: { fontSize: 15, color: C.white, fontWeight: '500' },
+    scopeRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+    scopeLabel: { fontSize: 15, color: '#111216', fontWeight: '500' },
 
     emptyState: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
-    emptyTitle: { fontSize: 18, color: C.white, fontWeight: '600', marginTop: 16, marginBottom: 8 },
-    emptyDesc: { fontSize: 14, color: C.textMuted, textAlign: 'center', lineHeight: 22 },
+    emptyTitle: { fontSize: 17, color: '#111216', fontWeight: '700', marginTop: 14, marginBottom: 6 },
+    emptyDesc: { fontSize: 13.5, color: '#6B7280', textAlign: 'center', lineHeight: 20 },
 
     historyList: { flex: 1 },
-    historyCard: { backgroundColor: C.card, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: C.border, marginBottom: 12 },
-    hCardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 },
-    hCardDate: { fontSize: 15, color: C.white, fontWeight: '600', marginBottom: 4 },
-    hCardSize: { fontSize: 12, color: C.textMuted },
-    hCardActions: { flexDirection: 'row', gap: 12 },
-    hActionBtn: { flex: 1, backgroundColor: 'rgba(255,255,255,0.1)', paddingVertical: 10, borderRadius: 8, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
-    hActionText: { color: C.white, fontSize: 14, fontWeight: '600', marginLeft: 6 },
-    hActionBtnSec: { flex: 1, borderWidth: 1, borderColor: C.border, paddingVertical: 10, borderRadius: 8, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
-    hActionTextSec: { color: C.textMuted, fontSize: 14, fontWeight: '500', marginLeft: 6 }
+    historyCard: { backgroundColor: '#F5F5F7', borderRadius: 14, padding: 15, borderWidth: 1, borderColor: '#E5E7EB', marginBottom: 12 },
+    hCardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 },
+    hCardDate: { fontSize: 14.5, color: '#111216', fontWeight: '700', marginBottom: 3 },
+    hCardSize: { fontSize: 12, color: '#6B7280' },
+    hCardActions: { flexDirection: 'row', gap: 10 },
+    hActionBtn: { flex: 1, backgroundColor: '#111216', paddingVertical: 10, borderRadius: 10, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6 },
+    hActionText: { color: '#FFFFFF', fontSize: 13.5, fontWeight: '700' },
+    hActionBtnSec: { flex: 1, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB', paddingVertical: 10, borderRadius: 10, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6 },
+    hActionTextSec: { color: '#111216', fontSize: 13.5, fontWeight: '600' }
 });
