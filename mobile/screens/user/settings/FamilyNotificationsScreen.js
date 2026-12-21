@@ -4,10 +4,12 @@ import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
 import { AuthContext } from '../../../context/AuthContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 
 const AUTO_REMINDER_TIMINGS = ['1w', '24h', '1h'];
 
 export default function FamilyNotificationsScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const { user } = useContext(AuthContext);
   const [settings, setSettings] = useState({
     newMember: true,
@@ -63,7 +65,7 @@ export default function FamilyNotificationsScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F5F5F7' },
   container: { padding: 20 },
   card: { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: 'rgba(0, 0, 0, 0.06)', overflow: 'hidden' },

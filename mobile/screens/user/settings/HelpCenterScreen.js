@@ -14,6 +14,7 @@ import {
 } from 'lucide-react-native';
 import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
+import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
 
 const FAQ_DATA = [
   {
@@ -124,6 +125,8 @@ const FAQ_DATA = [
 ];
 
 export default function HelpCenterScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
   const [expandedId, setExpandedId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -217,7 +220,7 @@ export default function HelpCenterScreen({ navigation }) {
             return (
               <View key={group.category} style={s.groupContainer}>
                 <View style={s.groupHeader}>
-                  <GroupIcon size={16} color="#111216" />
+                  <GroupIcon size={16} color={dc.icon('#111216')} />
                   <Text style={s.groupTitle}>{group.category}</Text>
                 </View>
 
@@ -273,7 +276,7 @@ export default function HelpCenterScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safeArea: { 
     flex: 1, 
     backgroundColor: '#F5F5F7' 

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react-native';
 import { checkForAppUpdates } from '../services/updateService';
 import { C } from '../constants/theme';
+import { useThemedStyles, useDarkColors } from '../utils/useThemedStyles';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const DRAWER_WIDTH = Math.min(SCREEN_WIDTH * 0.80, 340);
@@ -27,7 +28,9 @@ const ROUTE_MAP = {
 };
 
 function DrawerItem({ icon: Icon, label, onPress, isActive, color = '#111216' }) {
-  const iconColor = isActive ? '#FFFFFF' : '#111216';
+  const s = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
+  const iconColor = isActive ? '#FFFFFF' : dc.icon('#111216');
   return (
     <TouchableOpacity
       style={[s.itemCard, isActive && s.itemCardActive]}
@@ -37,8 +40,8 @@ function DrawerItem({ icon: Icon, label, onPress, isActive, color = '#111216' })
       <View style={[
         s.iconWrap,
         {
-          backgroundColor: isActive ? 'rgba(255, 255, 255, 0.14)' : '#F2F2F7',
-          borderColor: isActive ? 'rgba(255, 255, 255, 0.20)' : 'rgba(0, 0, 0, 0.06)',
+          backgroundColor: isActive ? 'rgba(255, 255, 255, 0.14)' : (dc.isDark ? '#1F1F26' : '#F2F2F7'),
+          borderColor: isActive ? 'rgba(255, 255, 255, 0.20)' : (dc.isDark ? '#27272A' : 'rgba(0, 0, 0, 0.06)'),
         }
       ]}>
         <Icon
@@ -59,6 +62,7 @@ function DrawerItem({ icon: Icon, label, onPress, isActive, color = '#111216' })
 }
 
 function LogoutCard({ onPress }) {
+  const s = useThemedStyles(baseStyles);
   return (
     <TouchableOpacity style={s.logoutCard} onPress={onPress} activeOpacity={0.75}>
       <View style={s.logoutIconWrap}>
@@ -74,6 +78,8 @@ export default function NavigationDrawer({
   visible, onClose, dpUri, initials, displayName, userId,
   accentColor, onLogout, navigation,
 }) {
+  const s = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
   const slideAnim = useRef(new Animated.Value(-DRAWER_WIDTH)).current;
   const backdropAnim = useRef(new Animated.Value(0)).current;
 
@@ -115,7 +121,7 @@ export default function NavigationDrawer({
   const topInset = Math.max(insets.top || 0, statusBarHeight) + 16;
   const bottomInset = Math.max(insets.bottom || 0, 16);
 
-  const ringColor = '#111216';
+  const ringColor = dc.isDark ? '#FFFFFF' : '#111216';
 
   const backdropOpacity = backdropAnim.interpolate({
     inputRange: [0, 1],
@@ -154,7 +160,7 @@ export default function NavigationDrawer({
                 </View>
               </TouchableOpacity>
               <TouchableOpacity onPress={onClose} style={s.closeBtn} activeOpacity={0.75}>
-                <X size={18} color="#111216" strokeWidth={2.2} />
+                <X size={18} color={dc.icon('#111216')} strokeWidth={2.2} />
               </TouchableOpacity>
             </View>
 
@@ -188,7 +194,7 @@ export default function NavigationDrawer({
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   panel: {
     position: 'absolute',
     left: 0,

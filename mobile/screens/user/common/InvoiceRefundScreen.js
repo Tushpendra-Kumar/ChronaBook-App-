@@ -25,6 +25,7 @@ import {
   syncEntitlementAndInvoices,
   submitRefundRequest,
 } from '../../../services/paymentService';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 
 const STATUS_STYLE = {
   PAID: { bg: 'rgba(52, 199, 89, 0.14)', border: 'rgba(52, 199, 89, 0.35)', text: '#34C759' },
@@ -35,6 +36,7 @@ const STATUS_STYLE = {
 };
 
 export default function InvoiceRefundScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const { user, refreshEntitlement } = useContext(AuthContext);
   const cacheKey = String(user?.email || user?.user_id || '').toLowerCase().trim();
 
@@ -287,7 +289,7 @@ export default function InvoiceRefundScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   scroll: { padding: 16, paddingBottom: 40 },
   summaryCard: {

@@ -5,8 +5,10 @@ import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
 import { AuthContext } from '../../../context/AuthContext';
 import { getCategories, addCategory, deleteCategory } from '../../../services/personalDataService';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 
 export default function ExpenseCategoriesScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const { user } = useContext(AuthContext);
   const userId = user?.user_id || user?.email || user?.uid || user?.id || 'default_user';
   const inputRef = useRef(null);
@@ -147,7 +149,7 @@ export default function ExpenseCategoriesScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F5F5F7' },
   addSection: { flexDirection: 'row', padding: 20, gap: 12 },
   input: { flex: 1, height: 52, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 14, color: '#111216', paddingHorizontal: 16, fontSize: 16 },

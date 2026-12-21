@@ -5,8 +5,10 @@ import ParticleBackground from '../../../components/ParticleBackground';
 import { AuthContext } from '../../../context/AuthContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as notifService from '../../../services/notificationService';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 
 export default function EventRemindersScreen({ navigation }) {
+  const s = useThemedStyles(baseStyles);
   const { user } = useContext(AuthContext);
   const [settings, setSettings] = useState({
     sevenDaysBefore: true,
@@ -63,7 +65,7 @@ export default function EventRemindersScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F5F5F7' },
   container: { padding: 20 },
   sectionHeader: { color: '#6E6E73', fontSize: 12, fontWeight: '700', marginBottom: 10, marginLeft: 4, letterSpacing: 1.2 },

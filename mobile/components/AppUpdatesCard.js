@@ -17,8 +17,11 @@ import {
   installCachedUpdate,
 } from '../services/updateService';
 import { C } from '../constants/theme';
+import { useThemedStyles, useDarkColors } from '../utils/useThemedStyles';
 
 export default function AppUpdatesCard({ style }) {
+  const styles = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
   const [status, setStatus] = useState('idle'); // idle | checking | up_to_date | update_available | error
   const [latestInfo, setLatestInfo] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
@@ -88,34 +91,34 @@ export default function AppUpdatesCard({ style }) {
       <View style={styles.cardHeader}>
         <View style={styles.headerLeft}>
           <View style={styles.iconCircle}>
-            <Feather name="arrow-up-circle" size={20} color="#111216" />
+            <Feather name="arrow-up-circle" size={20} color={dc.icon('#111216')} />
           </View>
           <View>
             <Text style={styles.title}>App Updates</Text>
             <Text style={styles.subtitle}>Live Auto-Update & GitHub Releases</Text>
           </View>
         </View>
-        <View style={styles.versionPill}>
-          <Text style={styles.versionPillText}>v{CURRENT_VERSION}</Text>
+        <View style={[styles.versionPill, dc.isDark && { backgroundColor: '#FFFFFF' }]}>
+          <Text style={[styles.versionPillText, dc.isDark && { color: '#111216' }]}>v{CURRENT_VERSION}</Text>
         </View>
       </View>
 
       {/* Check Button */}
       <TouchableOpacity
-        style={[styles.checkBtn, status === 'checking' && styles.checkBtnDisabled]}
+        style={[styles.checkBtn, dc.isDark && { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' }, status === 'checking' && styles.checkBtnDisabled]}
         onPress={handleCheckUpdates}
         disabled={status === 'checking'}
         activeOpacity={0.85}
       >
         {status === 'checking' ? (
           <View style={styles.btnRow}>
-            <ActivityIndicator size="small" color="#FFFFFF" style={{ marginRight: 8 }} />
-            <Text style={styles.checkBtnText}>Checking GitHub...</Text>
+            <ActivityIndicator size="small" color={dc.isDark ? '#111216' : '#FFFFFF'} style={{ marginRight: 8 }} />
+            <Text style={[styles.checkBtnText, dc.isDark && { color: '#111216' }]}>Checking GitHub...</Text>
           </View>
         ) : (
           <View style={styles.btnRow}>
-            <Feather name="refresh-cw" size={16} color="#FFFFFF" style={{ marginRight: 8 }} />
-            <Text style={styles.checkBtnText}>Check for Updates</Text>
+            <Feather name="refresh-cw" size={16} color={dc.isDark ? '#111216' : '#FFFFFF'} style={{ marginRight: 8 }} />
+            <Text style={[styles.checkBtnText, dc.isDark && { color: '#111216' }]}>Check for Updates</Text>
           </View>
         )}
       </TouchableOpacity>
@@ -204,7 +207,7 @@ export default function AppUpdatesCard({ style }) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 18,

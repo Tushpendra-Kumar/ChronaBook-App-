@@ -37,7 +37,7 @@ import {
   verifyCashfreeOrder,
   openUpiDeepLinkSafely,
 } from '../../../services/paymentService';
-import { useThemedStyles } from '../../../utils/useThemedStyles';
+import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
 
 let NativeWebView = null;
 if (Platform.OS !== 'web') {
@@ -54,6 +54,7 @@ const CLEAN_MOBILE_USER_AGENT =
 
 export default function PremiumUpgradeScreen({ navigation }) {
   const s = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
   const { user, activateLifetimePremium, refreshEntitlement } = useContext(AuthContext);
 
   const [phone, setPhone] = useState(user?.phone || '');
@@ -199,19 +200,19 @@ export default function PremiumUpgradeScreen({ navigation }) {
           style={s.backBtn}
           activeOpacity={0.75}
         >
-          <ChevronLeft size={22} color="#111216" strokeWidth={2.2} />
+          <ChevronLeft size={22} color={dc.icon('#111216')} strokeWidth={2.2} />
         </TouchableOpacity>
         <View style={s.topBarTitles}>
           <Text style={s.headerTitle}>Lifetime Premium</Text>
           <Text style={s.headerSubtitle}>Cashfree PG • ₹{amount} One-Time</Text>
         </View>
-        <TouchableOpacity style={s.restoreBtn} onPress={handleRestore} disabled={loading} activeOpacity={0.75}>
+        <TouchableOpacity style={[s.restoreBtn, dc.isDark && { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' }]} onPress={handleRestore} disabled={loading} activeOpacity={0.75}>
           {loading ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+            <ActivityIndicator size="small" color={dc.isDark ? '#111216' : '#FFFFFF'} />
           ) : (
             <>
-              <RefreshCw size={15} color="#FFFFFF" />
-              <Text style={s.restoreBtnText}>Sync</Text>
+              <RefreshCw size={15} color={dc.isDark ? '#111216' : '#FFFFFF'} />
+              <Text style={[s.restoreBtnText, dc.isDark && { color: '#111216' }]}>Sync</Text>
             </>
           )}
         </TouchableOpacity>

@@ -12,10 +12,11 @@ import {
 } from 'lucide-react-native';
 import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
-import { useThemedStyles } from '../../../utils/useThemedStyles';
+import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
 
 export default function TermsOfServiceScreen({ navigation }) {
   const s = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
   const sections = [
     {
       id: 'acceptance',
@@ -100,7 +101,7 @@ export default function TermsOfServiceScreen({ navigation }) {
             <View key={section.id} style={s.sectionCard}>
               <View style={s.sectionHeader}>
                 <View style={s.iconWrapper}>
-                  <Icon size={18} color="#111216" />
+                  <Icon size={18} color={dc.icon('#111216')} />
                 </View>
                 <Text style={s.sectionTitle}>{section.title}</Text>
               </View>
@@ -108,7 +109,7 @@ export default function TermsOfServiceScreen({ navigation }) {
               <View style={s.sectionBody}>
                 {section.content.map((item, idx) => (
                   <View key={idx} style={s.bulletRow}>
-                    <CheckCircle2 size={14} color="#111216" style={s.bulletIcon} />
+                    <CheckCircle2 size={14} color={dc.icon('#111216')} style={s.bulletIcon} />
                     <Text style={s.bulletText}>{item}</Text>
                   </View>
                 ))}
