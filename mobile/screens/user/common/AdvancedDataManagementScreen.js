@@ -5,7 +5,7 @@ import {
   TextInput, StatusBar
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useThemedStyles } from '../../../utils/useThemedStyles';
+import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
 import { useFocusEffect } from '@react-navigation/native';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
@@ -27,29 +27,31 @@ const TABS = ['Overview', 'Export', 'Manage', 'Activity'];
 
 const OverviewTab = ({ loading, stats, onModuleClick }) => {
   const s = useThemedStyles(baseStyles);
-  if (loading) return <View style={s.center}><ActivityIndicator color="#111216" size="large" /></View>;
+  const dc = useDarkColors();
+  const ic = dc.icon('#111216');
+  if (loading) return <View style={s.center}><ActivityIndicator color={ic} size="large" /></View>;
   if (!stats) return null;
 
   return (
     <View style={s.tabContent}>
       <View style={s.statsGrid}>
         <View style={s.statBox}>
-          <Database color="#111216" size={20} />
+          <Database color={ic} size={20} />
           <Text style={s.statVal}>{stats.totalRecords}</Text>
           <Text style={s.statLbl}>Total Records</Text>
         </View>
         <View style={s.statBox}>
-          <Server color="#111216" size={20} />
+          <Server color={ic} size={20} />
           <Text style={s.statVal}>{stats.activeModules}</Text>
           <Text style={s.statLbl}>Active Modules</Text>
         </View>
         <View style={s.statBox}>
-          <Shield color="#111216" size={20} />
+          <Shield color={ic} size={20} />
           <Text style={s.statVal}>{fmtBytes(stats.totalBytes)}</Text>
           <Text style={s.statLbl}>Storage Used</Text>
         </View>
         <View style={s.statBox}>
-          <Clock color="#111216" size={20} />
+          <Clock color={ic} size={20} />
           <Text style={s.statVal}>{fmtTs(stats.latestAll).split(',')[0]}</Text>
           <Text style={s.statLbl}>Last Updated</Text>
         </View>
@@ -58,7 +60,7 @@ const OverviewTab = ({ loading, stats, onModuleClick }) => {
       <Text style={s.secTitle}>MODULE BREAKDOWN</Text>
       {stats.modules.sort((a,b) => b.count - a.count).map(m => (
         <TouchableOpacity key={m.key} style={s.modRow} onPress={() => onModuleClick(m)}>
-          <View style={s.modIcon}><Database color="#111216" size={16} /></View>
+          <View style={s.modIcon}><Database color={ic} size={16} /></View>
           <View style={{ flex: 1 }}>
             <Text style={s.modName}>{m.label}</Text>
             {m.count > 0 ? (
@@ -76,6 +78,7 @@ const OverviewTab = ({ loading, stats, onModuleClick }) => {
 
 const ExportTab = ({ user, onExportDone }) => {
   const s = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
   const [mode, setMode] = useState('specific'); // all | specific
   const [selected, setSelected] = useState(new Set(['khata']));
   const [khataContacts, setKhataContacts] = useState([]);
@@ -123,7 +126,7 @@ const ExportTab = ({ user, onExportDone }) => {
       <Text style={s.secTitle}>EXPORT FORMAT</Text>
       <View style={s.selBox}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <View style={s.modIcon}><FileText color="#111216" size={18} /></View>
+          <View style={s.modIcon}><FileText color={dc.icon('#111216')} size={18} /></View>
           <View style={{ flex: 1 }}>
             <Text style={s.modName}>PDF Report (Clean & Shareable)</Text>
             <Text style={s.modSub}>Easy to read on any phone — no technical files.</Text>
@@ -385,6 +388,7 @@ const ManageTab = ({ user, stats, onClearDone }) => {
 
 const ActivityTab = ({ activities }) => {
   const s = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
   return (
   <View style={s.tabContent}>
     {activities.length === 0 ? (
@@ -392,7 +396,7 @@ const ActivityTab = ({ activities }) => {
     ) : activities.map(a => (
       <View key={a.id} style={s.actRow}>
         <View style={s.actIcon}>
-          {a.type === 'export' ? <Download color="#111216" size={16} /> :
+          {a.type === 'export' ? <Download color={dc.icon('#111216')} size={16} /> :
            a.type === 'import' ? <Upload color="#16A34A" size={16} /> :
            <Trash2 color="#DC2626" size={16} />}
         </View>
@@ -408,6 +412,7 @@ const ActivityTab = ({ activities }) => {
 
 export default function AdvancedDataManagementScreen({ navigation }) {
   const s = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
@@ -441,10 +446,10 @@ export default function AdvancedDataManagementScreen({ navigation }) {
       <View style={[s.header, { paddingTop: topInset + 10 }]}>
         <View style={{ width: 28 }} />
         <Text style={s.headerTitle}>Data Management</Text>
-        <TouchableOpacity onPress={loadAll} style={s.refreshBtn}><RefreshCw color="#111216" size={20} /></TouchableOpacity>
+        <TouchableOpacity onPress={loadAll} style={s.refreshBtn}><RefreshCw color={dc.icon('#111216')} size={20} /></TouchableOpacity>
       </View>
 
-      <View style={{ backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: '#E5E7EB' }}>
+      <View style={{ backgroundColor: dc.card, borderBottomWidth: 1, borderBottomColor: dc.border }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.tabScroll}>
           {TABS.map(t => (
             <TouchableOpacity key={t} style={[s.tabBtn, tab===t && s.tabBtnOn]} onPress={() => setTab(t)}>
@@ -486,7 +491,7 @@ export default function AdvancedDataManagementScreen({ navigation }) {
           <TouchableOpacity activeOpacity={1} onPress={() => {}} style={s.sheet}>
             <View style={s.sheetHead}>
               <Text style={s.sheetTitle}>{detailMod.label}</Text>
-              <TouchableOpacity onPress={() => setDetailMod(null)}><X color="#111216" size={22} /></TouchableOpacity>
+              <TouchableOpacity onPress={() => setDetailMod(null)}><X color={dc.icon('#111216')} size={22} /></TouchableOpacity>
             </View>
             <View style={s.sheetBody}>
               <View style={s.sheetStatRow}>

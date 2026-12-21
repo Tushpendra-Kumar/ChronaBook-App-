@@ -6,7 +6,7 @@ import {
   StatusBar, NativeModules, DeviceEventEmitter
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useThemedStyles } from '../../../utils/useThemedStyles';
+import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
 import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as DocumentPicker from 'expo-document-picker';
@@ -103,6 +103,8 @@ const FILTER_OPTIONS = ['All', 'Offline MP3', 'Online Links', 'Favorites'];
 
 // ── Online Link / Edit Modal ──────────────────────────────────────────────────
 const SongMetaModal = ({ visible, editing, onClose, onSave }) => {
+  const fm = useThemedStyles(baseFm);
+  const dc = useDarkColors();
   const [title, setTitle] = useState('');
   const [artist, setArtist] = useState('');
   const [url, setUrl] = useState('');
@@ -142,7 +144,7 @@ const SongMetaModal = ({ visible, editing, onClose, onSave }) => {
           <View style={fm.sheet}>
             <View style={fm.header}>
               <Text style={fm.headerTitle}>{editing ? 'Edit Song Info' : 'Add Online Song Link'}</Text>
-              <TouchableOpacity onPress={onClose}><X color="#111216" size={22} /></TouchableOpacity>
+              <TouchableOpacity onPress={onClose}><X color={dc.icon('#111216')} size={22} /></TouchableOpacity>
             </View>
             <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 34 }} keyboardShouldPersistTaps="handled">
               {error ? <Text style={fm.errText}>{error}</Text> : null}
@@ -204,6 +206,7 @@ const SongMetaModal = ({ visible, editing, onClose, onSave }) => {
 
 // ── Playlist Modal ────────────────────────────────────────────────────────────
 const PlaylistModal = ({ visible, onClose, playlists, songs, userId, onPlaylistsChange, onPlayPlaylist }) => {
+  const pl = useThemedStyles(basePl);
   const [newName, setNewName] = useState('');
   const [activePl, setActivePl] = useState(null);
 
@@ -377,6 +380,7 @@ const SongRow = ({ item, isActive, isPlaying, onPlay, onEdit, onDelete, onFavori
 // ── MAIN SCREEN ───────────────────────────────────────────────────────────────
 export default function MyMusicAdvancedScreen({ navigation }) {
   const s = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
@@ -837,7 +841,7 @@ export default function MyMusicAdvancedScreen({ navigation }) {
         <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
           <View style={s.emptyWrap}>
             <View style={s.emptyIconWrap}>
-              <Music color="#111216" size={38} />
+              <Music color={dc.icon('#111216')} size={38} />
             </View>
             <Text style={s.emptyTitle}>No offline songs yet</Text>
             <Text style={s.emptySub}>
@@ -1041,7 +1045,7 @@ const baseStyles = StyleSheet.create({
   mainPlayBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#FFFFFF', justifyContent: 'center', alignItems: 'center' },
 });
 
-const fm = StyleSheet.create({
+const baseFm = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(17,18,22,0.55)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, maxHeight: '88%' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 18, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
@@ -1053,7 +1057,7 @@ const fm = StyleSheet.create({
   saveBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15.5 },
 });
 
-const pl = StyleSheet.create({
+const basePl = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(17,18,22,0.55)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, maxHeight: '86%' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 18, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },

@@ -4,7 +4,7 @@ import {
   SafeAreaView, ActivityIndicator, RefreshControl, Platform, StatusBar
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useThemedStyles } from '../../../utils/useThemedStyles';
+import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   ChevronRight, LayoutDashboard, ListTodo, Bell,
@@ -115,6 +115,8 @@ const EmptyRow = ({ text }) => {
 
 export default function AdvancedHomeDashboardScreen({ navigation }) {
   const s = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
+  const ic = dc.icon('#111216');
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
@@ -175,8 +177,8 @@ export default function AdvancedHomeDashboardScreen({ navigation }) {
           <View style={{ width: 32 }} />
         </View>
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <ActivityIndicator color="#111216" size="large" />
-          <Text style={{ color: '#6B7280', marginTop: 12 }}>Loading your dashboard...</Text>
+          <ActivityIndicator color={ic} size="large" />
+          <Text style={{ color: dc.muted, marginTop: 12 }}>Loading your dashboard...</Text>
         </View>
       </SafeAreaView>
     );
@@ -194,19 +196,19 @@ export default function AdvancedHomeDashboardScreen({ navigation }) {
         <View style={{ width: 28 }} />
         <Text style={s.headerTitle}>Home Dashboard</Text>
         <TouchableOpacity onPress={() => setShowCustomize(!showCustomize)} style={s.backBtn}>
-          <Layers color="#111216" size={21} />
+          <Layers color={ic} size={21} />
         </TouchableOpacity>
       </View>
 
       <ScrollView
         contentContainerStyle={s.scroll}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor="#111216" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={ic} />}
       >
 
         {/* ── GREETING ── */}
         <View style={s.greetCard}>
-          <View style={s.greetIconWrap}><User color="#111216" size={22} /></View>
+          <View style={s.greetIconWrap}><User color={ic} size={22} /></View>
           <View style={{ flex: 1 }}>
             <Text style={s.greetText}>{greeting()}, {user?.name || user?.username || 'User'}</Text>
             <Text style={s.greetDate}>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
@@ -238,7 +240,7 @@ export default function AdvancedHomeDashboardScreen({ navigation }) {
 
         {/* ── QUICK ACTIONS ── */}
         <View style={s.section}>
-          <SectionHeader title="QUICK ACTIONS" icon={<Plus color="#111216" size={16} />} />
+          <SectionHeader title="QUICK ACTIONS" icon={<Plus color={ic} size={16} />} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.qaRow}>
             {QUICK_ACTIONS.map(qa => (
               <TouchableOpacity key={qa.label} style={s.qaBtn} onPress={() => safeNav(qa.route)}>
@@ -252,7 +254,7 @@ export default function AdvancedHomeDashboardScreen({ navigation }) {
         {/* ── TODAY OVERVIEW ── */}
         {!hiddenSections['today'] && (
           <View style={s.section}>
-            <SectionHeader title="TODAY" icon={<Clock color="#111216" size={16} />} />
+            <SectionHeader title="TODAY" icon={<Clock color={ic} size={16} />} />
 
             {overdueCount > 0 && (
               <View style={s.overdueCard}>
@@ -284,14 +286,14 @@ export default function AdvancedHomeDashboardScreen({ navigation }) {
         {/* ── QUICK STATS ── */}
         {!hiddenSections['stats'] && (
           <View style={s.section}>
-            <SectionHeader title="OVERVIEW" icon={<Activity color="#111216" size={16} />} />
+            <SectionHeader title="OVERVIEW" icon={<Activity color={ic} size={16} />} />
             <View style={s.statsGrid}>
-              <StatCard label="Pending Tasks" value={stats.pendingTasks || 0} icon={<ListTodo color="#111216" size={18} />} />
-              <StatCard label="Reminders" value={stats.upcomingReminders || 0} icon={<Bell color="#111216" size={18} />} />
-              <StatCard label="Events" value={stats.upcomingEvents || 0} icon={<Calendar color="#111216" size={18} />} />
-              <StatCard label="Active Goals" value={stats.activeGoals || 0} icon={<Target color="#111216" size={18} />} />
-              <StatCard label="Notes" value={stats.totalNotes || 0} icon={<FileText color="#111216" size={18} />} />
-              <StatCard label="Websites" value={stats.totalWebsites || 0} icon={<Globe color="#111216" size={18} />} />
+              <StatCard label="Pending Tasks" value={stats.pendingTasks || 0} icon={<ListTodo color={ic} size={18} />} />
+              <StatCard label="Reminders" value={stats.upcomingReminders || 0} icon={<Bell color={ic} size={18} />} />
+              <StatCard label="Events" value={stats.upcomingEvents || 0} icon={<Calendar color={ic} size={18} />} />
+              <StatCard label="Active Goals" value={stats.activeGoals || 0} icon={<Target color={ic} size={18} />} />
+              <StatCard label="Notes" value={stats.totalNotes || 0} icon={<FileText color={ic} size={18} />} />
+              <StatCard label="Websites" value={stats.totalWebsites || 0} icon={<Globe color={ic} size={18} />} />
             </View>
           </View>
         )}
@@ -299,7 +301,7 @@ export default function AdvancedHomeDashboardScreen({ navigation }) {
         {/* ── FINANCIAL OVERVIEW ── */}
         {!hiddenSections['finance'] && (
           <View style={s.section}>
-            <SectionHeader title="FINANCIAL OVERVIEW" icon={<Wallet color="#111216" size={16} />} />
+            <SectionHeader title="FINANCIAL OVERVIEW" icon={<Wallet color={ic} size={16} />} />
 
             <View style={s.finRow}>
               <View style={[s.finCard, { flex: 1, marginRight: 6 }]}>
@@ -451,11 +453,11 @@ export default function AdvancedHomeDashboardScreen({ navigation }) {
         {/* ── MODULE SHORTCUTS ── */}
         {!hiddenSections['shortcuts'] && (
           <View style={s.section}>
-            <SectionHeader title="MODULE SHORTCUTS" icon={<Layers color="#111216" size={16} />} />
+            <SectionHeader title="MODULE SHORTCUTS" icon={<Layers color={ic} size={16} />} />
             <View style={s.shortcutsGrid}>
               {MODULE_SHORTCUTS.map(m => (
                 <TouchableOpacity key={m.label} style={s.shortcutCard} onPress={() => safeNav(m.route)}>
-                  <View style={s.shortcutIcon}><m.icon color="#111216" size={20} /></View>
+                  <View style={s.shortcutIcon}><m.icon color={ic} size={20} /></View>
                   <Text style={s.shortcutLabel}>{m.label}</Text>
                 </TouchableOpacity>
               ))}

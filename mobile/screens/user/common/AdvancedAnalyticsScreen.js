@@ -4,7 +4,7 @@ import {
   SafeAreaView, ActivityIndicator, Dimensions, TextInput, Platform, StatusBar
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useThemedStyles } from '../../../utils/useThemedStyles';
+import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
 import { useFocusEffect } from '@react-navigation/native';
 import Svg, { Rect, Path, Circle, G, Text as SvgText } from 'react-native-svg';
 import {
@@ -88,7 +88,9 @@ const ProgressBar = ({ pct, color = '#111216' }) => (
 );
 const pb = StyleSheet.create({ wrap:{height:6,backgroundColor:'#E5E7EB',borderRadius:3,overflow:'hidden'}, fill:{height:'100%',borderRadius:3} });
 
-const StatCard = ({ icon, label, value, trend, sub }) => (
+const StatCard = ({ icon, label, value, trend, sub }) => {
+  const st = useThemedStyles(baseSt);
+  return (
   <View style={st.card}>
     <View style={st.iconWrap}>{icon}</View>
     <Text style={st.value}>{value}</Text>
@@ -96,14 +98,16 @@ const StatCard = ({ icon, label, value, trend, sub }) => (
     {sub ? <Text style={st.sub}>{sub}</Text> : null}
     {trend !== undefined ? <Trend pct={trend} /> : null}
   </View>
-);
-const st = StyleSheet.create({
+  );
+};
+const baseSt = StyleSheet.create({
   card: { flex:1, minWidth:90, backgroundColor:'#FFFFFF', borderRadius:14, borderWidth:1, borderColor:'#E5E7EB', padding:12, alignItems:'center', gap:4 },
   iconWrap:{width:34,height:34,borderRadius:10,backgroundColor:'#F2F2F7',justifyContent:'center',alignItems:'center'},
   value:{fontSize:17,fontWeight:'800',color:'#111216'}, label:{fontSize:11,color:'#6B7280',textAlign:'center',fontWeight:'600'}, sub:{fontSize:10,color:'#9CA3AF'},
 });
 
 const Section = ({ title, icon, children, collapsible }) => {
+  const s = useThemedStyles(baseStyles);
   const [open, setOpen] = useState(true);
   return (
     <View style={s.section}>

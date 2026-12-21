@@ -5,6 +5,7 @@ import {
   Alert, Platform, Linking, FlatList, KeyboardAvoidingView, StatusBar
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
 import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { useFocusEffect } from '@react-navigation/native';
 import {
@@ -91,6 +92,8 @@ const FORM_INIT = { name: '', url: '', purpose: '', category: 'Personal', notes:
 
 const AddEditModal = ({ visible, editing, onClose, onSave }) => {
   const s = useThemedStyles(baseStyles);
+  const m = useThemedStyles(baseM);
+  const dc = useDarkColors();
   const [form, setForm]     = useState(FORM_INIT);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -131,7 +134,7 @@ const AddEditModal = ({ visible, editing, onClose, onSave }) => {
           <View style={m.sheet}>
             <View style={m.header}>
               <Text style={m.title}>{editing ? 'Edit Website' : 'Add Website'}</Text>
-              <TouchableOpacity onPress={onClose}><X color="#111216" size={22} /></TouchableOpacity>
+              <TouchableOpacity onPress={onClose}><X color={dc.icon('#111216')} size={22} /></TouchableOpacity>
             </View>
 
             <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -148,15 +151,15 @@ const AddEditModal = ({ visible, editing, onClose, onSave }) => {
 
               <Text style={m.label}>Category</Text>
               <TouchableOpacity style={[m.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]} onPress={() => setShowCatPicker(p => !p)}>
-                <Text style={{ color: '#111216', fontSize: 14, fontWeight: '500' }}>{form.category}</Text>
-                <ChevronDown color="#6B7280" size={16} />
+                <Text style={{ color: dc.text, fontSize: 14, fontWeight: '500' }}>{form.category}</Text>
+                <ChevronDown color={dc.muted} size={16} />
               </TouchableOpacity>
               {showCatPicker && (
                 <View style={m.catMenu}>
                   {CATEGORIES.filter(c => c !== 'All').map(cat => (
                     <TouchableOpacity key={cat} style={m.catOpt} onPress={() => { field('category', cat); setShowCatPicker(false); }}>
-                      <Text style={[m.catOptText, form.category === cat && { color: '#111216', fontWeight: '700' }]}>{cat}</Text>
-                      {form.category === cat && <CheckCircle color="#111216" size={15} />}
+                      <Text style={[m.catOptText, form.category === cat && { color: dc.text, fontWeight: '700' }]}>{cat}</Text>
+                      {form.category === cat && <CheckCircle color={dc.text} size={15} />}
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -177,18 +180,21 @@ const AddEditModal = ({ visible, editing, onClose, onSave }) => {
   );
 };
 
-const WebsiteCard = ({ item, onOpen, onEdit, onDelete, onFavorite }) => (
+const WebsiteCard = ({ item, onOpen, onEdit, onDelete, onFavorite }) => {
+  const s = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
+  return (
   <View style={s.card}>
     <View style={s.cardTop}>
       <View style={s.cardIconWrap}>
-        <Globe color="#111216" size={21} />
+        <Globe color={dc.icon('#111216')} size={21} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={s.cardName} numberOfLines={1}>{item.name}</Text>
         <Text style={s.cardDomain} numberOfLines={1}>{getDomain(item.url)}</Text>
       </View>
       <TouchableOpacity style={s.favBtn} onPress={() => onFavorite(item)}>
-        <Star color={item.favorite ? '#111216' : '#9CA3AF'} size={18} fill={item.favorite ? '#111216' : 'none'} />
+        <Star color={item.favorite ? dc.icon('#111216') : '#9CA3AF'} size={18} fill={item.favorite ? dc.icon('#111216') : 'none'} />
       </TouchableOpacity>
     </View>
 
@@ -205,14 +211,15 @@ const WebsiteCard = ({ item, onOpen, onEdit, onDelete, onFavorite }) => (
         <Text style={s.openBtnText}>Open</Text>
       </TouchableOpacity>
       <TouchableOpacity style={s.iconBtn} onPress={() => onEdit(item)}>
-        <Edit3 color="#111216" size={16} />
+        <Edit3 color={dc.icon('#111216')} size={16} />
       </TouchableOpacity>
-      <TouchableOpacity style={[s.iconBtn, { backgroundColor: '#FEF2F2', borderColor: '#FECACA' }]} onPress={() => onDelete(item)}>
+      <TouchableOpacity style={[s.iconBtn, { backgroundColor: dc.isDark ? 'rgba(220,38,38,0.18)' : '#FEF2F2', borderColor: dc.isDark ? 'rgba(220,38,38,0.40)' : '#FECACA' }]} onPress={() => onDelete(item)}>
         <Trash2 color="#DC2626" size={16} />
       </TouchableOpacity>
     </View>
   </View>
-);
+  );
+};
 
 export default function AdvancedWebsiteManagerScreen({ navigation }) {
   const s = useThemedStyles(baseStyles);
@@ -493,7 +500,7 @@ const baseStyles = StyleSheet.create({
   emptyBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14.5 },
 });
 
-const m = StyleSheet.create({
+const baseM = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(17,18,22,0.55)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 22, borderTopRightRadius: 22, maxHeight: '92%' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 18, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },

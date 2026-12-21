@@ -4,6 +4,7 @@ import { View, Text, TouchableOpacity, TextInput, StyleSheet } from 'react-nativ
 import { Check } from 'lucide-react-native';
 import { C } from '../constants/theme';
 import { getKhataContacts, addKhataContact, addKhataEntry } from '../services/personalDataService';
+import { useThemedStyles, useDarkColors } from '../utils/useThemedStyles';
 
 export const handleKhataIntegration = async (userId, khataLinkData, amount, description, sourceId, sourceModule) => {
   if (!khataLinkData || !khataLinkData.enabled || !khataLinkData.contactId) return null;
@@ -20,6 +21,8 @@ export const handleKhataIntegration = async (userId, khataLinkData, amount, desc
 };
 
 export default function KhataLinker({ userId, onChange }) {
+  const s = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
   const [enabled, setEnabled] = useState(false);
   const [contacts, setContacts] = useState([]);
   const [contactId, setContactId] = useState(null);
@@ -75,7 +78,7 @@ export default function KhataLinker({ userId, onChange }) {
             </View>
           ) : (
             <View style={s.newContactRow}>
-              <TextInput style={s.input} value={newContactName} onChangeText={setNewContactName} placeholder="Enter Person/Vendor Name" placeholderTextColor="#8E8E93" underlineColorAndroid="transparent" />
+              <TextInput style={s.input} value={newContactName} onChangeText={setNewContactName} placeholder="Enter Person/Vendor Name" placeholderTextColor={dc.placeholder} underlineColorAndroid="transparent" />
               <TouchableOpacity style={s.addBtn} onPress={createContact}><Text style={s.addBtnText}>Add</Text></TouchableOpacity>
               {contacts.length > 0 && <TouchableOpacity style={s.cancelBtn} onPress={() => setShowNew(false)}><Text style={s.cancelBtnText}>Cancel</Text></TouchableOpacity>}
             </View>
@@ -96,7 +99,7 @@ export default function KhataLinker({ userId, onChange }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { marginBottom: 16, backgroundColor: '#FFFFFF', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#E5E7EB' },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: '#9CA3AF', justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF' },

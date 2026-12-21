@@ -5,7 +5,7 @@ import {
   RefreshControl, Switch, Alert, StatusBar
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useThemedStyles } from '../../../utils/useThemedStyles';
+import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   ChevronLeft, ChevronDown, FileText, Download,
@@ -27,6 +27,7 @@ const EXPORT_FORMATS = ['CSV', 'JSON', 'PDF'];
 
 export default function ExportReportsScreen({ navigation }) {
   const s = useThemedStyles(baseStyles);
+  const dc = useDarkColors();
   const insets = useSafeAreaInsets();
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const { user } = useContext(AuthContext);
@@ -455,7 +456,7 @@ export default function ExportReportsScreen({ navigation }) {
 
         <View style={s.heroCard}>
           <View style={s.heroIconWrap}>
-            <BarChart2 color="#111216" size={26} />
+            <BarChart2 color={dc.icon('#111216')} size={26} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={s.heroTitle}>Reports & Exports</Text>
@@ -509,7 +510,7 @@ export default function ExportReportsScreen({ navigation }) {
           </View>
 
           {histLoading ? (
-            <ActivityIndicator color="#111216" size="small" style={{ marginVertical: 20 }} />
+            <ActivityIndicator color={dc.icon('#111216')} size="small" style={{ marginVertical: 20 }} />
           ) : filteredHistory.length === 0 ? (
             <View style={s.emptyState}>
               <Clock color="#9CA3AF" size={36} />
@@ -520,7 +521,7 @@ export default function ExportReportsScreen({ navigation }) {
             filteredHistory.map(h => (
               <View key={h.id} style={s.histCard}>
                 <View style={s.histLeft}>
-                  <View style={s.histIconWrap}><FileText color="#111216" size={18} /></View>
+                  <View style={s.histIconWrap}><FileText color={dc.icon('#111216')} size={18} /></View>
                   <View style={{ flex: 1 }}>
                     <Text style={s.histName} numberOfLines={1}>{h.reportName}</Text>
                     <Text style={s.histMeta}>{h.moduleLabel} · {h.range}</Text>

@@ -8,6 +8,7 @@ import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { useFocusEffect } from '@react-navigation/native';
 import { AuthContext } from '../../../context/AuthContext';
 import { useTheme, useThemeVersion } from '../../../context/ThemeContext';
+import { useThemedStyles } from '../../../utils/useThemedStyles';
 import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -70,6 +71,7 @@ const SORT_OPTIONS = [
 
 export default function MoviesSeriesScreen({ navigation }) {
   useThemeVersion();
+  const s = useThemedStyles(baseStyles);
   const insets = useSafeAreaInsets();
   const keyboardHeight = useKeyboardHeight();
   const { user } = useContext(AuthContext);
@@ -1148,7 +1150,7 @@ export default function MoviesSeriesScreen({ navigation }) {
   );
 }
 
-const s = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
