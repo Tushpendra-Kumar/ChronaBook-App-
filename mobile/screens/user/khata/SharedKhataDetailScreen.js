@@ -56,6 +56,7 @@ export default function SharedKhataDetailScreen({ route }) {
     setLoading(true);
     const unsub = listenSharedEntries(
       khataId,
+      myEmail,
       (list) => {
         setEntries(list);
         setLoading(false);
@@ -66,7 +67,7 @@ export default function SharedKhataDetailScreen({ route }) {
       }
     );
     return () => unsub && unsub();
-  }, [khataId]);
+  }, [khataId, myEmail]);
 
   const summary = computeSharedSummary(entries, myEmail);
   const fmt = (n) => `₹${Math.abs(Number(n) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
@@ -162,7 +163,7 @@ export default function SharedKhataDetailScreen({ route }) {
   const confirmDelete = async () => {
     if (!deleteId) return;
     try {
-      await deleteSharedEntry(khataId, deleteId);
+      await deleteSharedEntry(khataId, deleteId, myEmail);
     } catch (e) {
       Alert.alert('Error', e?.message || 'Could not delete entry.');
     } finally {

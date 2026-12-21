@@ -86,7 +86,7 @@ export default function KhataScreen({ navigation }) {
 
   const handleDeclineInvite = async (item) => {
     try {
-      await declineSharedKhataInvite(item.id);
+      await declineSharedKhataInvite(item.id, user?.email);
     } catch (e) {
       Alert.alert('Error', e?.message || 'Could not decline invite.');
     }

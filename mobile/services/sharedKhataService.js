@@ -1,43 +1,33 @@
 /**
  * sharedKhataService.js
- * Real-time 1-to-1 Shared Khata powered by Firebase Firestore.
- * - Strictly 2 users per khata (members: [emailA, emailB])
- * - Email ID Invite + Accept / Decline (no OTP required)
- * - Supports 50-50 Split, Full Udhaar, and Settlement entries
- * - Real-time onSnapshot listeners so both devices stay in sync
+ * Real-time 1-to-1 Shared Khata backed by Vercel Firebase Admin API (/api/shared-khata).
+ * - Zero Firestore client-auth permission errors
+ * - Strictly 2 users per khata (enforced server-side)
+ * - Works even if the invited friend hasn't downloaded/logged into the app yet
+ * - Auto-syncs live via lightweight polling while screen is open
  */
-import {
-  getFirestore,
-  collection,
-  doc,
-  setDoc,
-  getDoc,
-  updateDoc,
-  deleteDoc,
-  addDoc,
-  query,
-  where,
-  onSnapshot,
-  getDocs,
-} from 'firebase/firestore';
-import app from '../config/firebase';
+import { PAYMENT_CONFIG } from '../config/paymentConfig';
 
-const db = getFirestore(app);
-const COLLECTION = 'shared_khatas';
+const API_URL = `${PAYMENT_CONFIG.vercelBaseUrl}/api/shared-khata`;
+const POLL_MS = 4000;
 
 export const normalizeEmail = (email) => String(email || '').trim().toLowerCase();
-
 export const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(email));
 
-/**
- * Deterministic 1-to-1 ID for a pair of emails so the same two friends
- * always share a single isolated document.
- */
-export const buildKhataId = (emailA, emailB) => {
-  const pair = [normalizeEmail(emailA), normalizeEmail(emailB)].sort();
-  const safeA = pair[0].replace(/[^a-z0-9]/g, '_');
-  const safeB = pair[1].replace(/[^a-z0-9]/g, '_');
-  return `sk_${safeA}__${safeB}`;
+const callApi = async (payload) => {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  let data = {};
+  try {
+    data = await res.json();
+  } catch {}
+  if (!res.ok || data.success === false) {
+    throw new Error(data.message || `Request failed (${res.status})`);
+  }
+  return data;
 };
 
 export const sendSharedKhataInvite = async (myUser, friendEmailRaw, friendNameRaw = '') => {
@@ -50,76 +40,35 @@ export const sendSharedKhataInvite = async (myUser, friendEmailRaw, friendNameRa
   if (!isValidEmail(friendEmail)) throw new Error('Please enter a valid friend email address.');
   if (myEmail === friendEmail) throw new Error('You cannot start a Shared Khata with your own email.');
 
-  const khataId = buildKhataId(myEmail, friendEmail);
-  const ref = doc(db, COLLECTION, khataId);
-  const snap = await getDoc(ref);
-
-  if (snap.exists()) {
-    const existing = snap.data();
-    if (existing.status === 'active') {
-      throw new Error(`You already have an active Shared Khata with ${friendEmail}.`);
-    }
-    if (existing.status === 'pending' && existing.invitedBy === myEmail) {
-      throw new Error(`Invite already sent to ${friendEmail}. Waiting for them to accept.`);
-    }
-  }
-
-  const members = [myEmail, friendEmail].sort();
-  const payload = {
-    id: khataId,
-    members,
-    memberNames: {
-      [myEmail]: myName,
-      [friendEmail]: friendName,
-    },
-    invitedBy: myEmail,
-    invitedTo: friendEmail,
-    status: 'pending',
-    totalExpense: 0,
-    lastBalance: 0, // positive => members[0] gets from members[1]
-    updatedAt: Date.now(),
-    createdAt: snap.exists() ? (snap.data().createdAt || Date.now()) : Date.now(),
-  };
-
-  await setDoc(ref, payload);
-  return { id: khataId, ...payload };
+  const res = await callApi({
+    action: 'invite',
+    email: myEmail,
+    myName,
+    friendEmail,
+    friendName,
+  });
+  return res.khata;
 };
 
 export const acceptSharedKhataInvite = async (khataId, myUser) => {
   const myEmail = normalizeEmail(myUser?.email);
   const myName = (myUser?.display_name || myUser?.full_name || myEmail.split('@')[0] || 'Friend').trim();
-  const ref = doc(db, COLLECTION, khataId);
-  await updateDoc(ref, {
-    status: 'active',
-    acceptedAt: Date.now(),
-    updatedAt: Date.now(),
-    [`memberNames.${myEmail.replace(/\./g, '\u2024')}`]: myName,
-  }).catch(async () => {
-    // Fallback if dot-path fails: merge full memberNames map
-    const snap = await getDoc(ref);
-    if (snap.exists()) {
-      const data = snap.data();
-      const memberNames = { ...(data.memberNames || {}), [myEmail]: myName };
-      await updateDoc(ref, { status: 'active', acceptedAt: Date.now(), updatedAt: Date.now(), memberNames });
-    }
+  await callApi({
+    action: 'accept',
+    email: myEmail,
+    myName,
+    khataId,
   });
 };
 
-export const declineSharedKhataInvite = async (khataId) => {
-  await deleteDoc(doc(db, COLLECTION, khataId));
+export const declineSharedKhataInvite = async (khataId, myEmail) => {
+  await callApi({
+    action: 'decline',
+    email: normalizeEmail(myEmail),
+    khataId,
+  });
 };
 
-export const deleteSharedKhata = async (khataId) => {
-  const entriesRef = collection(db, COLLECTION, khataId, 'entries');
-  const snap = await getDocs(entriesRef);
-  await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
-  await deleteDoc(doc(db, COLLECTION, khataId));
-};
-
-/**
- * Listen to all 1-to-1 shared khatas involving myEmail.
- * Strictly returns only documents where myEmail is in `members`.
- */
 export const listenSharedKhatas = (myEmailRaw, onData, onError) => {
   const myEmail = normalizeEmail(myEmailRaw);
   if (!isValidEmail(myEmail)) {
@@ -127,44 +76,30 @@ export const listenSharedKhatas = (myEmailRaw, onData, onError) => {
     return () => {};
   }
 
-  const q = query(collection(db, COLLECTION), where('members', 'array-contains', myEmail));
-  return onSnapshot(
-    q,
-    (snapshot) => {
-      const active = [];
-      const incoming = [];
-      const sent = [];
-
-      snapshot.forEach((docSnap) => {
-        const data = { id: docSnap.id, ...docSnap.data() };
-        const members = Array.isArray(data.members) ? data.members : [];
-        if (members.length !== 2 || !members.includes(myEmail)) return;
-        const otherEmail = members.find((m) => m !== myEmail) || '';
-        const otherName = data.memberNames?.[otherEmail] || otherEmail.split('@')[0] || 'Friend';
-        const enriched = { ...data, otherEmail, otherName };
-
-        if (data.status === 'active') active.push(enriched);
-        else if (data.status === 'pending' && data.invitedTo === myEmail) incoming.push(enriched);
-        else if (data.status === 'pending' && data.invitedBy === myEmail) sent.push(enriched);
-      });
-
-      active.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-      incoming.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-      sent.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-
-      onData({ active, incoming, sent });
-    },
-    (err) => {
-      if (onError) onError(err);
+  let stopped = false;
+  const fetchList = async () => {
+    try {
+      const data = await callApi({ action: 'list', email: myEmail });
+      if (!stopped) {
+        onData({
+          active: data.active || [],
+          incoming: data.incoming || [],
+          sent: data.sent || [],
+        });
+      }
+    } catch (err) {
+      if (!stopped && onError) onError(err);
     }
-  );
+  };
+
+  fetchList();
+  const timer = setInterval(fetchList, POLL_MS);
+  return () => {
+    stopped = true;
+    clearInterval(timer);
+  };
 };
 
-/**
- * Compute exact 1-to-1 split balance from entries relative to myEmail.
- * netBalance > 0 => Friend owes You
- * netBalance < 0 => You owe Friend
- */
 export const computeSharedSummary = (entries, myEmailRaw) => {
   const myEmail = normalizeEmail(myEmailRaw);
   let totalExpense = 0;
@@ -176,29 +111,27 @@ export const computeSharedSummary = (entries, myEmailRaw) => {
     const amt = parseFloat(e.amount) || 0;
     if (amt <= 0) continue;
     const paidByMe = normalizeEmail(e.paidBy) === myEmail;
-    const splitType = e.splitType || '50-50'; // '50-50' | 'full' | 'settlement'
+    const splitType = e.splitType || '50-50';
 
     if (splitType === 'settlement') {
-      // Direct settlement payment: does not count as shared expense
       netBalance += paidByMe ? amt : -amt;
     } else if (splitType === 'full') {
       totalExpense += amt;
       if (paidByMe) {
         myPaid += amt;
-        netBalance += amt; // Friend owes 100%
+        netBalance += amt;
       } else {
         friendPaid += amt;
-        netBalance -= amt; // You owe 100%
+        netBalance -= amt;
       }
     } else {
-      // 50-50 equal split
       totalExpense += amt;
       if (paidByMe) {
         myPaid += amt;
-        netBalance += amt / 2; // Friend owes 50%
+        netBalance += amt / 2;
       } else {
         friendPaid += amt;
-        netBalance -= amt / 2; // You owe 50%
+        netBalance -= amt / 2;
       }
     }
   }
@@ -212,75 +145,61 @@ export const computeSharedSummary = (entries, myEmailRaw) => {
   };
 };
 
-const syncParentSummary = async (khataId) => {
-  try {
-    const entriesSnap = await getDocs(collection(db, COLLECTION, khataId, 'entries'));
-    const entries = entriesSnap.docs.map((d) => d.data());
-    const khataSnap = await getDoc(doc(db, COLLECTION, khataId));
-    if (!khataSnap.exists()) return;
-    const data = khataSnap.data();
-    const firstEmail = data.members?.[0] || '';
-    const sum = computeSharedSummary(entries, firstEmail);
-    await updateDoc(doc(db, COLLECTION, khataId), {
-      totalExpense: sum.totalExpense,
-      firstMemberEmail: firstEmail,
-      firstMemberNetBalance: sum.netBalance,
-      entryCount: entries.length,
-      updatedAt: Date.now(),
-    });
-  } catch {}
-};
+export const listenSharedEntries = (khataId, myEmailRaw, onData, onError) => {
+  const myEmail = normalizeEmail(myEmailRaw);
+  if (!khataId || !isValidEmail(myEmail)) return () => {};
 
-export const listenSharedEntries = (khataId, onData, onError) => {
-  if (!khataId) return () => {};
-  const entriesRef = collection(db, COLLECTION, khataId, 'entries');
-  return onSnapshot(
-    entriesRef,
-    (snapshot) => {
-      const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      onData(list);
-    },
-    (err) => {
-      if (onError) onError(err);
+  let stopped = false;
+  const fetchEntries = async () => {
+    try {
+      const data = await callApi({ action: 'entries', email: myEmail, khataId });
+      if (!stopped) onData(data.entries || []);
+    } catch (err) {
+      if (!stopped && onError) onError(err);
     }
-  );
+  };
+
+  fetchEntries();
+  const timer = setInterval(fetchEntries, POLL_MS);
+  return () => {
+    stopped = true;
+    clearInterval(timer);
+  };
 };
 
 export const addSharedEntry = async (khataId, { paidBy, amount, splitType, note, date }, myUser) => {
   const numAmt = parseFloat(amount);
   if (!numAmt || numAmt <= 0) throw new Error('Please enter a valid amount.');
   const myEmail = normalizeEmail(myUser?.email);
-  const entry = {
+  await callApi({
+    action: 'add_entry',
+    email: myEmail,
+    khataId,
     paidBy: normalizeEmail(paidBy || myEmail),
-    amount: Math.round(numAmt * 100) / 100,
+    amount: numAmt,
     splitType: splitType || '50-50',
     note: String(note || '').trim(),
     date: date || new Date().toISOString().slice(0, 10),
-    createdBy: myEmail,
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
-  };
-  await addDoc(collection(db, COLLECTION, khataId, 'entries'), entry);
-  await syncParentSummary(khataId);
+  });
 };
 
 export const updateSharedEntry = async (khataId, entryId, patch, myUser) => {
-  const myEmail = normalizeEmail(myUser?.email);
-  const clean = {
-    ...patch,
-    ...(patch.amount !== undefined ? { amount: Math.round((parseFloat(patch.amount) || 0) * 100) / 100 } : {}),
-    ...(patch.paidBy ? { paidBy: normalizeEmail(patch.paidBy) } : {}),
-    updatedBy: myEmail,
-    updatedAt: Date.now(),
-  };
-  await updateDoc(doc(db, COLLECTION, khataId, 'entries', entryId), clean);
-  await syncParentSummary(khataId);
+  await callApi({
+    action: 'update_entry',
+    email: normalizeEmail(myUser?.email),
+    khataId,
+    entryId,
+    patch,
+  });
 };
 
-export const deleteSharedEntry = async (khataId, entryId) => {
-  await deleteDoc(doc(db, COLLECTION, khataId, 'entries', entryId));
-  await syncParentSummary(khataId);
+export const deleteSharedEntry = async (khataId, entryId, myEmailRaw) => {
+  await callApi({
+    action: 'delete_entry',
+    email: normalizeEmail(myEmailRaw),
+    khataId,
+    entryId,
+  });
 };
 
 export const getKhataNetForUser = (khata, myEmailRaw) => {
