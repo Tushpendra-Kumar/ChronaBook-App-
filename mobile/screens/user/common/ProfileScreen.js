@@ -9,7 +9,7 @@ import ProAvatar from '../../../components/ProAvatar';
 import { C } from '../../../constants/theme';
 import { useTheme, useThemeVersion } from '../../../context/ThemeContext';
 
-import { Camera, Edit2, ChevronRight, User, Shield, Image as ImageIcon, LogOut, Layers } from 'lucide-react-native';
+import { Camera, Edit2, ChevronRight, User, Shield, Image as ImageIcon, LogOut, Layers, Award } from 'lucide-react-native';
 import ParticleBackground from '../../../components/ParticleBackground';
 
 const MenuItemRow = ({ icon: Icon, title, description, color = C.gold, onPress, isDark }) => (
@@ -141,7 +141,15 @@ export default function ProfileScreen() {
             </TouchableOpacity>
 
             <View style={s.profileDetails}>
-              <Text style={[s.displayName, { color: tText }]} numberOfLines={1}>{displayName}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                <Text style={[s.displayName, { color: tText }]} numberOfLines={1}>{displayName}</Text>
+                {Boolean(user?.is_premium) && (
+                  <View style={s.proNameBadge}>
+                    <Award size={12} color="#FFFFFF" strokeWidth={2.4} />
+                    <Text style={s.proNameBadgeText}>PRO</Text>
+                  </View>
+                )}
+              </View>
               <Text style={[s.userId, { color: tMuted }]}>@{((user?.user_id || 'user').includes('privaterelay') || (user?.user_id || '').includes('@')) ? ((user?.full_name || displayName || user?.user_id || 'user').toLowerCase().replace(/[^a-z0-9]/g, '')) : (user?.user_id || 'user').replace(/^@+/, '')}</Text>
               <TouchableOpacity
                 onPress={() => { setTempName(displayName); setRenameModal(true); }}
@@ -517,6 +525,21 @@ const s = StyleSheet.create({
     height: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.06)',
     marginHorizontal: 16,
+  },
+  proNameBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#F59E0B',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  proNameBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 10.5,
+    fontWeight: '800',
+    letterSpacing: 0.6,
   },
 
   // ── Modal ──

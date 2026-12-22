@@ -37,7 +37,7 @@ const SolidGoldBookIcon = ({ size = 32 }) => (
 import { 
   CheckSquare, Briefcase, Wallet, PieChart, ShoppingCart, Car, 
   ReceiptText, PiggyBank, Target, Heart, BookOpen, Pill, 
-  PartyPopper, Gift, Bell, Edit3, FileText, BookMarked, ChevronRight, Search, X 
+  PartyPopper, Gift, Bell, Edit3, FileText, BookMarked, ChevronRight, Search, X, Award
 } from 'lucide-react-native';
 import ParticleBackground from '../../components/ParticleBackground';
 
@@ -138,7 +138,15 @@ export default function PublicHomeScreen({ navigation }) {
           />
           <View style={{ flex: 1, marginLeft: 14 }}>
             <Text style={[s.greeting, { color: tMuted }]}>{getGreeting()}</Text>
-            <Text style={[s.name, { color: tText }]}>{name}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              <Text style={[s.name, { color: tText }]} numberOfLines={1}>{name}</Text>
+              {Boolean(user?.is_premium) && (
+                <View style={s.proNameBadge}>
+                  <Award size={12} color="#FFFFFF" strokeWidth={2.4} />
+                  <Text style={s.proNameBadgeText}>PRO</Text>
+                </View>
+              )}
+            </View>
             <Text style={[s.sub, { color: tMuted }]}>@{((user?.user_id || 'user').includes('privaterelay') || (user?.user_id || '').includes('@')) ? ((user?.full_name || user?.user_id || 'user').toLowerCase().replace(/[^a-z0-9]/g, '')) : (user?.user_id || 'user').replace(/^@+/, '')}</Text>
           </View>
         </View>
@@ -387,6 +395,21 @@ const s = StyleSheet.create({
   searchInput: {
     flex: 1, marginLeft: 12, color: '#111216', fontSize: 14, fontWeight: '500',
     outlineStyle: 'none',
+  },
+  proNameBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#F59E0B',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  proNameBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 10.5,
+    fontWeight: '800',
+    letterSpacing: 0.6,
   },
   emptyState: {
     alignItems: 'center', justifyContent: 'center',
