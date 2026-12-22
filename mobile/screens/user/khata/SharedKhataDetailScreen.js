@@ -12,7 +12,8 @@ import SecurityFooter from '../../../components/SecurityFooter';
 import ParticleBackground from '../../../components/ParticleBackground';
 import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
-import { isValidDate, toStorageDate, toDisplayDate, formatDateInput } from '../../../utils/dateFormatter';
+import { isValidDate, toStorageDate, toDisplayDate } from '../../../utils/dateFormatter';
+import CalendarDateField from '../../../components/CalendarDatePicker';
 import {
   listenSharedEntries,
   addSharedEntry,
@@ -407,14 +408,12 @@ export default function SharedKhataDetailScreen({ route }) {
               />
 
               <Text style={s.label}>DATE (DD/MM/YYYY)</Text>
-              <TextInput
-                style={s.input}
+              <CalendarDateField
                 value={date}
-                onChangeText={(t) => setDate(formatDateInput(t))}
-                placeholder="DD/MM/YYYY"
-                placeholderTextColor={dc.placeholder}
-                keyboardType="numeric"
-                maxLength={10}
+                onChange={setDate}
+                placeholder="Select Date (DD/MM/YYYY)"
+                separator="/"
+                title="Select Expense Date"
               />
 
               <TouchableOpacity

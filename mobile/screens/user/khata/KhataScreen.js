@@ -92,6 +92,27 @@ export default function KhataScreen({ navigation }) {
     }
   };
 
+  const handleDeleteSharedKhata = (k) => {
+    Alert.alert(
+      'Delete Shared Khata?',
+      `This will permanently delete your shared khata and all entries with ${k.otherName || k.otherEmail} for both of you.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await declineSharedKhataInvite(k.id, user?.email);
+            } catch (e) {
+              Alert.alert('Error', e?.message || 'Could not delete shared khata.');
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const load = useCallback(async () => {
     try {
       const data = await getKhataContacts(activeUserId);
@@ -308,7 +329,7 @@ export default function KhataScreen({ navigation }) {
                       <Text style={s.sharedName} numberOfLines={1}>{k.otherName}</Text>
                       <Text style={s.sharedEmail} numberOfLines={1}>{k.otherEmail}</Text>
                     </View>
-                    <View style={{ alignItems: 'flex-end', marginRight: 6 }}>
+                    <View style={{ alignItems: 'flex-end', marginRight: 4 }}>
                       <Text style={[s.sharedNet, { color: settled ? dc.muted : (net > 0 ? '#16A34A' : '#DC2626') }]}>
                         {settled ? 'Settled' : `₹${Math.abs(net).toLocaleString('en-IN')}`}
                       </Text>
@@ -316,6 +337,16 @@ export default function KhataScreen({ navigation }) {
                         <Text style={s.sharedNetSub}>{net > 0 ? 'you get' : 'you owe'}</Text>
                       )}
                     </View>
+                    <TouchableOpacity
+                      onPress={(e) => {
+                        e?.stopPropagation?.();
+                        handleDeleteSharedKhata(k);
+                      }}
+                      style={{ padding: 6 }}
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    >
+                      <Trash2 size={16} color="#DC2626" />
+                    </TouchableOpacity>
                     <ChevronRight size={16} color={dc.muted} />
                   </TouchableOpacity>
                 );
