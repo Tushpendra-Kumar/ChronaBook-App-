@@ -208,6 +208,38 @@
     .st-COUPON { background: rgba(139,92,246,0.16); color: #A78BFA; }
     [data-theme="light"] .st-COUPON { background: rgba(124,58,237,0.12); color: #6D28D9; }
 
+    /* Coupon Generator Panel */
+    .coupon-gen-card {
+      padding: 16px 18px; margin-bottom: 14px; margin-top: -2px;
+    }
+    .coupon-gen-grid {
+      display: grid;
+      grid-template-columns: 230px 110px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 820px) {
+      .coupon-gen-grid { grid-template-columns: 1fr 1fr; }
+      .coupon-gen-btn { grid-column: 1 / -1; width: 100%; }
+    }
+    @media (max-width: 520px) {
+      .coupon-gen-grid { grid-template-columns: 1fr; }
+    }
+    .coupon-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .coupon-label {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--muted); padding-left: 2px;
+    }
+    .coupon-input {
+      width: 100%; height: 42px; padding: 0 13px; border-radius: 11px;
+      border: 1px solid var(--border-strong); background: var(--input-bg); color: var(--text);
+      font-size: 13.5px; font-family: inherit; outline: none; transition: border-color 0.15s ease;
+      color-scheme: light;
+    }
+    [data-theme="dark"] .coupon-input { color-scheme: dark; }
+    .coupon-input:focus { border-color: var(--gold); }
+    .coupon-gen-btn { height: 42px; min-height: 42px; padding: 0 20px; }
+
     /* Data Table */
     .table-wrap { overflow-x: auto; padding: 6px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -476,11 +508,22 @@
     </section>
 
     <!-- Coupon Generator Toolbar (shown only on Coupons tab) -->
-    <section id="couponToolbar" class="glass toolbar hidden" style="margin-top:-6px;flex-wrap:wrap;gap:10px;">
-      <input id="couponCustomCode" class="search-input" style="max-width:210px;text-transform:uppercase;" type="text" placeholder="Custom code (optional)" />
-      <input id="couponMaxUses" class="search-input" style="max-width:110px;" type="number" min="1" max="100" value="1" placeholder="Max uses" />
-      <input id="couponNote" class="search-input" style="flex:1;min-width:180px;" type="text" placeholder="Note (e.g. Mummy / Friend Lifetime)" />
-      <button id="createCouponBtn" type="button" class="btn btn-gold">+ Generate Lifetime Coupon</button>
+    <section id="couponToolbar" class="glass coupon-gen-card hidden">
+      <div class="coupon-gen-grid">
+        <div class="coupon-field">
+          <label class="coupon-label" for="couponCustomCode">Coupon Code (Optional)</label>
+          <input id="couponCustomCode" class="coupon-input" style="text-transform:uppercase;letter-spacing:0.4px;" type="text" placeholder="e.g. RITIK-CT01" />
+        </div>
+        <div class="coupon-field">
+          <label class="coupon-label" for="couponMaxUses">Max Uses</label>
+          <input id="couponMaxUses" class="coupon-input" type="number" min="1" max="100" value="1" />
+        </div>
+        <div class="coupon-field">
+          <label class="coupon-label" for="couponNote">Member Note</label>
+          <input id="couponNote" class="coupon-input" type="text" placeholder="e.g. Ritik / Family Lifetime VIP" />
+        </div>
+        <button id="createCouponBtn" type="button" class="btn btn-gold coupon-gen-btn">+ Generate Lifetime Coupon</button>
+      </div>
     </section>
 
     <!-- Table -->
