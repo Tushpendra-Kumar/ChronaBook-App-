@@ -76,7 +76,7 @@ export default function ProfileScreen() {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') return Alert.alert('Permission Required', 'Please allow access to your photo library.');
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ['images'],
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.7,
@@ -91,6 +91,36 @@ export default function ProfileScreen() {
         await updateUserProfile({ photo: imageToSave });
       }
     }
+  };
+
+  const handleRemoveImage = async () => {
+    setDpUri(null);
+    try {
+      await AsyncStorage.removeItem(`tushu_${userId}_dp`);
+      if (updateUserProfile) {
+        await updateUserProfile({ photo: null });
+      }
+    } catch {}
+  };
+
+  const handleAvatarPress = () => {
+    if (!dpUri) {
+      handlePickImage();
+      return;
+    }
+    if (Platform.OS === 'web') {
+      if (window.confirm('Remove your current profile picture? (Click Cancel to choose a new photo.)')) {
+        handleRemoveImage();
+      } else {
+        handlePickImage();
+      }
+      return;
+    }
+    Alert.alert('Profile Picture', 'Choose an action for your profile photo:', [
+      { text: 'Change Photo', onPress: handlePickImage },
+      { text: 'Remove Photo', style: 'destructive', onPress: handleRemoveImage },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
   };
 
   const handleRenameSave = async () => {
@@ -124,7 +154,7 @@ export default function ProfileScreen() {
         {/* ────────── PROFILE HERO SECTION ────────── */}
         <View style={[s.profileSection, isDark && { backgroundColor: tCard, borderColor: tBorder }]}>
           <View style={s.profileTopRow}>
-            <TouchableOpacity onPress={handlePickImage} activeOpacity={0.85} style={[s.avatarWrap, Boolean(user?.is_premium) && { marginTop: 10 }]}>
+            <TouchableOpacity onPress={handleAvatarPress} activeOpacity={0.85} style={[s.avatarWrap, Boolean(user?.is_premium) && { marginTop: 10 }]}>
               <ProAvatar
                 uri={dpUri}
                 initials={initials}
@@ -197,10 +227,10 @@ export default function ProfileScreen() {
             <MenuItemRow
               icon={ImageIcon}
               title="Profile Picture"
-              description="Upload from your gallery"
+              description={dpUri ? 'Change or remove your photo' : 'Upload from your gallery'}
               color="#111216"
               isDark={isDark}
-              onPress={handlePickImage}
+              onPress={handleAvatarPress}
             />
           </View>
         </View>
