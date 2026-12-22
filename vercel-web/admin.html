@@ -165,18 +165,48 @@
     .funnel-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
 
     /* Filter Toolbar */
-    .toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 16px; margin-bottom: 14px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 12px; padding: 14px 16px; margin-bottom: 14px;
+    }
+    .tabs {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1; min-width: 280px;
+    }
     .tab-btn {
       padding: 8px 13px; border-radius: 10px; border: 1px solid transparent; background: transparent;
       color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
+    .tab-btn:hover { background: var(--input-bg); color: var(--text); }
     .tab-btn.active { background: #111216; color: #FFFFFF; border-color: #111216; }
     [data-theme="dark"] .tab-btn.active { background: #FFFFFF; color: #111216; border-color: #FFFFFF; }
     .search-input {
-      min-width: 240px; height: 38px; padding: 0 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13px; outline: none;
+      min-width: 250px; max-width: 340px; height: 40px; padding: 0 14px; border-radius: 11px;
+      border: 1px solid var(--border-strong); background: var(--input-bg); color: var(--text);
+      font-size: 13px; outline: none; font-family: inherit; transition: border-color 0.15s ease;
     }
+    .search-input:focus { border-color: var(--gold); }
+    /* 5-Plan & Coupon Breakdown Strip */
+    .plan-breakdown-grid {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 14px;
+    }
+    @media (max-width: 900px) { .plan-breakdown-grid { grid-template-columns: repeat(2, 1fr); } }
+    .plan-chip-card {
+      padding: 12px 14px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .plan-chip-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .plan-chip-card.coupon-card {
+      border-color: rgba(139, 92, 246, 0.35);
+      background: rgba(139, 92, 246, 0.08);
+    }
+    .plan-chip-lbl { font-size: 11.5px; font-weight: 600; color: var(--text-sec); }
+    .plan-chip-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .plan-chip-num { font-size: 20px; font-weight: 800; color: var(--text); }
+    .plan-chip-card.coupon-card .plan-chip-num { color: #8B5CF6; }
+    .st-COUPON { background: rgba(139,92,246,0.16); color: #A78BFA; }
+    [data-theme="light"] .st-COUPON { background: rgba(124,58,237,0.12); color: #6D28D9; }
 
     /* Data Table */
     .table-wrap { overflow-x: auto; padding: 6px; }
@@ -399,6 +429,32 @@
         <div id="subSplitPro" class="sub-split-pro" style="width:0%;"></div>
         <div id="subSplitFree" class="sub-split-free" style="width:0%;"></div>
       </div>
+
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);margin-top:16px;">
+        Active Plans Breakdown (4 Paid Passes + Lifetime VIP Coupon)
+      </div>
+      <div class="plan-breakdown-grid">
+        <div class="plan-chip-card">
+          <div><div class="plan-chip-lbl">1 Month</div><div class="plan-chip-sub">₹49 • 30d</div></div>
+          <div class="plan-chip-num" id="planCnt1m">0</div>
+        </div>
+        <div class="plan-chip-card">
+          <div><div class="plan-chip-lbl">3 Months</div><div class="plan-chip-sub">₹99 • 90d</div></div>
+          <div class="plan-chip-num" id="planCnt3m">0</div>
+        </div>
+        <div class="plan-chip-card">
+          <div><div class="plan-chip-lbl">6 Months</div><div class="plan-chip-sub">₹199 • 180d</div></div>
+          <div class="plan-chip-num" id="planCnt6m">0</div>
+        </div>
+        <div class="plan-chip-card">
+          <div><div class="plan-chip-lbl">1 Year</div><div class="plan-chip-sub">₹299 • 365d</div></div>
+          <div class="plan-chip-num" id="planCnt1y">0</div>
+        </div>
+        <div class="plan-chip-card coupon-card" style="cursor:pointer;" onclick="window.__selectUserTab('USERS_COUPON')" title="Click to view Coupon VIP users">
+          <div><div class="plan-chip-lbl">VIP Coupon</div><div class="plan-chip-sub">Lifetime • Free</div></div>
+          <div class="plan-chip-num" id="planCntCoupon">0</div>
+        </div>
+      </div>
     </section>
 
     <!-- Filter Tabs & Search -->
@@ -412,8 +468,9 @@
         <button class="tab-btn" data-tab="REFUND_REQUESTS">Refund Requests</button>
         <button class="tab-btn" data-tab="USERS">App Users</button>
         <button class="tab-btn" data-tab="USERS_PRO">Subscribed (Pro)</button>
+        <button class="tab-btn" data-tab="USERS_COUPON">Coupon VIP</button>
         <button class="tab-btn" data-tab="USERS_FREE">Without Subscription</button>
-        <button class="tab-btn" data-tab="COUPONS">🎟 Coupons</button>
+        <button class="tab-btn" data-tab="COUPONS">Coupons</button>
       </div>
       <input id="searchInput" class="search-input" type="search" placeholder="Search email, order ID, name, plan..." />
     </section>
@@ -673,6 +730,33 @@
       if (selectedOrderId) populateWorkspace(selectedOrderId);
     }
 
+    function classifyPlan(ent) {
+      if (!ent || !(ent.isPro || ent.is_premium)) {
+        return { kind: 'free', label: 'FREE (NO SUBSCRIPTION)', pillClass: 'st-PENDING', expiryText: '—' };
+      }
+      const source = String(ent.source || '').toLowerCase();
+      const planKey = String(ent.planKey || ent.plan || '').toLowerCase();
+      const tier = String(ent.tier || '').toUpperCase();
+      if (source === 'coupon' || planKey === 'lifetime' || planKey === 'lifetime_vip' || Boolean(ent.couponCode)) {
+        const codeTag = ent.couponCode ? ` • ${ent.couponCode}` : '';
+        return { kind: 'coupon', label: `VIP COUPON${codeTag}`, pillClass: 'st-COUPON', expiryText: 'Lifetime' };
+      }
+      const expiryText = ent.expiresAt ? fmtDate(ent.expiresAt) : (tier === 'LIFETIME' ? 'Lifetime' : 'Active');
+      if (planKey === '1y' || Number(ent.amountPaid || ent.amountInr || 0) === 299) {
+        return { kind: '1y', label: 'PRO • 1 YEAR (₹299)', pillClass: 'st-PAID', expiryText };
+      }
+      if (planKey === '6m' || Number(ent.amountPaid || ent.amountInr || 0) === 199) {
+        return { kind: '6m', label: 'PRO • 6 MONTHS (₹199)', pillClass: 'st-PAID', expiryText };
+      }
+      if (planKey === '3m' || Number(ent.amountPaid || ent.amountInr || 0) === 99) {
+        return { kind: '3m', label: 'PRO • 3 MONTHS (₹99)', pillClass: 'st-PAID', expiryText };
+      }
+      if (planKey === '1m' || Number(ent.amountPaid || ent.amountInr || 0) === 49) {
+        return { kind: '1m', label: 'PRO • 1 MONTH (₹49)', pillClass: 'st-PAID', expiryText };
+      }
+      return { kind: '1m', label: 'SUBSCRIBED (PRO)', pillClass: 'st-PAID', expiryText };
+    }
+
     function getEmailUsersWithStatus() {
       const byEmail = new Map();
       for (const u of usersList) {
@@ -681,13 +765,37 @@
         if (!key) continue;
         const ent = email ? entitlementsList.find((e) => String(e.id || '').toLowerCase() === email || String(e.email || '').toLowerCase() === email) : null;
         const isPro = Boolean(ent?.isPro || ent?.is_premium || u.isPro || u.is_premium);
-        byEmail.set(key, { ...u, email: email || u.email || '', isPro });
+        const planInfo = classifyPlan(ent || (isPro ? u : null));
+        byEmail.set(key, {
+          ...u,
+          email: email || u.email || '',
+          isPro,
+          planKind: planInfo.kind,
+          planLabel: planInfo.label,
+          planPillClass: planInfo.pillClass,
+          expiryText: planInfo.expiryText,
+          couponCode: ent?.couponCode || null,
+          source: ent?.source || (isPro ? 'cashfree' : 'none'),
+        });
       }
       for (const e of entitlementsList) {
         const email = String(e.email || e.id || '').toLowerCase().trim();
         if (!email || !email.includes('@') || byEmail.has(email)) continue;
         const isPro = Boolean(e.isPro || e.is_premium);
-        byEmail.set(email, { id: email, email, full_name: e.customerName || 'App User', isPro, updatedAt: e.updatedAt || e.grantedAt || '' });
+        const planInfo = classifyPlan(e);
+        byEmail.set(email, {
+          id: email,
+          email,
+          full_name: e.customerName || 'App User',
+          isPro,
+          planKind: planInfo.kind,
+          planLabel: planInfo.label,
+          planPillClass: planInfo.pillClass,
+          expiryText: planInfo.expiryText,
+          couponCode: e.couponCode || null,
+          source: e.source || (isPro ? 'cashfree' : 'none'),
+          updatedAt: e.updatedAt || e.grantedAt || '',
+        });
       }
       return Array.from(byEmail.values());
     }
@@ -706,18 +814,23 @@
       const openReqs = refundRequests.filter((r) => ['REQUESTED', 'ACCEPTED_24H'].includes(String(r.status || '').toUpperCase())).length;
       const allUsers = getEmailUsersWithStatus();
       const proCount = allUsers.filter((u) => u.isPro).length;
+      const couponUsersCount = allUsers.filter((u) => u.planKind === 'coupon').length;
       const freeCount = allUsers.length - proCount;
 
       const penBtn = document.querySelector('#filterTabs [data-tab="PENDING"]');
       const reqBtn = document.querySelector('#filterTabs [data-tab="REFUND_REQUESTS"]');
       const usrBtn = document.querySelector('#filterTabs [data-tab="USERS"]');
       const proBtn = document.querySelector('#filterTabs [data-tab="USERS_PRO"]');
+      const cpnUsrBtn = document.querySelector('#filterTabs [data-tab="USERS_COUPON"]');
       const freeBtn = document.querySelector('#filterTabs [data-tab="USERS_FREE"]');
+      const cpnTabBtn = document.querySelector('#filterTabs [data-tab="COUPONS"]');
       if (penBtn) penBtn.textContent = pen > 0 ? `Pending (${pen})` : 'Pending';
       if (reqBtn) reqBtn.textContent = openReqs > 0 ? `Refund Requests (${openReqs})` : 'Refund Requests';
       if (usrBtn) usrBtn.textContent = `App Users (${allUsers.length})`;
       if (proBtn) proBtn.textContent = `Subscribed (${proCount})`;
+      if (cpnUsrBtn) cpnUsrBtn.textContent = couponUsersCount > 0 ? `Coupon VIP (${couponUsersCount})` : 'Coupon VIP';
       if (freeBtn) freeBtn.textContent = `Without Subscription (${freeCount})`;
+      if (cpnTabBtn) cpnTabBtn.textContent = couponsList.length > 0 ? `Coupons (${couponsList.length})` : 'Coupons';
     }
 
     function renderKpis() {
@@ -820,6 +933,14 @@
       document.getElementById('subFreePct').textContent = `${freePct}% of email users`;
       document.getElementById('subSplitPro').style.width = `${proPct}%`;
       document.getElementById('subSplitFree').style.width = `${freePct}%`;
+
+      // 5-Plan & Coupon Breakdown counts
+      const setNum = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setNum('planCnt1m', allEmailUsers.filter((u) => u.planKind === '1m').length);
+      setNum('planCnt3m', allEmailUsers.filter((u) => u.planKind === '3m').length);
+      setNum('planCnt6m', allEmailUsers.filter((u) => u.planKind === '6m').length);
+      setNum('planCnt1y', allEmailUsers.filter((u) => u.planKind === '1y').length);
+      setNum('planCntCoupon', allEmailUsers.filter((u) => u.planKind === 'coupon').length);
     }
 
     function formatMethodLabel(o) {
@@ -853,6 +974,7 @@
       try {
         const json = await callCouponApi({ action: 'list' });
         couponsList = json.coupons || [];
+        renderTabCounts();
         if (activeTab === 'COUPONS') renderTable();
       } catch (e) { console.warn('Coupons load failed:', e); }
     }
@@ -883,10 +1005,11 @@
       if (activeTab === 'COUPONS') {
         return couponsList.filter((c) => !q || JSON.stringify(c).toLowerCase().includes(q));
       }
-      if (activeTab === 'USERS' || activeTab === 'USERS_PRO' || activeTab === 'USERS_FREE') {
+      if (activeTab === 'USERS' || activeTab === 'USERS_PRO' || activeTab === 'USERS_COUPON' || activeTab === 'USERS_FREE') {
         const allUsers = getEmailUsersWithStatus();
         return allUsers.filter((u) => {
           if (activeTab === 'USERS_PRO' && !u.isPro) return false;
+          if (activeTab === 'USERS_COUPON' && u.planKind !== 'coupon') return false;
           if (activeTab === 'USERS_FREE' && u.isPro) return false;
           return !q || JSON.stringify(u).toLowerCase().includes(q);
         });
@@ -956,19 +1079,18 @@
         return;
       }
 
-      if (activeTab === 'USERS' || activeTab === 'USERS_PRO' || activeTab === 'USERS_FREE') {
-        head.innerHTML = '<tr><th>User</th><th>Email</th><th>Phone</th><th>Subscription Status</th><th>Updated</th></tr>';
+      if (activeTab === 'USERS' || activeTab === 'USERS_PRO' || activeTab === 'USERS_COUPON' || activeTab === 'USERS_FREE') {
+        head.innerHTML = '<tr><th>User</th><th>Email</th><th>Phone</th><th>Plan / Coupon Status</th><th>Validity / Expiry</th><th>Updated</th></tr>';
         body.innerHTML = rows.length ? rows.map((u) => {
-          const isPro = Boolean(u.isPro);
-          const badgeLabel = isPro ? 'SUBSCRIBED (PRO)' : 'FREE (NO SUBSCRIPTION)';
           return `<tr>
             <td><strong>${esc(u.full_name || u.displayName || 'User')}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(u.uid || u.id)}</span></td>
             <td>${esc(u.email || '—')}</td>
             <td>${esc(u.phone || '—')}</td>
-            <td><span class="status-pill ${isPro ? 'st-PAID' : 'st-PENDING'}">${badgeLabel}</span></td>
+            <td><span class="status-pill ${u.planPillClass || (u.isPro ? 'st-PAID' : 'st-PENDING')}">${esc(u.planLabel || (u.isPro ? 'SUBSCRIBED (PRO)' : 'FREE (NO SUBSCRIPTION)'))}</span></td>
+            <td style="font-size:12px;color:var(--text-sec);font-weight:600;">${esc(u.expiryText || '—')}</td>
             <td style="font-size:12px;color:var(--muted)">${fmtDate(u.updatedAt || u.createdAt)}</td>
           </tr>`;
-        }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">No app users found.</td></tr>';
+        }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">No matching app users found.</td></tr>';
         return;
       }
 
