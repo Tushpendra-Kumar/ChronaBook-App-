@@ -1,5 +1,5 @@
 import React, { useContext, useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, Switch, Alert, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, Switch, Alert, Platform, Linking } from 'react-native';
 import { AuthContext } from '../../../context/AuthContext';
 import { useTheme, useThemeVersion } from '../../../context/ThemeContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -8,7 +8,7 @@ import * as dataService from '../../../services/personalDataService';
 import { C } from '../../../constants/theme';
 import { 
   User, ShieldCheck, Users, Calendar, Database, Languages, 
-  HelpCircle, Info, ChevronRight, BookMarked, CreditCard, Gem, Clock
+  HelpCircle, Info, ChevronRight, BookMarked, CreditCard, Gem, Clock, FileText
 } from 'lucide-react-native';
 import { CURRENT_VERSION } from '../../../services/updateService';
 import AppUpdatesCard from '../../../components/AppUpdatesCard';
@@ -193,6 +193,14 @@ export default function SettingsScreen({ navigation }) {
         <SectionTitle title="HELP & APP UPDATES" isDark={isDark} />
         <View style={[s.card, { marginBottom: 14 }, isDark && { backgroundColor: '#141418', borderColor: '#27272A' }]}>
           <SettingRow isDark={isDark} icon={HelpCircle} title="Help Center" desc="Guides and FAQ" onPress={() => navTo('HelpCenter')} />
+          <Divider isDark={isDark} />
+          <SettingRow
+            isDark={isDark}
+            icon={FileText}
+            title="Official Guide & Documentary (PDF)"
+            desc="Why ChronaBook, complete manual & FAQ"
+            onPress={() => Linking.openURL('https://chronabook-app-vercel-web.vercel.app/ChronaBook_Official_Documentary.pdf').catch(() => {})}
+          />
           <Divider isDark={isDark} />
           <SettingRow isDark={isDark} icon={User} title="Contact Admin" desc="Reach out to your family admin" onPress={() => navTo('ContactAdmin')} />
         </View>

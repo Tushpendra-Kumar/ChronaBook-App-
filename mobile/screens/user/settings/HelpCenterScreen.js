@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, SafeAreaView, TextInput } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, SafeAreaView, TextInput, Linking } from 'react-native';
 import { 
   HelpCircle, 
   ChevronDown, 
@@ -10,7 +10,9 @@ import {
   Trash2, 
   LifeBuoy, 
   Search, 
-  MessageSquare
+  MessageSquare,
+  FileText,
+  ExternalLink
 } from 'lucide-react-native';
 import { C } from '../../../constants/theme';
 import ParticleBackground from '../../../components/ParticleBackground';
@@ -169,6 +171,32 @@ export default function HelpCenterScreen({ navigation }) {
           </View>
           <Text style={s.badgeSubtitle}>Find answers to security, backups, privacy, and app features</Text>
         </View>
+
+        {/* Official Documentary PDF Card */}
+        <TouchableOpacity
+          activeOpacity={0.82}
+          onPress={() => Linking.openURL('https://chronabook-app-vercel-web.vercel.app/ChronaBook_Official_Documentary.pdf').catch(() => {})}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+            backgroundColor: dc.isDark ? '#FFFFFF' : '#111216',
+            borderRadius: 16,
+            padding: 15,
+            marginBottom: 14,
+          }}
+        >
+          <FileText size={22} color={dc.isDark ? '#111216' : '#FFFFFF'} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 15, fontWeight: '700', color: dc.isDark ? '#111216' : '#FFFFFF' }}>
+              Official Guide & Documentary (PDF)
+            </Text>
+            <Text style={{ fontSize: 12, color: dc.isDark ? '#4B5563' : '#D1D5DB', marginTop: 2 }}>
+              Why ChronaBook, 21+15 module manual & FAQ (17 pages)
+            </Text>
+          </View>
+          <ExternalLink size={18} color={dc.isDark ? '#111216' : '#FFFFFF'} />
+        </TouchableOpacity>
 
         {/* Search Bar */}
         <View style={s.searchBar}>
