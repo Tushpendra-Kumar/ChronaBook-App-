@@ -4,6 +4,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthContext } from '../../context/AuthContext';
 import SecurityFooter from '../../components/SecurityFooter';
+import ProAvatar from '../../components/ProAvatar';
 import { C } from '../../constants/theme';
 import { useTheme, useThemeVersion } from '../../context/ThemeContext';
 import Svg, { Defs, LinearGradient, Stop, Rect, Path } from 'react-native-svg';
@@ -124,14 +125,17 @@ export default function PublicHomeScreen({ navigation }) {
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
 
 
-        <View style={s.greetingSection}>
-          <View style={[s.avatarWrap, { backgroundColor: tCard, borderColor: tBorder }]}>
-            {effectiveDp ? (
-              <Image source={{ uri: effectiveDp }} style={s.dpImage} />
-            ) : (
-              <Text style={[s.avatarText, { color: tText }]}>{name[0]?.toUpperCase()}</Text>
-            )}
-          </View>
+        <View style={[s.greetingSection, Boolean(user?.is_premium) && { paddingTop: 14 }]}>
+          <ProAvatar
+            uri={effectiveDp}
+            initials={name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)}
+            size={60}
+            isPro={Boolean(user?.is_premium)}
+            isDark={isDark}
+            borderColor={tBorder}
+            bgColor={tCard}
+            textColor={tText}
+          />
           <View style={{ flex: 1, marginLeft: 14 }}>
             <Text style={[s.greeting, { color: tMuted }]}>{getGreeting()}</Text>
             <Text style={[s.name, { color: tText }]}>{name}</Text>

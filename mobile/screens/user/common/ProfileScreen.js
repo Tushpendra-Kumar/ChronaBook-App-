@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { AuthContext } from '../../../context/AuthContext';
 import SecurityFooter from '../../../components/SecurityFooter';
+import ProAvatar from '../../../components/ProAvatar';
 import { C } from '../../../constants/theme';
 import { useTheme, useThemeVersion } from '../../../context/ThemeContext';
 
@@ -123,16 +124,17 @@ export default function ProfileScreen() {
         {/* ────────── PROFILE HERO SECTION ────────── */}
         <View style={[s.profileSection, isDark && { backgroundColor: tCard, borderColor: tBorder }]}>
           <View style={s.profileTopRow}>
-            <TouchableOpacity onPress={handlePickImage} activeOpacity={0.85} style={s.avatarWrap}>
-              <View style={[s.avatarContainer, { borderColor: avatarAccent + '80' }]}>
-                {dpUri ? (
-                  <RNImage source={{ uri: dpUri }} style={s.dpImage} resizeMode="cover" />
-                ) : (
-                  <View style={[s.avatarCircle, { backgroundColor: isDark ? '#1F1F26' : (avatarAccent + '18') }]}>
-                    <Text style={[s.avatarText, { color: avatarAccent }]}>{initials}</Text>
-                  </View>
-                )}
-              </View>
+            <TouchableOpacity onPress={handlePickImage} activeOpacity={0.85} style={[s.avatarWrap, Boolean(user?.is_premium) && { marginTop: 10 }]}>
+              <ProAvatar
+                uri={dpUri}
+                initials={initials}
+                size={76}
+                isPro={Boolean(user?.is_premium)}
+                isDark={isDark}
+                borderColor={avatarAccent + '80'}
+                bgColor={isDark ? '#1F1F26' : (avatarAccent + '18')}
+                textColor={avatarAccent}
+              />
               <View style={s.cameraOverlay}>
                 <Camera size={13} color="#FFFFFF" strokeWidth={2.2} />
               </View>
