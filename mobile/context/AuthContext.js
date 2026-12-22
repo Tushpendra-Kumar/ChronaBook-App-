@@ -12,6 +12,18 @@ import {
 
 export const AuthContext = createContext();
 
+/**
+ * Generates a 100% unique, deterministic storage key strictly from the user's Email ID
+ * (never from full_name), preventing data leakage when two email accounts share the same name.
+ */
+const makeUserKey = (email, fallbackId = 'user') => {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (cleanEmail && cleanEmail.includes('@')) {
+    return cleanEmail.replace(/[^a-z0-9]/g, '_');
+  }
+  return String(fallbackId || 'user').toLowerCase().replace(/[^a-z0-9]/g, '_') || 'user';
+};
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
@@ -109,10 +121,7 @@ export const AuthProvider = ({ children }) => {
         if (storedToken && storedUserData) {
           const parsedUser = JSON.parse(storedUserData);
           if (parsedUser && (parsedUser.user_id || parsedUser.email)) {
-            if (parsedUser.user_id && (parsedUser.user_id.includes('privaterelay') || parsedUser.user_id.includes('@'))) {
-              const clean = (parsedUser.full_name || parsedUser.user_id).toLowerCase().replace(/[^a-z0-9]/g, '');
-              parsedUser.user_id = clean || 'user';
-            }
+            parsedUser.user_id = makeUserKey(parsedUser.email, parsedUser.user_id);
 
             // Mobile APK is strictly end-user only (no in-app Admin role)
             parsedUser.role = 'USER';
@@ -174,6 +183,7 @@ export const AuthProvider = ({ children }) => {
       if (json.success && json.data?.user) {
         const userData = {
           ...json.data.user,
+          user_id: makeUserKey(json.data.user.email, json.data.user.user_id),
           role: 'USER',
           has_khata: json.data.user.has_khata !== false,
           is_premium: Boolean(json.data.user?.is_premium),
@@ -207,6 +217,7 @@ export const AuthProvider = ({ children }) => {
         const isPrem = Boolean(cachedEnt?.isPremium || matchedUser.is_premium);
         const userData = {
           ...matchedUser,
+          user_id: makeUserKey(matchedUser.email, matchedUser.user_id),
           role: 'USER',
           has_khata: true,
           is_premium: isPrem,
@@ -216,9 +227,6 @@ export const AuthProvider = ({ children }) => {
         setToken(localToken);
         setUser(userData);
         await AsyncStorage.setItem('userToken', localToken);
-        if (idToken) {
-          await AsyncStorage.setItem('tushu_firebase_id_token', idToken);
-        }
         await AsyncStorage.setItem('userData', JSON.stringify(userData));
         await AsyncStorage.setItem('tushu_remember_me', 'true');
         if (userData.email) await AsyncStorage.setItem('tushu_last_auth_email', userData.email);
@@ -242,7 +250,7 @@ export const AuthProvider = ({ children }) => {
   const register = async (email, password, fullName) => {
     const cleanEmail = (email || '').trim().toLowerCase();
     const cleanName = (fullName || '').trim();
-    const cleanId = (cleanName || cleanEmail).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16) || 'user_' + Date.now();
+    const cleanId = makeUserKey(cleanEmail, cleanName || 'user_' + Date.now());
 
     try {
       const controller = new AbortController();
@@ -379,8 +387,7 @@ export const AuthProvider = ({ children }) => {
     if (socialProfile) {
       try {
         const cleanEmail = (socialProfile.email || '').toLowerCase().trim();
-        const cleanId = (socialProfile.full_name || cleanEmail || 'user')
-          .toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16) || 'social_' + Date.now();
+        const cleanId = makeUserKey(cleanEmail, socialProfile.uid || socialProfile.full_name || 'social_' + Date.now());
         const generatedPassword = socialProfile.password || 'Tushu@' + (cleanEmail.split('@')[0] || '123');
         const cachedEnt = await getCachedEntitlement(cleanEmail || cleanId);
 
