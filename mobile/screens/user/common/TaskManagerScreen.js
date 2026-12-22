@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { useThemedStyles } from '../../../utils/useThemedStyles';
+import CalendarDateField from '../../../components/CalendarDatePicker';
 import { AuthContext } from '../../../context/AuthContext';
 import { getTasks, addTask, updateTask, deleteTask } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -290,14 +291,13 @@ export default function TaskManagerScreen({ navigation }) {
                 </View>
 
                 <Text style={s.label}>DUE DATE (DD-MM-YYYY)</Text>
-                <TextInput 
-                  style={s.input} 
-                  value={dueDateDisplay} 
-                  onChangeText={handleDueDateChange}
-                  maxLength={10}
-                  keyboardType="numeric"
-                  placeholder="Example: 20-08-2026" 
-                  placeholderTextColor="#6E6E73" 
+                <CalendarDateField
+                  value={dueDateDisplay}
+                  onChange={setDueDateDisplay}
+                  placeholder="Select Due Date (DD-MM-YYYY)"
+                  separator="-"
+                  title="Select Due Date"
+                  style={{ marginBottom: 16 }}
                 />
 
                 <View style={s.modalBtns}>

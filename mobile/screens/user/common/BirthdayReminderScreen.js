@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Modal, SafeAreaView, ScrollView, Platform } from 'react-native';
 import useKeyboardHeight from '../../../hooks/useKeyboardHeight';
 import { useThemedStyles } from '../../../utils/useThemedStyles';
+import CalendarDateField from '../../../components/CalendarDatePicker';
 import { AuthContext } from '../../../context/AuthContext';
 import { getBirthdays, addBirthday, deleteBirthday } from '../../../services/personalDataService';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -135,8 +136,15 @@ export default function BirthdayReminderScreen({ navigation }) {
               <Text style={styles.label}>Relation</Text>
               <TextInput style={styles.input} placeholderTextColor="#8E8E93" value={relation} onChangeText={setRelation} placeholder="e.g. Brother" />
               
-              <Text style={styles.label}>Date (DD-MM) *</Text>
-              <TextInput style={styles.input} placeholderTextColor="#8E8E93" value={date} onChangeText={setDate} placeholder="e.g. 15-08" />
+              <Text style={styles.label}>Date (DD-MM-YYYY) *</Text>
+              <CalendarDateField
+                value={date}
+                onChange={setDate}
+                placeholder="Select Date (DD-MM-YYYY)"
+                separator="-"
+                title="Select Date of Birth / Event"
+                style={{ marginBottom: 16 }}
+              />
               
               <Text style={styles.label}>Type</Text>
               <View style={{flexDirection: 'row', gap: 12, marginBottom: 20}}>
