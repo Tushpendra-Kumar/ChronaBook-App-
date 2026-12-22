@@ -103,7 +103,7 @@ module.exports = async function handler(req, res) {
           return res.status(404).json({ success: false, message: 'Order not found.' });
         }
         const txData = txSnap.data();
-        const refundAmount = Number(body.refundAmount || txData.amount || 5);
+        const refundAmount = Number(body.refundAmount || txData.amount || 49);
         const refundId = `REF_${orderId}_${Date.now().toString().slice(-5)}`;
 
         await createCashfreeRefund(orderId, {
@@ -236,7 +236,7 @@ module.exports = async function handler(req, res) {
           transaction.set(txRef, {
             status: 'REFUNDED',
             refundRequestStatus: 'REFUNDED',
-            refundAmount: Number(txData.amount || 5),
+            refundAmount: Number(txData.amount || 49),
             refundedAt: nowIso,
             adminMessage: replyText,
             adminReply: replyText,

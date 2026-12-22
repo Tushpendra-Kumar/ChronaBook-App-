@@ -988,7 +988,7 @@
           <td><strong>${esc(o.orderId || o.id)}</strong><br><span style="font-size:11px;color:var(--muted)">${esc(o.bankReference || o.cfPaymentId || '—')}</span></td>
           <td>${esc(o.customerName || 'User')}<br><span style="font-size:11px;color:var(--muted)">${esc(o.customerEmail || '—')}</span></td>
           <td>${esc(o.planName || CFG.planName)}</td>
-          <td><strong>₹${Number(o.amount || 5)}</strong></td>
+          <td><strong>₹${Number(o.amount || 49)}</strong></td>
           <td><span class="status-pill st-${esc(o.status || 'PENDING')}">${esc(o.status || 'PENDING')}</span></td>
           <td><span style="font-size:12px;color:var(--text-sec);font-weight:600;">${esc(formatMethodLabel(o))}</span></td>
           <td style="font-size:12px;color:var(--muted)">${fmtDate(o.createdAt)}</td>
@@ -1014,7 +1014,7 @@
       document.getElementById('wsDetails').innerHTML = `
         <div class="detail-box"><div class="detail-k">Customer</div><div class="detail-v">${esc(o.customerName || r.customerName || '—')} (${esc(o.customerEmail || r.customerEmail || '—')})</div></div>
         <div class="detail-box"><div class="detail-k">Status</div><div class="detail-v">${esc(o.status || r.status || 'PENDING')} ${r.status ? `(Ticket: ${esc(r.status)})` : ''}</div></div>
-        <div class="detail-box"><div class="detail-k">Amount & Plan</div><div class="detail-v">₹${Number(o.amount || r.amount || 5)} — ${esc(o.planName || CFG.planName)}</div></div>
+        <div class="detail-box"><div class="detail-k">Amount & Plan</div><div class="detail-v">₹${Number(o.amount || r.amount || 49)} — ${esc(o.planName || CFG.planName)}</div></div>
         <div class="detail-box"><div class="detail-k">Cashfree Payment / Bank Ref</div><div class="detail-v">${esc(o.cfPaymentId || '—')} / ${esc(o.bankReference || '—')}</div></div>
         <div class="detail-box"><div class="detail-k">Phone / Source</div><div class="detail-v">${esc(o.customerPhone || '—')} • ${esc(o.source || 'web')}</div></div>
         <div class="detail-box"><div class="detail-k">Refund Reason</div><div class="detail-v">${esc(r.reason || o.refundReason || 'None submitted')}</div></div>
@@ -1065,7 +1065,7 @@
             [
               ['Order ID', selectedOrderId],
               ['Customer', o.customerEmail || r.customerEmail || '—'],
-              ['Amount & Status', `₹${Number(o.amount || r.amount || 5)} (${o.status || r.status || 'PENDING'})`],
+              ['Amount & Status', `₹${Number(o.amount || r.amount || 49)} (${o.status || r.status || 'PENDING'})`],
             ]
           );
           if (!ok) return;
