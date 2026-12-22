@@ -3,13 +3,20 @@
  * End-User Configuration Only (Zero Admin Secrets in APK)
  */
 
+export const SUBSCRIPTION_PLANS = [
+  { key: '1m', label: '1 Month', durationLabel: '30 Days', days: 30, amount: 49, perMonth: 49, badge: null, planName: 'ChronaBook Pro — 1 Month' },
+  { key: '3m', label: '3 Months', durationLabel: '90 Days', days: 90, amount: 99, perMonth: 33, badge: '33% OFF', planName: 'ChronaBook Pro — 3 Months' },
+  { key: '6m', label: '6 Months', durationLabel: '180 Days', days: 180, amount: 199, perMonth: 33, badge: 'POPULAR', planName: 'ChronaBook Pro — 6 Months' },
+  { key: '1y', label: '1 Year', durationLabel: '365 Days', days: 365, amount: 299, perMonth: 25, badge: 'BEST VALUE', planName: 'ChronaBook Pro — 1 Year' },
+];
+
 export const PAYMENT_CONFIG = {
   appName: 'ChronaBook',
-  planName: 'ChronaBook Lifetime Premium',
-  amount: 5,
+  planName: 'ChronaBook Pro',
+  amount: 49,
   currency: 'INR',
   currencySymbol: '₹',
-  billingType: 'One-Time Payment (Lifetime Access)',
+  billingType: 'Flexible Pro Passes (1M / 3M / 6M / 1Y)',
   refundWindowDays: 7,
   merchantName: 'ChronaBook',
   vercelBaseUrl: 'https://chronabook-app-vercel-web.vercel.app',

@@ -4,8 +4,16 @@ const { getAuth } = require('firebase-admin/auth');
 
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'tushpendrakumar@gmail.com').toLowerCase().trim();
 const APP_NAME = process.env.APP_NAME || 'ChronaBook';
-const PLAN_NAME = process.env.PLAN_NAME || 'ChronaBook Lifetime Premium';
-const PRICE_INR = Number(process.env.PRICE_INR || 5);
+const SUBSCRIPTION_PLANS = {
+  '1m': { key: '1m', label: '1 Month', durationLabel: '30 Days', days: 30, priceInr: 49, perMonth: 49, badge: null, planName: 'ChronaBook Pro — 1 Month' },
+  '3m': { key: '3m', label: '3 Months', durationLabel: '90 Days', days: 90, priceInr: 99, perMonth: 33, badge: null, planName: 'ChronaBook Pro — 3 Months' },
+  '6m': { key: '6m', label: '6 Months', durationLabel: '180 Days', days: 180, priceInr: 199, perMonth: 33, badge: 'Popular', planName: 'ChronaBook Pro — 6 Months' },
+  '1y': { key: '1y', label: '1 Year', durationLabel: '365 Days', days: 365, priceInr: 299, perMonth: 25, badge: 'BEST VALUE', planName: 'ChronaBook Pro — 1 Year' },
+};
+const DEFAULT_PLAN_KEY = '1m';
+const getPlanByKey = (key) => SUBSCRIPTION_PLANS[String(key || '').toLowerCase().trim()] || SUBSCRIPTION_PLANS[DEFAULT_PLAN_KEY];
+const PLAN_NAME = process.env.PLAN_NAME || SUBSCRIPTION_PLANS[DEFAULT_PLAN_KEY].planName;
+const PRICE_INR = Number(process.env.PRICE_INR || SUBSCRIPTION_PLANS[DEFAULT_PLAN_KEY].priceInr);
 const REFUND_WINDOW_DAYS = Number(process.env.REFUND_WINDOW_DAYS || 7);
 
 let _app = null;
@@ -97,6 +105,9 @@ module.exports = {
   APP_NAME,
   PLAN_NAME,
   PRICE_INR,
+  SUBSCRIPTION_PLANS,
+  DEFAULT_PLAN_KEY,
+  getPlanByKey,
   REFUND_WINDOW_DAYS,
   FieldValue,
   getFirebaseAdmin,

@@ -32,7 +32,7 @@ import SecurityFooter from '../../../components/SecurityFooter';
 import BrandLogo from '../../../components/BrandLogo';
 import { C } from '../../../constants/theme';
 import { AuthContext } from '../../../context/AuthContext';
-import { PAYMENT_CONFIG } from '../../../config/paymentConfig';
+import { PAYMENT_CONFIG, SUBSCRIPTION_PLANS } from '../../../config/paymentConfig';
 import {
   verifyCashfreeOrder,
   openUpiDeepLinkSafely,
@@ -57,13 +57,16 @@ export default function PremiumUpgradeScreen({ navigation }) {
   const dc = useDarkColors();
   const { user, activateLifetimePremium, refreshEntitlement } = useContext(AuthContext);
 
-  const [phone, setPhone] = useState(user?.phone || '');
+  const [selectedPlanKey, setSelectedPlanKey] = useState('1y');
+  const [couponCode, setCouponCode] = useState('');
+  const [couponLoading, setCouponLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState(null);
   const awaitingBrowserPaymentRef = useRef(false);
 
   const isAlreadyPremium = Boolean(user?.is_premium);
-  const amount = PAYMENT_CONFIG.amount || 5;
+  const selectedPlan = SUBSCRIPTION_PLANS.find((p) => p.key === selectedPlanKey) || SUBSCRIPTION_PLANS[0];
+  const amount = selectedPlan.amount;
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', async (nextState) => {
@@ -88,6 +91,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
       email: (user?.email || '').trim().toLowerCase(),
       name: user?.full_name || 'ChronaBook User',
       uid: user?.user_id || user?.email || 'user',
+      plan: selectedPlan.key,
       source: 'android_app',
       ...(cleanPhone.length === 10 ? { phone: cleanPhone } : {}),
     });
@@ -114,6 +118,39 @@ export default function PremiumUpgradeScreen({ navigation }) {
       } else {
         Alert.alert('Checkout URL', `Open in browser:\n${url}`);
       }
+    }
+  };
+
+  const handleRedeemCoupon = async () => {
+    const cleanEmail = String(user?.email || '').trim().toLowerCase();
+    const cleanCode = String(couponCode || '').trim().toUpperCase().replace(/\s+/g, '');
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      Alert.alert('Account Required', 'Please sign in with your email account before redeeming a coupon.');
+      return;
+    }
+    if (!cleanCode || cleanCode.length < 4) {
+      Alert.alert('Invalid Code', 'Please enter a valid Lifetime VIP coupon code (e.g. CB-FAM-XXXX-XXX).');
+      return;
+    }
+    setCouponLoading(true);
+    try {
+      const res = await fetch(`${PAYMENT_CONFIG.vercelBaseUrl}/api/coupon`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'redeem', email: cleanEmail, code: cleanCode }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        Alert.alert('Coupon Error', json.message || 'Could not redeem this coupon code.');
+        return;
+      }
+      setCouponCode('');
+      await refreshEntitlement();
+      Alert.alert('🎉 Lifetime VIP Unlocked!', json.message || 'All Premium features & Pro Logo are now unlocked forever.');
+    } catch {
+      Alert.alert('Network Error', 'Unable to verify coupon right now. Please check your internet connection.');
+    } finally {
+      setCouponLoading(false);
     }
   };
 
@@ -203,8 +240,8 @@ export default function PremiumUpgradeScreen({ navigation }) {
           <ChevronLeft size={22} color={dc.icon('#111216')} strokeWidth={2.2} />
         </TouchableOpacity>
         <View style={s.topBarTitles}>
-          <Text style={s.headerTitle}>Lifetime Premium</Text>
-          <Text style={s.headerSubtitle}>Cashfree PG • ₹{amount} One-Time</Text>
+          <Text style={s.headerTitle}>ChronaBook Pro</Text>
+          <Text style={s.headerSubtitle}>Cashfree PG • From ₹49 / month</Text>
         </View>
         <TouchableOpacity style={[s.restoreBtn, dc.isDark && { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' }]} onPress={handleRestore} disabled={loading} activeOpacity={0.75}>
           {loading ? (
@@ -222,30 +259,84 @@ export default function PremiumUpgradeScreen({ navigation }) {
         {isAlreadyPremium ? (
           <View style={s.activePremCard}>
             <BrandLogo size={64} isPro style={{ marginBottom: 12 }} />
-            <Text style={s.activePremTitle}>👑 Lifetime VIP Active</Text>
+            <Text style={s.activePremTitle}>👑 ChronaBook Pro Active</Text>
             <Text style={s.activePremSub}>
-              All 22+ modules, AES-256 Private Wallet, Biometric App Lock, Cloud Sync & Export Reports are permanently unlocked.
+              All 22+ modules, AES-256 Private Wallet, Biometric App Lock, Cloud Sync & Export Reports are unlocked.
             </Text>
             <View style={s.activePremBadge}>
               <CheckCircle2 size={15} color="#34C759" />
-              <Text style={s.activePremBadgeText}>VERIFIED LIFETIME ENTITLEMENT</Text>
+              <Text style={s.activePremBadgeText}>
+                {user?.tier === 'LIFETIME' || user?.planKey === 'lifetime' || !user?.expiresAt
+                  ? 'VERIFIED LIFETIME VIP'
+                  : 'VERIFIED ACTIVE SUBSCRIPTION'}
+              </Text>
             </View>
           </View>
         ) : (
           <>
             <View style={s.heroCard}>
               <BrandLogo size={60} isPro style={{ marginBottom: 12 }} />
-              <Text style={s.heroPlanName}>{PAYMENT_CONFIG.planName}</Text>
+              <Text style={s.heroPlanName}>{selectedPlan.planName}</Text>
               <View style={s.priceRow}>
                 <Text style={s.priceSymbol}>₹</Text>
                 <Text style={s.priceAmount}>{amount}</Text>
                 <View style={s.oneTimePill}>
-                  <Text style={s.oneTimePillText}>ONE-TIME ONLY</Text>
+                  <Text style={s.oneTimePillText}>{selectedPlan.durationLabel.toUpperCase()}</Text>
                 </View>
               </View>
               <Text style={s.heroTagline}>
-                Pay once via Cashfree PG (UPI, GPay, PhonePe, Paytm, Cards). 7-day satisfaction refund policy included.
+                Just ₹{selectedPlan.perMonth}/month • Auto-expires after {selectedPlan.days} days (no auto-debit). Pay via UPI, GPay, PhonePe, Paytm or Cards.
               </Text>
+            </View>
+
+            <Text style={s.sectionHeader}>CHOOSE YOUR PRO PASS</Text>
+            <View style={s.planGrid}>
+              {SUBSCRIPTION_PLANS.map((plan) => {
+                const isSelected = plan.key === selectedPlan.key;
+                return (
+                  <TouchableOpacity
+                    key={plan.key}
+                    style={[
+                      s.planCard,
+                      isSelected && (dc.isDark ? s.planCardSelectedDark : s.planCardSelected),
+                    ]}
+                    onPress={() => setSelectedPlanKey(plan.key)}
+                    activeOpacity={0.82}
+                  >
+                    {plan.badge && (
+                      <View style={[
+                        s.planBadge,
+                        isSelected && (dc.isDark ? { backgroundColor: '#111216' } : { backgroundColor: '#FFFFFF' }),
+                      ]}>
+                        <Text style={[
+                          s.planBadgeText,
+                          isSelected && (dc.isDark ? { color: '#FFFFFF' } : { color: '#111216' }),
+                        ]}>
+                          {plan.badge}
+                        </Text>
+                      </View>
+                    )}
+                    <Text style={[
+                      s.planDuration,
+                      isSelected && (dc.isDark ? { color: '#111216' } : { color: '#FFFFFF' }),
+                    ]}>
+                      {plan.label}
+                    </Text>
+                    <Text style={[
+                      s.planPrice,
+                      isSelected && (dc.isDark ? { color: '#111216' } : { color: '#FFFFFF' }),
+                    ]}>
+                      ₹{plan.amount}
+                    </Text>
+                    <Text style={[
+                      s.planSub,
+                      isSelected && (dc.isDark ? { color: '#374151' } : { color: '#D1D5DB' }),
+                    ]}>
+                      ₹{plan.perMonth}/mo • {plan.days}d
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
 
             <View style={s.checkoutCard}>
@@ -259,11 +350,43 @@ export default function PremiumUpgradeScreen({ navigation }) {
                 activeOpacity={0.85}
               >
                 <Lock size={16} color={dc.isDark ? '#111216' : '#FFFFFF'} />
-                <Text style={[s.payBtnText, dc.isDark && { color: '#111216' }]}>Pay ₹{amount} via Cashfree PG</Text>
+                <Text style={[s.payBtnText, dc.isDark && { color: '#111216' }]}>
+                  Pay ₹{amount} ({selectedPlan.label}) via Cashfree PG
+                </Text>
               </TouchableOpacity>
               <View style={s.shieldRow}>
                 <ShieldCheck size={14} color="#34C759" />
                 <Text style={s.shieldText}>Secured by Cashfree PG 2023-08-01 & Cloud Firestore</Text>
+              </View>
+            </View>
+
+            <View style={s.checkoutCard}>
+              <Text style={s.checkoutTitle}>Have a Lifetime Coupon Code?</Text>
+              <Text style={s.checkoutSub}>
+                Family & friends with a valid coupon get permanent Lifetime VIP free.
+              </Text>
+              <View style={s.couponRow}>
+                <TextInput
+                  style={[s.phoneInput, { flex: 1, marginBottom: 0, textTransform: 'uppercase' }]}
+                  value={couponCode}
+                  onChangeText={setCouponCode}
+                  placeholder="CB-FAM-XXXX-XXX"
+                  placeholderTextColor={dc.isDark ? '#9CA3AF' : '#8E8E93'}
+                  autoCapitalize="characters"
+                  autoCorrect={false}
+                />
+                <TouchableOpacity
+                  style={[s.couponApplyBtn, dc.isDark && { backgroundColor: '#FFFFFF' }]}
+                  onPress={handleRedeemCoupon}
+                  disabled={couponLoading}
+                  activeOpacity={0.82}
+                >
+                  {couponLoading ? (
+                    <ActivityIndicator size="small" color={dc.isDark ? '#111216' : '#FFFFFF'} />
+                  ) : (
+                    <Text style={[s.couponApplyText, dc.isDark && { color: '#111216' }]}>Apply</Text>
+                  )}
+                </TouchableOpacity>
               </View>
             </View>
           </>
@@ -271,7 +394,7 @@ export default function PremiumUpgradeScreen({ navigation }) {
 
         {/* Included Features */}
         <View style={s.featuresBlock}>
-          <Text style={s.sectionHeader}>WHAT'S INCLUDED IN LIFETIME PREMIUM</Text>
+          <Text style={s.sectionHeader}>WHAT'S INCLUDED IN CHRONABOOK PRO</Text>
           <View style={s.featuresCard}>
             {PAYMENT_CONFIG.features.map((item, idx) => (
               <View key={item.id || idx} style={s.featureRow}>
@@ -422,6 +545,29 @@ const baseStyles = StyleSheet.create({
   payBtnText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
   shieldRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 12 },
   shieldText: { color: '#16A34A', fontSize: 11.5, fontWeight: '600' },
+  planGrid: {
+    flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 14, gap: 10,
+  },
+  planCard: {
+    width: '48.5%', backgroundColor: '#FFFFFF', borderRadius: 16, padding: 14,
+    borderWidth: 1.5, borderColor: 'rgba(0,0,0,0.08)', alignItems: 'center', position: 'relative',
+  },
+  planCardSelected: { backgroundColor: '#111216', borderColor: '#111216' },
+  planCardSelectedDark: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' },
+  planBadge: {
+    position: 'absolute', top: -9, backgroundColor: '#111216',
+    paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999,
+  },
+  planBadgeText: { color: '#FFFFFF', fontSize: 9.5, fontWeight: '800', letterSpacing: 0.4 },
+  planDuration: { color: '#111216', fontSize: 13, fontWeight: '700', marginTop: 4 },
+  planPrice: { color: '#111216', fontSize: 26, fontWeight: '800', marginVertical: 2 },
+  planSub: { color: '#6E6E73', fontSize: 11.5, fontWeight: '600' },
+  couponRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  couponApplyBtn: {
+    backgroundColor: '#111216', borderRadius: 14, height: 46, paddingHorizontal: 18,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  couponApplyText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   featuresBlock: { marginBottom: 16 },
   sectionHeader: { color: '#6E6E73', fontSize: 11, fontWeight: '700', letterSpacing: 0.8, marginBottom: 10, marginLeft: 4 },
   featuresCard: {

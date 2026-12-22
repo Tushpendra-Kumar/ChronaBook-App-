@@ -1,4 +1,4 @@
-const { applyCors, getFirebaseAdmin, FieldValue, PLAN_NAME, PRICE_INR } = require('./_lib/firebaseAdmin');
+const { applyCors, getFirebaseAdmin, FieldValue, getPlanByKey } = require('./_lib/firebaseAdmin');
 const { createCashfreeOrder, getCashfreeConfig } = require('./_lib/cashfree');
 
 module.exports = async function handler(req, res) {
@@ -16,6 +16,9 @@ module.exports = async function handler(req, res) {
     const uid = String(body.uid || body.requestId || customerEmail || 'guest').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48);
     const requestId = String(body.requestId || '').trim() || null;
     const source = String(body.source || 'web').trim();
+    const plan = getPlanByKey(body.planKey || body.plan);
+    const planAmount = Number(plan.priceInr);
+    const planName = plan.planName;
 
     if (!customerEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
       return res.status(400).json({ success: false, message: 'Valid customer email is required.' });
@@ -30,7 +33,7 @@ module.exports = async function handler(req, res) {
 
     const cfPayload = {
       order_id: orderId,
-      order_amount: Number(PRICE_INR),
+      order_amount: planAmount,
       order_currency: 'INR',
       customer_details: {
         customer_id: uid,
@@ -42,7 +45,7 @@ module.exports = async function handler(req, res) {
         return_url: `${baseUrl}/pay?order_id={order_id}&source=${encodeURIComponent(source)}`,
         notify_url: `${baseUrl}/api/cashfree-webhook`,
       },
-      order_note: `${PLAN_NAME} (${source})`,
+      order_note: `${planName} (${source})`,
     };
 
     const cfOrder = await createCashfreeOrder(cfPayload);
@@ -61,8 +64,10 @@ module.exports = async function handler(req, res) {
       uid,
       requestId,
       source,
-      planName: PLAN_NAME,
-      amount: Number(PRICE_INR),
+      planKey: plan.key,
+      durationDays: plan.days,
+      planName,
+      amount: planAmount,
       currency: 'INR',
       status: 'PENDING',
       cashfreeOrderStatus: cfOrder.order_status || 'ACTIVE',
@@ -93,8 +98,10 @@ module.exports = async function handler(req, res) {
       paymentSessionId: cfOrder.payment_session_id,
       checkoutUrl,
       env,
-      amount: Number(PRICE_INR),
-      planName: PLAN_NAME,
+      amount: planAmount,
+      planKey: plan.key,
+      durationDays: plan.days,
+      planName,
     });
   } catch (err) {
     console.error('[cashfree-create-order]', err);

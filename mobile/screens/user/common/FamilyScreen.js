@@ -95,7 +95,7 @@ const PremiumCategory = ({ title, features, navigation, requireAuthForModule, is
               <Text style={[s.featureLabel, isDark && !isWallet && { color: '#FFFFFF' }, isWallet && s.featuredWalletLabel]}>{item.label}</Text>
               {!isPremiumUser && (
                 <View style={s.lockBadgePill}>
-                  <Text style={s.lockBadgeText}>₹5</Text>
+                  <Text style={s.lockBadgeText}>PRO</Text>
                 </View>
               )}
             </View>
@@ -192,15 +192,15 @@ export default function FamilyScreen({ navigation }) {
                 <View style={s.upgradeTopRow}>
                   <BrandLogo size={48} isPro />
                   <View style={s.upgradePricePill}>
-                    <Text style={s.upgradePriceText}>₹5 ONE-TIME</Text>
+                    <Text style={s.upgradePriceText}>FROM ₹49 / MO</Text>
                   </View>
                 </View>
-                <Text style={s.upgradeHeroTitle}>Upgrade to Lifetime Premium</Text>
+                <Text style={s.upgradeHeroTitle}>Upgrade to ChronaBook Pro</Text>
                 <Text style={s.upgradeHeroSub}>
-                  Unlock Private Wallet, Biometric App Lock, Cloud Backup, Analytics & Reports forever. No subscriptions!
+                  Flexible 1 Month, 3 Months, 6 Months & 1 Year passes — or unlock Lifetime VIP with a family coupon code.
                 </Text>
                 <View style={s.upgradeHeroActionRow}>
-                  <Text style={s.upgradeHeroActionText}>Get Lifetime VIP Access</Text>
+                  <Text style={s.upgradeHeroActionText}>View Pro Plans & Coupon</Text>
                   <ChevronRight size={16} color="#000" />
                 </View>
               </TouchableOpacity>

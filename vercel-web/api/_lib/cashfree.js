@@ -254,16 +254,32 @@ async function reconcileOrderWithCashfree(orderId, extraMeta = {}) {
           updatedAt: nowIso,
         }, { merge: true });
       } else if (resolved.status === 'PAID') {
-        const grantedTimestamp = prevEnt.grantedAt || prevEnt.activatedAt || txUpdate.paymentTime || nowIso;
+        const isAlreadyLifetime = prevEnt.tier === 'LIFETIME' && prevEnt.expiresAt === null && prevEnt.source === 'coupon';
+        const durationDays = Number(existingTx.durationDays || 0);
+        const nowMs = Date.now();
+        const prevExpiryMs = prevEnt.expiresAt ? new Date(prevEnt.expiresAt).getTime() : 0;
+        const baseMs = prevExpiryMs > nowMs ? prevExpiryMs : nowMs;
+        // Stack new plan days onto remaining active time (never waste paid days)
+        const computedExpiresAt = isAlreadyLifetime
+          ? null
+          : (durationDays > 0 ? new Date(baseMs + durationDays * 86400000).toISOString() : (prevEnt.expiresAt || new Date(baseMs + 30 * 86400000).toISOString()));
+        const grantedTimestamp = txUpdate.paymentTime || nowIso;
+
+        // Only extend expiresAt once per orderId (idempotent on webhook/poll retries)
+        const finalExpiresAt = prevEnt.lastOrderId === orderId && prevEnt.expiresAt !== undefined
+          ? prevEnt.expiresAt
+          : computedExpiresAt;
+
         transaction.set(entRef, {
           email: customerEmail,
           uid: txUpdate.uid || prevEnt.uid || '',
           customerName: txUpdate.customerName || prevEnt.customerName || '',
-          plan: 'lifetime_vip',
+          plan: isAlreadyLifetime ? 'lifetime_vip' : (existingTx.planKey || prevEnt.plan || '1m'),
+          planKey: isAlreadyLifetime ? 'lifetime' : (existingTx.planKey || prevEnt.planKey || '1m'),
           isPro: true,
           is_premium: true,
-          tier: 'LIFETIME',
-          planName: txUpdate.planName,
+          tier: isAlreadyLifetime ? 'LIFETIME' : String(existingTx.planKey || '1m').toUpperCase(),
+          planName: isAlreadyLifetime ? 'ChronaBook Lifetime VIP (Coupon)' : txUpdate.planName,
           amountInr: txUpdate.amount,
           amountPaid: txUpdate.amount,
           lastOrderId: orderId,
@@ -271,9 +287,9 @@ async function reconcileOrderWithCashfree(orderId, extraMeta = {}) {
           cfPaymentId: txUpdate.cfPaymentId,
           bankReference: txUpdate.bankReference,
           status: 'ACTIVE',
-          grantedAt: grantedTimestamp,
+          grantedAt: prevEnt.grantedAt || grantedTimestamp,
           activatedAt: grantedTimestamp,
-          expiresAt: null,
+          expiresAt: finalExpiresAt,
           source: existingTx.source || prevEnt.source || 'cashfree',
           updatedAt: nowIso,
         }, { merge: true });

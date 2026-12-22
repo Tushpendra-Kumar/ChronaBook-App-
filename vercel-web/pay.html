@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ChronaBook Checkout — ₹5 Lifetime Pro</title>
+  <title>ChronaBook Checkout — Pro Subscription</title>
   <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -87,7 +87,7 @@
     <div class="badge">ChronaBook • Cashfree PG</div>
     <div class="spinner" id="spinner"></div>
     <h1 id="title">Opening Cashfree Checkout...</h1>
-    <p class="sub" id="sub">Preparing ₹5 Lifetime Pro payment (UPI QR, Cards, Wallets & NetBanking).</p>
+    <p class="sub" id="sub">Preparing your ChronaBook Pro payment (UPI QR, Cards, Wallets & NetBanking).</p>
     <div class="error-box" id="errBox"></div>
     <div class="success-box" id="okBox"></div>
     <button class="btn" id="retryBtn" style="display:none;" onclick="startPayment()">Retry Payment</button>
@@ -124,7 +124,7 @@
         if (data.success && data.status === 'PAID') {
           const email = data.transaction?.customerEmail || params.get('email') || '';
           titleEl.textContent = 'Payment Successful!';
-          subEl.textContent = 'ChronaBook Lifetime Pro is now unlocked. Switch back to the ChronaBook app to continue.';
+          subEl.textContent = 'Your ChronaBook Pro plan is now active. Switch back to the ChronaBook app to continue.';
           okBox.textContent = 'Order ' + orderId + ' verified (' + email + ').';
           okBox.style.display = 'block';
           if (window.ReactNativeWebView) {
@@ -150,6 +150,9 @@
       const phone = /^[0-9]{10}$/.test(rawPhone) ? rawPhone : '9999999999';
       const uid = (params.get('uid') || email || 'user').trim();
       const source = (params.get('source') || 'android_app').trim();
+      const planKey = (params.get('plan') || '1m').trim().toLowerCase();
+      const planPrices = { '1m': '₹49 (1 Month)', '3m': '₹99 (3 Months)', '6m': '₹199 (6 Months)', '1y': '₹299 (1 Year)' };
+      const planLabel = planPrices[planKey] || '₹49 (1 Month)';
 
       if (!email || !email.includes('@')) {
         return showError('Valid account email is required.');
@@ -159,7 +162,7 @@
       errBox.style.display = 'none';
       retryBtn.style.display = 'none';
       titleEl.textContent = 'Opening Cashfree Checkout...';
-      subEl.textContent = 'Loading UPI QR, Cards, Wallets & NetBanking for ₹5.';
+      subEl.textContent = 'Loading UPI QR, Cards, Wallets & NetBanking for ' + planLabel + '.';
 
       try {
         const res = await fetch('/api/cashfree-create-order', {
@@ -170,7 +173,8 @@
             customerEmail: email,
             customerPhone: phone,
             uid,
-            source
+            source,
+            planKey
           })
         });
         const data = await res.json();

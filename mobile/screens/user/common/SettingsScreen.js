@@ -122,8 +122,8 @@ export default function SettingsScreen({ navigation }) {
           <SettingRow
             isDark={isDark}
             icon={Gem}
-            title={user?.is_premium ? '👑 Lifetime VIP Active' : 'Upgrade to Lifetime VIP (₹5)'}
-            desc={user?.is_premium ? 'Lifetime access unlocked across all updates' : 'One-time payment for lifetime access to all 21+ tools'}
+            title={user?.is_premium ? '👑 ChronaBook Pro Active' : 'Upgrade to ChronaBook Pro'}
+            desc={user?.is_premium ? 'All 21+ tools & Pro logo unlocked' : 'Plans from ₹49/mo or redeem a Lifetime coupon'}
             onPress={() => navTo('PremiumUpgrade')}
           />
           <Divider isDark={isDark} />

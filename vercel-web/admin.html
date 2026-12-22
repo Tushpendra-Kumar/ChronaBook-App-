@@ -285,7 +285,7 @@
       </div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <a id="nonAdminApkLink" href="https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest/download/ChronaBook.apk" class="btn btn-gold">Download Android APK</a>
-        <a href="/" class="btn">Explore Features &amp; ₹5 Pro</a>
+        <a href="/" class="btn">Explore Features &amp; Pro Plans</a>
         <button id="nonAdminLogoutBtn" class="btn btn-red">Switch Account / Sign Out</button>
       </div>
     </div>
@@ -413,8 +413,17 @@
         <button class="tab-btn" data-tab="USERS">App Users</button>
         <button class="tab-btn" data-tab="USERS_PRO">Subscribed (Pro)</button>
         <button class="tab-btn" data-tab="USERS_FREE">Without Subscription</button>
+        <button class="tab-btn" data-tab="COUPONS">🎟 Coupons</button>
       </div>
       <input id="searchInput" class="search-input" type="search" placeholder="Search email, order ID, name, plan..." />
+    </section>
+
+    <!-- Coupon Generator Toolbar (shown only on Coupons tab) -->
+    <section id="couponToolbar" class="glass toolbar hidden" style="margin-top:-6px;flex-wrap:wrap;gap:10px;">
+      <input id="couponCustomCode" class="search-input" style="max-width:210px;text-transform:uppercase;" type="text" placeholder="Custom code (optional)" />
+      <input id="couponMaxUses" class="search-input" style="max-width:110px;" type="number" min="1" max="100" value="1" placeholder="Max uses" />
+      <input id="couponNote" class="search-input" style="flex:1;min-width:180px;" type="text" placeholder="Note (e.g. Mummy / Friend Lifetime)" />
+      <button id="createCouponBtn" type="button" class="btn btn-gold">+ Generate Lifetime Coupon</button>
     </section>
 
     <!-- Table -->
@@ -613,6 +622,7 @@
       document.getElementById('adminIdentityText').textContent = `Signed in as ${user.email}`;
       attachAdminListeners();
       loadViaApiFallback();
+      loadCoupons();
     });
 
     function attachAdminListeners() {
@@ -824,8 +834,55 @@
       return o.source ? String(o.source).toUpperCase() : 'CASHFREE';
     }
 
+    let couponsList = [];
+
+    async function callCouponApi(payload) {
+      if (!currentUser) throw new Error('Not signed in');
+      const token = await currentUser.getIdToken();
+      const res = await fetch('/api/coupon', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.message || 'Coupon API failed');
+      return json;
+    }
+
+    async function loadCoupons() {
+      try {
+        const json = await callCouponApi({ action: 'list' });
+        couponsList = json.coupons || [];
+        if (activeTab === 'COUPONS') renderTable();
+      } catch (e) { console.warn('Coupons load failed:', e); }
+    }
+
+    document.getElementById('createCouponBtn').onclick = async () => {
+      const btn = document.getElementById('createCouponBtn');
+      const code = document.getElementById('couponCustomCode').value.trim();
+      const maxUses = Number(document.getElementById('couponMaxUses').value || 1);
+      const note = document.getElementById('couponNote').value.trim();
+      btn.disabled = true;
+      btn.textContent = 'Generating...';
+      try {
+        const res = await callCouponApi({ action: 'create', code: code || undefined, maxUses, note: note || undefined });
+        document.getElementById('couponCustomCode').value = '';
+        document.getElementById('couponNote').value = '';
+        await loadCoupons();
+        await showDialog('Coupon Created', `Lifetime VIP Coupon ready to share: ${res.coupon.code} (Max uses: ${res.coupon.maxUses})`);
+      } catch (err) {
+        await showDialog('Coupon Error', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '+ Generate Lifetime Coupon';
+      }
+    };
+
     function getFilteredRows() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      if (activeTab === 'COUPONS') {
+        return couponsList.filter((c) => !q || JSON.stringify(c).toLowerCase().includes(q));
+      }
       if (activeTab === 'USERS' || activeTab === 'USERS_PRO' || activeTab === 'USERS_FREE') {
         const allUsers = getEmailUsersWithStatus();
         return allUsers.filter((u) => {
@@ -850,7 +907,54 @@
     function renderTable() {
       const head = document.getElementById('tableHead');
       const body = document.getElementById('tableBody');
+      const couponBar = document.getElementById('couponToolbar');
+      if (couponBar) couponBar.classList.toggle('hidden', activeTab !== 'COUPONS');
       const rows = getFilteredRows();
+
+      if (activeTab === 'COUPONS') {
+        head.innerHTML = '<tr><th>Coupon Code</th><th>Uses</th><th>Redeemed By</th><th>Note</th><th>Status</th><th>Actions</th></tr>';
+        body.innerHTML = rows.length ? rows.map((c) => {
+          const usedBy = Array.isArray(c.usedBy) ? c.usedBy : [];
+          const active = c.active !== false;
+          return `<tr>
+            <td><strong style="letter-spacing:0.5px;">${esc(c.code)}</strong></td>
+            <td>${Number(c.usedCount || usedBy.length || 0)} / ${Number(c.maxUses || 1)}</td>
+            <td style="max-width:220px;font-size:12px;color:var(--muted);">${usedBy.length ? usedBy.map(esc).join(', ') : '—'}</td>
+            <td>${esc(c.note || '—')}</td>
+            <td><span class="status-pill ${active ? 'st-PAID' : 'st-FAILED'}">${active ? 'ACTIVE' : 'DISABLED'}</span></td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn copy-coupon-btn" data-code="${esc(c.code)}">Copy</button>
+              <button class="btn toggle-coupon-btn" data-code="${esc(c.code)}">${active ? 'Disable' : 'Enable'}</button>
+              <button class="btn btn-red del-coupon-btn" data-code="${esc(c.code)}">Delete</button>
+            </td>
+          </tr>`;
+        }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">No coupons created yet. Use the generator above to create a unique Lifetime VIP code.</td></tr>';
+
+        document.querySelectorAll('.copy-coupon-btn').forEach((b) => {
+          b.onclick = () => {
+            const code = b.getAttribute('data-code');
+            navigator.clipboard?.writeText(code).catch(() => {});
+            b.textContent = 'Copied!';
+            setTimeout(() => { b.textContent = 'Copy'; }, 1200);
+          };
+        });
+        document.querySelectorAll('.toggle-coupon-btn').forEach((b) => {
+          b.onclick = async () => {
+            try { await callCouponApi({ action: 'toggle', code: b.getAttribute('data-code') }); await loadCoupons(); }
+            catch (err) { await showDialog('Coupon Error', err.message); }
+          };
+        });
+        document.querySelectorAll('.del-coupon-btn').forEach((b) => {
+          b.onclick = async () => {
+            const code = b.getAttribute('data-code');
+            const ok = await showDialog('Delete Coupon', `Permanently delete coupon ${code}? Users who already redeemed it keep their Lifetime VIP.`, true);
+            if (!ok) return;
+            try { await callCouponApi({ action: 'delete', code }); await loadCoupons(); }
+            catch (err) { await showDialog('Coupon Error', err.message); }
+          };
+        });
+        return;
+      }
 
       if (activeTab === 'USERS' || activeTab === 'USERS_PRO' || activeTab === 'USERS_FREE') {
         head.innerHTML = '<tr><th>User</th><th>Email</th><th>Phone</th><th>Subscription Status</th><th>Updated</th></tr>';
@@ -1022,6 +1126,7 @@
         document.querySelectorAll('#filterTabs .tab-btn').forEach((t) => t.classList.remove('active'));
         tab.classList.add('active');
         activeTab = tab.getAttribute('data-tab');
+        if (activeTab === 'COUPONS') loadCoupons();
         renderTable();
       };
     });
