@@ -227,8 +227,8 @@ function ProfileStack() {
 }
 
 // ─── TAB ICON ─────────────────────────────────────────────────────────────────
-const TabIcon = ({ Icon, label, focused, isDark }) => {
-  const activeColor = isDark ? '#FFFFFF' : '#111216';
+const TabIcon = ({ Icon, label, focused, isDark, accent, textScale = 1 }) => {
+  const activeColor = accent || (isDark ? '#FFFFFF' : '#111216');
   const inactiveColor = isDark ? '#71717A' : '#8E8E93';
   return (
     <View style={tabStyles.iconWrap}>
@@ -242,7 +242,8 @@ const TabIcon = ({ Icon, label, focused, isDark }) => {
           tabStyles.label, 
           { 
             color: focused ? activeColor : inactiveColor, 
-            fontWeight: focused ? '700' : '500' 
+            fontWeight: focused ? '700' : '500',
+            fontSize: Math.round(10.5 * textScale * 2) / 2,
           }
         ]}  
         numberOfLines={1}
@@ -263,10 +264,11 @@ const TabIcon = ({ Icon, label, focused, isDark }) => {
 // ─── MAIN TAB NAVIGATOR ───────────────────────────────────────────────────────
 export default function UserTabNavigator() {
   const { user } = useContext(AuthContext);
-  const { isDark } = useTheme();
+  const { isDark, colors, textScale } = useTheme();
   const insets = useSafeAreaInsets();
   const bottomInset = insets.bottom > 0 ? insets.bottom : 8;
   const tabHeight = 58 + bottomInset;
+  const tabAccent = colors?.accent || (isDark ? '#FFFFFF' : '#111216');
 
   // Subscribe to theme version — re-renders tab bar when accent/theme changes
   useThemeVersion();
@@ -293,9 +295,9 @@ export default function UserTabNavigator() {
         tabBarShowLabel: false 
       }}
     >
-      <Tab.Screen name="HomeTab" component={HomeStack} options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={Home} label="Home" focused={focused} isDark={isDark} /> }} />
-      <Tab.Screen name="FamilyTab" component={FamilyStack} options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={Gem} label="Premium" focused={focused} isDark={isDark} /> }} />
-      <Tab.Screen name="ProfileTab" component={ProfileStack} options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={UserRound} label="Profile" focused={focused} isDark={isDark} /> }} />
+      <Tab.Screen name="HomeTab" component={HomeStack} options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={Home} label="Home" focused={focused} isDark={isDark} accent={tabAccent} textScale={textScale} /> }} />
+      <Tab.Screen name="FamilyTab" component={FamilyStack} options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={Gem} label="Premium" focused={focused} isDark={isDark} accent={tabAccent} textScale={textScale} /> }} />
+      <Tab.Screen name="ProfileTab" component={ProfileStack} options={{ tabBarIcon: ({ focused }) => <TabIcon Icon={UserRound} label="Profile" focused={focused} isDark={isDark} accent={tabAccent} textScale={textScale} /> }} />
     </Tab.Navigator>
   );
 }

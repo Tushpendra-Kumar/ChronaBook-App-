@@ -113,7 +113,9 @@ const PremiumCategory = ({ title, features, navigation, requireAuthForModule, is
 
 export default function FamilyScreen({ navigation }) {
   useThemeVersion(); // Re-renders on accent/theme changes
-  const { isDark } = useTheme();
+  const { isDark, colors, textScale = 1, prefs } = useTheme();
+  const isColoredAccent = (prefs?.accent || 'Monochrome') !== 'Monochrome';
+  const accent = colors?.accent || (isDark ? '#FFFFFF' : C.gold);
   const { user } = useContext(AuthContext);
   const { requireAuthForModule } = useContext(AppLockContext);
   const isPremiumUser = Boolean(user?.is_premium);
@@ -216,11 +218,11 @@ export default function FamilyScreen({ navigation }) {
               </View>
             )}
 
-            <View style={[s.heroIconWrap, isDark && { backgroundColor: '#141418', borderColor: '#27272A' }]}>
-              <Gem size={34} color={isDark ? '#FFFFFF' : C.gold} />
+            <View style={[s.heroIconWrap, isDark && { backgroundColor: '#141418', borderColor: '#27272A' }, isColoredAccent && { borderColor: accent + '55' }]}>
+              <Gem size={34} color={isColoredAccent ? accent : (isDark ? '#FFFFFF' : C.gold)} />
             </View>
-            <Text style={[s.heroTitle, isDark && { color: '#FFFFFF' }]}>Premium Tools</Text>
-            <Text style={[s.heroDesc, isDark && { color: '#A1A1AA' }]}>
+            <Text style={[s.heroTitle, isDark && { color: '#FFFFFF' }, { fontSize: Math.round(28 * textScale * 2) / 2 }]}>Premium Tools</Text>
+            <Text style={[s.heroDesc, isDark && { color: '#A1A1AA' }, { fontSize: Math.round(14 * textScale * 2) / 2 }]}>
               {isPremiumUser 
                 ? 'All luxury vaults, privacy locks & analytics are unlocked.' 
                 : 'Free tier active. Tap any tool below to upgrade to Lifetime VIP.'}

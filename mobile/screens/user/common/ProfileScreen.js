@@ -12,14 +12,14 @@ import { useTheme, useThemeVersion } from '../../../context/ThemeContext';
 import { Camera, Edit2, ChevronRight, User, Shield, Image as ImageIcon, LogOut, Layers, Award } from 'lucide-react-native';
 import ParticleBackground from '../../../components/ParticleBackground';
 
-const MenuItemRow = ({ icon: Icon, title, description, color = C.gold, onPress, isDark }) => (
-  <TouchableOpacity style={s.menuItemRow} onPress={onPress} activeOpacity={0.75}>
+const MenuItemRow = ({ icon: Icon, title, description, color = C.gold, onPress, isDark, textScale = 1, densityPad = 14 }) => (
+  <TouchableOpacity style={[s.menuItemRow, { paddingVertical: densityPad }]} onPress={onPress} activeOpacity={0.75}>
     <View style={[s.menuItemIconWrap, { backgroundColor: isDark ? '#1F1F26' : (color + '18'), borderColor: isDark ? '#27272A' : (color + '30') }]}>
       <Icon size={20} color={isDark && color === '#111216' ? '#FFFFFF' : color} strokeWidth={2} />
     </View>
     <View style={s.menuItemContent}>
-      <Text style={[s.menuItemTitle, isDark && { color: '#FFFFFF' }]}>{title}</Text>
-      {description ? <Text style={[s.menuItemDesc, isDark && { color: '#A1A1AA' }]}>{description}</Text> : null}
+      <Text style={[s.menuItemTitle, isDark && { color: '#FFFFFF' }, { fontSize: Math.round(14.5 * textScale * 2) / 2 }]}>{title}</Text>
+      {description ? <Text style={[s.menuItemDesc, isDark && { color: '#A1A1AA' }, { fontSize: Math.round(11.5 * textScale * 2) / 2 }]}>{description}</Text> : null}
     </View>
     <ChevronRight size={17} color={isDark ? '#A1A1AA' : '#111216'} strokeWidth={2.3} />
   </TouchableOpacity>
@@ -27,7 +27,10 @@ const MenuItemRow = ({ icon: Icon, title, description, color = C.gold, onPress, 
 
 export default function ProfileScreen() {
   useThemeVersion(); // Re-renders on accent/theme changes
-  const { isDark } = useTheme();
+  const { isDark, colors, textScale = 1, densityPad = 14, prefs } = useTheme();
+  const isColoredAccent = (prefs?.accent || 'Monochrome') !== 'Monochrome';
+  const accent = colors?.accent || (isDark ? '#FFFFFF' : '#111216');
+  const onAccent = colors?.onAccent || (isDark ? '#111216' : '#FFFFFF');
   const { user, logout, updateUserProfile } = useContext(AuthContext);
   const navigation = useNavigation();
 
@@ -183,11 +186,16 @@ export default function ProfileScreen() {
               <Text style={[s.userId, { color: tMuted }]}>@{((user?.user_id || 'user').includes('privaterelay') || (user?.user_id || '').includes('@')) ? ((user?.full_name || displayName || user?.user_id || 'user').toLowerCase().replace(/[^a-z0-9]/g, '')) : (user?.user_id || 'user').replace(/^@+/, '')}</Text>
               <TouchableOpacity
                 onPress={() => { setTempName(displayName); setRenameModal(true); }}
-                style={[s.editProfileBtn, isDark && { backgroundColor: '#FFFFFF' }]}
+                style={[
+                  s.editProfileBtn,
+                  isColoredAccent
+                    ? { backgroundColor: accent }
+                    : (isDark && { backgroundColor: '#FFFFFF' }),
+                ]}
                 activeOpacity={0.75}
               >
-                <Edit2 size={13} color={isDark ? '#111216' : '#FFFFFF'} strokeWidth={2.2} />
-                <Text style={[s.editProfileBtnText, isDark && { color: '#111216' }]}>Edit Profile</Text>
+                <Edit2 size={13} color={isColoredAccent ? onAccent : (isDark ? '#111216' : '#FFFFFF')} strokeWidth={2.2} />
+                <Text style={[s.editProfileBtnText, { color: isColoredAccent ? onAccent : (isDark ? '#111216' : '#FFFFFF'), fontSize: Math.round(12.5 * textScale * 2) / 2 }]}>Edit Profile</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -211,16 +219,18 @@ export default function ProfileScreen() {
         {/* ────────── ACCOUNT SECTION ────────── */}
         <View style={s.menuGroup}>
           <View style={s.sectionTitleRow}>
-            <View style={[s.sectionBar, isDark && { backgroundColor: '#FFFFFF' }]} />
-            <Text style={[s.sectionTitle, { color: tMuted }]}>ACCOUNT</Text>
+            <View style={[s.sectionBar, isColoredAccent ? { backgroundColor: accent } : (isDark && { backgroundColor: '#FFFFFF' })]} />
+            <Text style={[s.sectionTitle, { color: tMuted, fontSize: Math.round(12 * textScale * 2) / 2 }]}>ACCOUNT</Text>
           </View>
           <View style={[s.menuCard, isDark && { backgroundColor: tCard, borderColor: tBorder }]}>
             <MenuItemRow
               icon={Edit2}
               title="Rename Display Name"
               description="Change how your name appears"
-              color="#111216"
+              color={isColoredAccent ? accent : '#111216'}
               isDark={isDark}
+              textScale={textScale}
+              densityPad={densityPad}
               onPress={() => { setTempName(displayName); setRenameModal(true); }}
             />
             <View style={[s.menuDivider, isDark && { backgroundColor: tBorder }]} />
@@ -228,8 +238,10 @@ export default function ProfileScreen() {
               icon={ImageIcon}
               title="Profile Picture"
               description={dpUri ? 'Change or remove your photo' : 'Upload from your gallery'}
-              color="#111216"
+              color={isColoredAccent ? accent : '#111216'}
               isDark={isDark}
+              textScale={textScale}
+              densityPad={densityPad}
               onPress={handleAvatarPress}
             />
           </View>

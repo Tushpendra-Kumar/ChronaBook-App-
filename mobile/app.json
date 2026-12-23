@@ -3,7 +3,7 @@
     "name": "ChronaBook",
     "slug": "chronabook",
     "scheme": "chronabook",
-    "version": "0.0.81",
+    "version": "0.0.82",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.codebytushu.chronabook",
-      "versionCode": 94,
+      "versionCode": 95,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",

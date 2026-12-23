@@ -203,9 +203,14 @@ export default function PremiumPersonalizationScreen({ navigation }) {
         </Section>
 
         {/* 5. MOTION & VISUALS */}
-        <Section title="MOTION & VISUALS" icon={Zap}>
+        <Section title="MOTION & VISUALS" icon={Zap} hint="Control background animations and visual depth.">
           <View style={[s.toggleRow, { paddingVertical: pad - 1, paddingHorizontal: pad, borderBottomColor: col.divider }]}>
-            <Text style={[s.toggleLbl, { color: col.text, fontSize: 14.5 * scale }]}>Reduce Motion</Text>
+            <View style={{ flex: 1, paddingRight: 12 }}>
+              <Text style={[s.toggleLbl, { color: col.text, fontSize: 14.5 * scale }]}>Reduce Motion</Text>
+              <Text style={{ color: col.textMuted, fontSize: 11.5 * scale, marginTop: 2 }}>
+                Stops floating background particles to save battery
+              </Text>
+            </View>
             <Switch
               value={prefs.reduceMotion}
               onValueChange={v => updatePref('reduceMotion', v)}
@@ -214,7 +219,12 @@ export default function PremiumPersonalizationScreen({ navigation }) {
             />
           </View>
           <View style={[s.toggleRow, { paddingVertical: pad - 1, paddingHorizontal: pad, borderBottomWidth: 0 }]}>
-            <Text style={[s.toggleLbl, { color: col.text, fontSize: 14.5 * scale }]}>Reduce Visual Effects</Text>
+            <View style={{ flex: 1, paddingRight: 12 }}>
+              <Text style={[s.toggleLbl, { color: col.text, fontSize: 14.5 * scale }]}>Reduce Visual Effects</Text>
+              <Text style={{ color: col.textMuted, fontSize: 11.5 * scale, marginTop: 2 }}>
+                Hides orbital lines &amp; glow for a faster, minimal UI
+              </Text>
+            </View>
             <Switch
               value={prefs.reduceEffects}
               onValueChange={v => updatePref('reduceEffects', v)}

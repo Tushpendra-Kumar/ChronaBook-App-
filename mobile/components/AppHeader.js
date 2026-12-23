@@ -10,9 +10,10 @@ import NavigationDrawer from './NavigationDrawer';
 
 export default function AppHeader({ navigation, title, isMain, back }) {
   useThemeVersion(); // Re-renders on accent/theme changes
-  const { isDark, colors } = useTheme();
+  const { isDark, colors, textScale } = useTheme();
   const { user, logout } = useContext(AuthContext);
   const iconColor = colors?.text || (isDark ? '#FFFFFF' : '#111216');
+  const titleAccentColor = colors?.accent || iconColor;
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [displayName, setDisplayName] = useState(user?.display_name || user?.full_name || '');
   const [dpUri, setDpUri] = useState(user?.photo || null);
@@ -71,9 +72,9 @@ export default function AppHeader({ navigation, title, isMain, back }) {
         )}
 
         <View style={s.titleContainer}>
-          <Text style={[s.headerTitle, { color: iconColor }]} numberOfLines={1}>{title}</Text>
+          <Text style={[s.headerTitle, { color: iconColor, fontSize: Math.round(17 * (textScale || 1) * 2) / 2 }]} numberOfLines={1}>{title}</Text>
           {(isMain || title === 'Home' || title === 'Premium' || title === 'Profile' || title === 'My Profile') && (
-            <View style={[s.headerTitleAccent, { backgroundColor: iconColor }]} />
+            <View style={[s.headerTitleAccent, { backgroundColor: titleAccentColor }]} />
           )}
         </View>
 

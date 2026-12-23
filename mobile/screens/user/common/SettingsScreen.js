@@ -16,22 +16,30 @@ import SecurityFooter from '../../../components/SecurityFooter';
 import ParticleBackground from '../../../components/ParticleBackground';
 import BrandLogo from '../../../components/BrandLogo';
 
-const SectionTitle = ({ title, isDark }) => (
-  <Text style={[s.sectionTitle, isDark && { color: '#A1A1AA' }]}>{title}</Text>
-);
+const SectionTitle = ({ title, isDark }) => {
+  const { textScale = 1 } = useTheme();
+  return (
+    <Text style={[s.sectionTitle, isDark && { color: '#A1A1AA' }, { fontSize: Math.round(11 * textScale * 2) / 2 }]}>{title}</Text>
+  );
+};
 
-const SettingRow = ({ icon: Icon, title, desc, onPress, isDark }) => (
-  <TouchableOpacity style={s.row} onPress={onPress} activeOpacity={0.7}>
-    <View style={[s.iconWrap, isDark && { backgroundColor: '#1F1F26' }]}>
-      <Icon size={20} color={isDark ? '#FFFFFF' : '#111216'} />
-    </View>
-    <View style={s.rowContent}>
-      <Text style={[s.rowTitle, isDark && { color: '#FFFFFF' }]}>{title}</Text>
-      {desc ? <Text style={[s.rowDesc, isDark && { color: '#A1A1AA' }]}>{desc}</Text> : null}
-    </View>
-    <ChevronRight size={18} color={isDark ? '#71717A' : '#9CA3AF'} />
-  </TouchableOpacity>
-);
+const SettingRow = ({ icon: Icon, title, desc, onPress, isDark }) => {
+  const { colors, textScale = 1, densityPad = 14, prefs } = useTheme();
+  const isColoredAccent = (prefs?.accent || 'Monochrome') !== 'Monochrome';
+  const accent = colors?.accent || (isDark ? '#FFFFFF' : '#111216');
+  return (
+    <TouchableOpacity style={[s.row, { paddingVertical: densityPad + 1 }]} onPress={onPress} activeOpacity={0.7}>
+      <View style={[s.iconWrap, isDark && { backgroundColor: '#1F1F26' }, isColoredAccent && { backgroundColor: accent + '1A' }]}>
+        <Icon size={20} color={isColoredAccent ? accent : (isDark ? '#FFFFFF' : '#111216')} />
+      </View>
+      <View style={s.rowContent}>
+        <Text style={[s.rowTitle, isDark && { color: '#FFFFFF' }, { fontSize: Math.round(15 * textScale * 2) / 2 }]}>{title}</Text>
+        {desc ? <Text style={[s.rowDesc, isDark && { color: '#A1A1AA' }, { fontSize: Math.round(12.5 * textScale * 2) / 2 }]}>{desc}</Text> : null}
+      </View>
+      <ChevronRight size={18} color={isDark ? '#71717A' : '#9CA3AF'} />
+    </TouchableOpacity>
+  );
+};
 
 const SettingToggle = ({ title, desc, value, onValueChange }) => (
   <View style={s.row}>
@@ -50,20 +58,25 @@ const SettingToggle = ({ title, desc, value, onValueChange }) => (
 
 const AUTO_REMINDER_TIMINGS = ['1w', '24h', '1h'];
 
-const ReminderSettingRow = ({ title, desc, value, onValueChange, isDark }) => (
-  <View style={s.row}>
-    <View style={s.rowContent}>
-      <Text style={[s.rowTitle, isDark && { color: '#FFFFFF' }]}>{title}</Text>
-      {desc ? <Text style={[s.rowDesc, isDark && { color: '#A1A1AA' }]}>{desc}</Text> : null}
+const ReminderSettingRow = ({ title, desc, value, onValueChange, isDark }) => {
+  const { colors, textScale = 1, densityPad = 14, prefs } = useTheme();
+  const isColoredAccent = (prefs?.accent || 'Monochrome') !== 'Monochrome';
+  const accent = colors?.accent || (isDark ? '#FFFFFF' : '#111216');
+  return (
+    <View style={[s.row, { paddingVertical: densityPad + 1 }]}>
+      <View style={s.rowContent}>
+        <Text style={[s.rowTitle, isDark && { color: '#FFFFFF' }, { fontSize: Math.round(15 * textScale * 2) / 2 }]}>{title}</Text>
+        {desc ? <Text style={[s.rowDesc, isDark && { color: '#A1A1AA' }, { fontSize: Math.round(12.5 * textScale * 2) / 2 }]}>{desc}</Text> : null}
+      </View>
+      <Switch
+        value={value}
+        onValueChange={onValueChange}
+        trackColor={{ false: isDark ? '#3F3F46' : '#D1D5DB', true: accent }}
+        thumbColor={isDark && value && !isColoredAccent ? '#111216' : '#FFFFFF'}
+      />
     </View>
-    <Switch
-      value={value}
-      onValueChange={onValueChange}
-      trackColor={{ false: isDark ? '#3F3F46' : '#D1D5DB', true: isDark ? '#FFFFFF' : '#111216' }}
-      thumbColor={isDark && value ? '#111216' : '#FFFFFF'}
-    />
-  </View>
-);
+  );
+};
 
 const Divider = ({ full = false, isDark = false }) => <View style={[s.divider, full && { marginLeft: 16 }, isDark && { backgroundColor: '#27272A' }]} />;
 

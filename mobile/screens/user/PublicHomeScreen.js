@@ -62,8 +62,13 @@ export default function PublicHomeScreen({ navigation }) {
   const isDark = Boolean(themeCtx?.isDark);
   const prefs = themeCtx?.prefs;
   const isCompactHome = prefs?.homeView === 'Compact';
-  const textScale = C.__textScale ?? 1.0;
-  const densityScale = C.__density ?? 1.0;
+  const textScale = themeCtx?.textScale ?? 1.0;
+  const density = prefs?.density || 'Comfortable';
+  const densityScale = density === 'Compact' ? 0.78 : density === 'Spacious' ? 1.24 : 1.0;
+  const accentName = prefs?.accent || 'Monochrome';
+  const isColoredAccent = accentName !== 'Monochrome';
+  const accent = themeCtx?.colors?.accent || (isDark ? '#FFFFFF' : '#111216');
+  const onAccent = themeCtx?.colors?.onAccent || (isDark ? '#111216' : '#FFFFFF');
 
   const tBg = isDark ? '#09090B' : '#F5F5F7';
   const tCard = isDark ? '#141418' : '#FFFFFF';
@@ -137,9 +142,9 @@ export default function PublicHomeScreen({ navigation }) {
             textColor={tText}
           />
           <View style={{ flex: 1, marginLeft: 14 }}>
-            <Text style={[s.greeting, { color: tMuted }]}>{getGreeting()}</Text>
+            <Text style={[s.greeting, { color: tMuted, fontSize: Math.round(11.5 * textScale * 2) / 2 }]}>{getGreeting()}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-              <Text style={[s.name, { color: tText }]} numberOfLines={1}>{name}</Text>
+              <Text style={[s.name, { color: tText, fontSize: Math.round(22 * textScale * 2) / 2 }]} numberOfLines={1}>{name}</Text>
               {Boolean(user?.is_premium) && (
                 <View style={s.proNameBadge}>
                   <Award size={12} color="#FFFFFF" strokeWidth={2.4} />
@@ -147,30 +152,36 @@ export default function PublicHomeScreen({ navigation }) {
                 </View>
               )}
             </View>
-            <Text style={[s.sub, { color: tMuted }]}>@{((user?.user_id || 'user').includes('privaterelay') || (user?.user_id || '').includes('@')) ? ((user?.full_name || user?.user_id || 'user').toLowerCase().replace(/[^a-z0-9]/g, '')) : (user?.user_id || 'user').replace(/^@+/, '')}</Text>
+            <Text style={[s.sub, { color: tMuted, fontSize: Math.round(12.5 * textScale * 2) / 2 }]}>@{((user?.user_id || 'user').includes('privaterelay') || (user?.user_id || '').includes('@')) ? ((user?.full_name || user?.user_id || 'user').toLowerCase().replace(/[^a-z0-9]/g, '')) : (user?.user_id || 'user').replace(/^@+/, '')}</Text>
           </View>
         </View>
 
-        {/* Khata is always accessible to public users — Apple Obsidian Hero Card */}
+        {/* Khata is always accessible to public users — Apple Obsidian / Accent Hero Card */}
         <TouchableOpacity
-          style={[s.khataCard, isDark && { backgroundColor: '#141418', borderWidth: 1, borderColor: '#27272A' }]}
+          style={[
+            s.khataCard,
+            isColoredAccent
+              ? { backgroundColor: accent, borderWidth: 0 }
+              : (isDark && { backgroundColor: '#141418', borderWidth: 1, borderColor: '#27272A' }),
+            { paddingVertical: Math.round(18 * densityScale) },
+          ]}
           onPress={() => navigation.navigate('KhataBook')}
           activeOpacity={0.85}
         >
-          <View style={s.khataIconWrap}>
+          <View style={[s.khataIconWrap, isColoredAccent && { backgroundColor: 'rgba(255,255,255,0.22)' }]}>
             <BookOpen size={26} color="#FFFFFF" strokeWidth={2.0} />
           </View>
           <View style={s.khataContent}>
-            <Text style={s.khataTitle}>Khata Book</Text>
-            <Text style={s.khataSub}>Personal Ledger & Transactions</Text>
+            <Text style={[s.khataTitle, { fontSize: Math.round(19 * textScale * 2) / 2 }]}>Khata Book</Text>
+            <Text style={[s.khataSub, isColoredAccent && { color: 'rgba(255,255,255,0.88)' }, { fontSize: Math.round(13 * textScale * 2) / 2 }]}>Personal Ledger & Transactions</Text>
           </View>
           <View style={s.khataArrowBadge}>
-            <ChevronRight size={18} color="#111216" strokeWidth={2.6} />
+            <ChevronRight size={18} color={isColoredAccent ? accent : '#111216'} strokeWidth={2.6} />
           </View>
         </TouchableOpacity>
 
-        <View style={[s.searchContainer, { backgroundColor: tCard, borderColor: isSearchFocused ? tText : tBorder }, isSearchFocused && s.searchContainerFocused]}>
-          <Search size={18} color={isSearchFocused ? tText : tMuted} />
+        <View style={[s.searchContainer, { backgroundColor: tCard, borderColor: isSearchFocused ? accent : tBorder }, isSearchFocused && { borderColor: accent }]}>
+          <Search size={18} color={isSearchFocused ? accent : tMuted} />
           <TextInput
             style={[s.searchInput, { color: tText }]}
             placeholder="Search your stuff..."

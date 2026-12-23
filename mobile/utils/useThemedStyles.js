@@ -1,9 +1,11 @@
 /**
  * useThemedStyles.js
- * Automatic Apple Monochrome Light <-> Dark Mode style adapter.
- * - Light mode: returns the original StyleSheet untouched (zero overhead).
- * - Dark mode: maps light backgrounds/borders/text to crisp dark tokens
- *   while preserving semantic accent colors (green/red/blue/orange).
+ * Central Apple-style Theme + Personalization Engine.
+ * Applies ALL Premium Personalization settings globally across 50+ screens:
+ *  - Appearance: Light <-> Dark (System Default aware)
+ *  - Accent Color: Monochrome / Blue / Green / Purple / Red
+ *  - Text Size: Small (0.92x) / Medium (1.0x) / Large (1.12x)
+ *  - Display Density: Compact (0.76x) / Comfortable (1.0x) / Spacious (1.26x)
  */
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
@@ -53,6 +55,8 @@ const BG_MAP = {
   '#eff6ff': 'rgba(37,99,235,0.18)',
   '#fff7ed': 'rgba(234,88,12,0.18)',
 };
+
+const PRIMARY_FILL_COLORS = new Set(['#111216', '#000000', '#000', '#1c1c1e']);
 
 const TEXT_MAP = {
   '#111216': '#FFFFFF',
@@ -110,49 +114,112 @@ const BORDER_KEYS = [
   'borderRightColor',
 ];
 
-const adaptStyle = (style) => {
+const scaleFont = (val, textScale) => {
+  if (typeof val !== 'number' || textScale === 1) return val;
+  return Math.max(9, Math.round(val * textScale * 2) / 2);
+};
+
+const isSmallSquareIcon = (style) =>
+  typeof style.width === 'number' &&
+  typeof style.height === 'number' &&
+  style.width === style.height &&
+  style.width <= 46;
+
+const isPrimaryButtonLike = (key, style) => {
+  if (style.flex === 1) return false;
+  const k = String(key || '').toLowerCase();
+  return (
+    k.includes('btn') ||
+    k.includes('button') ||
+    k.includes('fab') ||
+    k.includes('primary') ||
+    k.includes('save') ||
+    k.includes('submit') ||
+    k.includes('active') ||
+    k.includes('selected') ||
+    k.includes('add') ||
+    k.includes('create') ||
+    k.includes('hero')
+  );
+};
+
+const adaptStyle = (key, style, { isDark, textScale, densityScale, isColoredAccent, accent }) => {
   if (!style || typeof style !== 'object') return style;
   let next = null;
+  const ensure = () => {
+    if (!next) next = { ...style };
+    return next;
+  };
 
+  // 1. Light <-> Dark surface/text/border mapping
   if (style.backgroundColor) {
-    const mapped = BG_MAP[norm(style.backgroundColor)];
-    if (mapped) {
-      next = next || { ...style };
-      next.backgroundColor = mapped;
-      // Add subtle border to dark-elevated buttons/cards so they stand out on #09090B
-      if (mapped === '#23232A' && style.borderWidth === undefined) {
-        next.borderWidth = 1;
-        next.borderColor = '#3F3F46';
+    const bgNorm = norm(style.backgroundColor);
+    if (isColoredAccent && PRIMARY_FILL_COLORS.has(bgNorm) && isPrimaryButtonLike(key, style)) {
+      const target = ensure();
+      target.backgroundColor = accent;
+      if (style.borderWidth !== undefined && PRIMARY_FILL_COLORS.has(norm(style.borderColor))) {
+        target.borderColor = accent;
+      }
+    } else if (isDark) {
+      const mapped = BG_MAP[bgNorm];
+      if (mapped) {
+        const target = ensure();
+        target.backgroundColor = mapped;
+        if (mapped === '#23232A' && style.borderWidth === undefined) {
+          target.borderWidth = 1;
+          target.borderColor = '#3F3F46';
+        }
       }
     }
   }
 
-  if (style.color) {
+  if (isDark && style.color) {
     const mapped = TEXT_MAP[norm(style.color)];
     if (mapped) {
-      next = next || { ...style };
-      next.color = mapped;
+      ensure().color = mapped;
     }
   }
 
   for (const bk of BORDER_KEYS) {
     if (style[bk]) {
-      const mapped = BORDER_MAP[norm(style[bk])];
-      if (mapped) {
-        next = next || { ...style };
-        next[bk] = mapped;
+      const bNorm = norm(style[bk]);
+      if (isColoredAccent && PRIMARY_FILL_COLORS.has(bNorm) && isPrimaryButtonLike(key, style)) {
+        ensure()[bk] = accent;
+      } else if (isDark) {
+        const mapped = BORDER_MAP[bNorm];
+        if (mapped) {
+          ensure()[bk] = mapped;
+        }
       }
+    }
+  }
+
+  // 2. Global Text Size scaling (Small / Medium / Large)
+  if (typeof style.fontSize === 'number' && textScale !== 1) {
+    ensure().fontSize = scaleFont(style.fontSize, textScale);
+    if (typeof style.lineHeight === 'number') {
+      ensure().lineHeight = Math.round(style.lineHeight * textScale);
+    }
+  }
+
+  // 3. Global Display Density scaling (Compact / Comfortable / Spacious)
+  if (densityScale !== 1 && !isSmallSquareIcon(style) && style.position !== 'absolute') {
+    if (typeof style.padding === 'number' && style.padding >= 6) {
+      ensure().padding = Math.max(4, Math.round(style.padding * densityScale));
+    }
+    if (typeof style.paddingVertical === 'number' && style.paddingVertical >= 6) {
+      ensure().paddingVertical = Math.max(4, Math.round(style.paddingVertical * densityScale));
     }
   }
 
   return next || style;
 };
 
-const convertStyleSheet = (sheet) => {
+const convertStyleSheet = (sheet, opts) => {
   const flat = {};
   for (const key of Object.keys(sheet)) {
     const val = StyleSheet.flatten(sheet[key]);
-    flat[key] = adaptStyle(val);
+    flat[key] = adaptStyle(key, val, opts);
   }
   return flat;
 };
@@ -160,17 +227,46 @@ const convertStyleSheet = (sheet) => {
 export const useThemedStyles = (baseStyles) => {
   const theme = useTheme();
   const isDark = Boolean(theme?.isDark);
+  const textScale = theme?.textScale || 1;
+  const density = theme?.prefs?.density || 'Comfortable';
+  const densityScale = density === 'Compact' ? 0.78 : density === 'Spacious' ? 1.24 : 1;
+  const accentName = theme?.prefs?.accent || 'Monochrome';
+  const isColoredAccent = accentName !== 'Monochrome';
+  const accent = theme?.colors?.accent || (isDark ? '#FFFFFF' : '#111216');
+
   return useMemo(() => {
-    if (!isDark) return baseStyles;
-    return convertStyleSheet(baseStyles);
-  }, [baseStyles, isDark]);
+    if (!isDark && textScale === 1 && densityScale === 1 && !isColoredAccent) {
+      return baseStyles;
+    }
+    return convertStyleSheet(baseStyles, {
+      isDark,
+      textScale,
+      densityScale,
+      isColoredAccent,
+      accent,
+    });
+  }, [baseStyles, isDark, textScale, densityScale, isColoredAccent, accent]);
 };
 
 export const useDarkColors = () => {
   const theme = useTheme();
   const isDark = Boolean(theme?.isDark);
+  const textScale = theme?.textScale || 1;
+  const densityPad = theme?.densityPad || 14;
+  const accentName = theme?.prefs?.accent || 'Monochrome';
+  const isColoredAccent = accentName !== 'Monochrome';
+  const accent = theme?.colors?.accent || (isDark ? '#FFFFFF' : '#111216');
+  const onAccent = theme?.colors?.onAccent || (isDark ? '#111216' : '#FFFFFF');
+  const accentSoft = theme?.colors?.accentSoft || (isDark ? '#1F1F26' : '#F2F2F7');
+
   return {
     isDark,
+    textScale,
+    densityPad,
+    accent,
+    onAccent,
+    accentSoft,
+    isColoredAccent,
     bg: isDark ? '#09090B' : '#F5F5F7',
     card: isDark ? '#141418' : '#FFFFFF',
     surface: isDark ? '#1F1F26' : '#F2F2F7',
