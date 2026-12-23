@@ -166,7 +166,7 @@ export default function HelpCenterScreen({ navigation }) {
         {/* Header Banner */}
         <View style={s.badgeCard}>
           <View style={s.badgeHeader}>
-            <HelpCircle size={22} color="#111216" />
+            <HelpCircle size={22} color={dc.icon('#111216')} />
             <Text style={s.badgeTitle}>ChronaBook Help Center</Text>
           </View>
           <Text style={s.badgeSubtitle}>Find answers to security, backups, privacy, and app features</Text>
@@ -263,7 +263,7 @@ export default function HelpCenterScreen({ navigation }) {
                       >
                         <Text style={s.question}>{item.question}</Text>
                         {isExpanded ? (
-                          <ChevronUp size={18} color="#111216" />
+                          <ChevronUp size={18} color={dc.icon('#111216')} />
                         ) : (
                           <ChevronDown size={18} color="#6B7280" />
                         )}
@@ -288,7 +288,7 @@ export default function HelpCenterScreen({ navigation }) {
           activeOpacity={0.8}
         >
           <View style={s.contactIconWrapper}>
-            <MessageSquare size={20} color="#111216" />
+            <MessageSquare size={20} color={dc.icon('#111216')} />
           </View>
           <View style={s.contactTextWrapper}>
             <Text style={s.contactTitle}>Still need assistance?</Text>
