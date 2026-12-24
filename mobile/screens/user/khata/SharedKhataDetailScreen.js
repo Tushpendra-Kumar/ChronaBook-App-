@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useContext } from 'react';
 import {
-  View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput,
+  View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Image,
   Modal, SafeAreaView, KeyboardAvoidingView, Platform, Alert, ScrollView, ActivityIndicator
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import {
   Plus, X, Trash2, Edit3, CheckCircle2, ArrowUpRight, ArrowDownLeft,
-  Users, Calendar, Handshake
+  Users, Calendar, Handshake, Camera, Image as ImageIcon
 } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -19,6 +20,7 @@ import {
   addSharedEntry,
   updateSharedEntry,
   deleteSharedEntry,
+  getSharedEntryImage,
   computeSharedSummary,
   normalizeEmail,
 } from '../../../services/sharedKhataService';
@@ -52,6 +54,14 @@ export default function SharedKhataDetailScreen({ route }) {
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [date, setDate] = useState(getTodayDisplay());
+  const [imageData, setImageData] = useState(null);
+  const [removeExistingImg, setRemoveExistingImg] = useState(false);
+
+  // Full-screen Proof Preview
+  const [previewVisible, setPreviewVisible] = useState(false);
+  const [previewUri, setPreviewUri] = useState(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewTitle, setPreviewTitle] = useState('');
 
   useEffect(() => {
     setLoading(true);
@@ -80,6 +90,8 @@ export default function SharedKhataDetailScreen({ route }) {
     setAmount('');
     setNote('');
     setDate(getTodayDisplay());
+    setImageData(null);
+    setRemoveExistingImg(false);
     setModalVisible(true);
   };
 
@@ -90,7 +102,70 @@ export default function SharedKhataDetailScreen({ route }) {
     setAmount(String(entry.amount || ''));
     setNote(entry.note || '');
     setDate(entry.date ? toDisplayDate(entry.date) : getTodayDisplay());
+    setImageData(null);
+    setRemoveExistingImg(false);
     setModalVisible(true);
+  };
+
+  const pickProofImage = async (fromCamera = false) => {
+    try {
+      if (Platform.OS !== 'web') {
+        const perm = fromCamera
+          ? await ImagePicker.requestCameraPermissionsAsync()
+          : await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (perm.status !== 'granted') {
+          Alert.alert('Permission Required', `Please allow ${fromCamera ? 'Camera' : 'Gallery'} permission to attach a payment screenshot.`);
+          return;
+        }
+      }
+      const opts = {
+        mediaTypes: ['images'],
+        allowsEditing: false,
+        quality: 0.3,
+        base64: true,
+      };
+      const result = fromCamera
+        ? await ImagePicker.launchCameraAsync(opts)
+        : await ImagePicker.launchImageLibraryAsync(opts);
+
+      if (!result.canceled && result.assets && result.assets[0]) {
+        const asset = result.assets[0];
+        if (!asset.base64) {
+          Alert.alert('Image Error', 'Could not read image data. Please try another photo.');
+          return;
+        }
+        const dataUri = `data:image/jpeg;base64,${asset.base64}`;
+        if (dataUri.length > 440000) {
+          Alert.alert('Image Too Large', 'Please choose a smaller/cropped screenshot so it syncs fast for both users.');
+          return;
+        }
+        setImageData(dataUri);
+        setRemoveExistingImg(false);
+      }
+    } catch (e) {
+      Alert.alert('Could Not Open Picker', e?.message || 'Please try again.');
+    }
+  };
+
+  const openImagePreview = async (item) => {
+    setPreviewTitle(item.note || 'Payment Proof');
+    setPreviewUri(null);
+    setPreviewLoading(true);
+    setPreviewVisible(true);
+    try {
+      const uri = await getSharedEntryImage(khataId, item.id, myEmail);
+      if (!uri) {
+        setPreviewVisible(false);
+        Alert.alert('Not Found', 'Could not load the attached screenshot.');
+      } else {
+        setPreviewUri(uri);
+      }
+    } catch (e) {
+      setPreviewVisible(false);
+      Alert.alert('Error', e?.message || 'Could not load screenshot.');
+    } finally {
+      setPreviewLoading(false);
+    }
   };
 
   const handleSave = async () => {
@@ -110,13 +185,28 @@ export default function SharedKhataDetailScreen({ route }) {
         await updateSharedEntry(
           khataId,
           editingEntry.id,
-          { paidBy, amount: amt, splitType, note: note.trim(), date: isoDate },
+          {
+            paidBy,
+            amount: amt,
+            splitType,
+            note: note.trim(),
+            date: isoDate,
+            ...(imageData ? { imageData } : {}),
+            ...(removeExistingImg ? { removeImage: true } : {}),
+          },
           user
         );
       } else {
         await addSharedEntry(
           khataId,
-          { paidBy, amount: amt, splitType, note: note.trim(), date: isoDate },
+          {
+            paidBy,
+            amount: amt,
+            splitType,
+            note: note.trim(),
+            date: isoDate,
+            ...(imageData ? { imageData } : {}),
+          },
           user
         );
       }
@@ -213,6 +303,16 @@ export default function SharedKhataDetailScreen({ route }) {
               <Text style={s.typeBadgeText}>{badgeText}</Text>
             </View>
             <Text style={[s.impactText, { color: paidByMe ? '#16A34A' : '#DC2626' }]}>{impactText}</Text>
+            {Boolean(item.hasImage) && (
+              <TouchableOpacity
+                style={[s.imagePill, dc.isDark && { backgroundColor: '#1F1F26', borderColor: '#3F3F46' }]}
+                onPress={() => openImagePreview(item)}
+                activeOpacity={0.75}
+              >
+                <ImageIcon size={11} color={dc.icon('#111216')} />
+                <Text style={[s.imagePillText, dc.isDark && { color: '#FFFFFF' }]}>Image</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </View>
         <View style={s.entryActions}>
@@ -416,6 +516,51 @@ export default function SharedKhataDetailScreen({ route }) {
                 title="Select Expense Date"
               />
 
+              <Text style={s.label}>PAYMENT SCREENSHOT / BILL (OPTIONAL)</Text>
+              <View style={s.toggleRow}>
+                <TouchableOpacity
+                  style={[s.attachBtn, dc.isDark && { backgroundColor: '#1F1F26', borderColor: '#3F3F46' }]}
+                  onPress={() => pickProofImage(true)}
+                  activeOpacity={0.75}
+                >
+                  <Camera size={16} color={dc.icon('#111216')} />
+                  <Text style={[s.attachBtnTxt, dc.isDark && { color: '#FFFFFF' }]}>Camera</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[s.attachBtn, dc.isDark && { backgroundColor: '#1F1F26', borderColor: '#3F3F46' }]}
+                  onPress={() => pickProofImage(false)}
+                  activeOpacity={0.75}
+                >
+                  <ImageIcon size={16} color={dc.icon('#111216')} />
+                  <Text style={[s.attachBtnTxt, dc.isDark && { color: '#FFFFFF' }]}>Gallery</Text>
+                </TouchableOpacity>
+              </View>
+
+              {(imageData || (editingEntry?.hasImage && !removeExistingImg)) && (
+                <View style={s.proofPreviewRow}>
+                  {imageData ? (
+                    <Image source={{ uri: imageData }} style={s.proofThumb} resizeMode="cover" />
+                  ) : (
+                    <View style={[s.proofThumb, { alignItems: 'center', justifyContent: 'center', backgroundColor: dc.isDark ? '#1F1F26' : '#F2F2F7' }]}>
+                      <ImageIcon size={20} color={dc.icon('#111216')} />
+                    </View>
+                  )}
+                  <Text style={s.proofReadyText} numberOfLines={1}>
+                    {imageData ? 'Screenshot attached ✓' : 'Existing screenshot attached'}
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setImageData(null);
+                      if (editingEntry?.hasImage) setRemoveExistingImg(true);
+                    }}
+                    style={s.proofRemoveBtn}
+                  >
+                    <X size={14} color="#DC2626" />
+                    <Text style={s.proofRemoveTxt}>Remove</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+
               <TouchableOpacity
                 style={[s.saveBtn, dc.isDark && { backgroundColor: '#FFFFFF' }, saving && { opacity: 0.6 }]}
                 onPress={handleSave}
@@ -429,6 +574,31 @@ export default function SharedKhataDetailScreen({ route }) {
             </ScrollView>
           </View>
         </KeyboardAvoidingView>
+      </Modal>
+
+      {/* Full-Screen Payment Screenshot Preview */}
+      <Modal
+        visible={previewVisible}
+        animationType="fade"
+        transparent
+        statusBarTranslucent
+        onRequestClose={() => setPreviewVisible(false)}
+      >
+        <View style={s.previewOverlay}>
+          <View style={s.previewHeader}>
+            <Text style={s.previewHeaderTitle} numberOfLines={1}>{previewTitle}</Text>
+            <TouchableOpacity onPress={() => setPreviewVisible(false)} style={s.previewCloseBtn}>
+              <X size={20} color="#FFFFFF" />
+            </TouchableOpacity>
+          </View>
+          <View style={s.previewBody}>
+            {previewLoading ? (
+              <ActivityIndicator size="large" color="#FFFFFF" />
+            ) : previewUri ? (
+              <Image source={{ uri: previewUri }} style={s.previewFullImg} resizeMode="contain" />
+            ) : null}
+          </View>
+        </View>
       </Modal>
 
       {/* Delete Confirm */}
@@ -507,6 +677,40 @@ const baseStyles = StyleSheet.create({
   typeBadge: { backgroundColor: '#F2F2F7', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: '#E5E7EB' },
   typeBadgeText: { fontSize: 10.5, fontWeight: '700', color: '#6B7280' },
   impactText: { fontSize: 11.5, fontWeight: '700' },
+  imagePill: {
+    flexDirection: 'row', alignItems: 'center', gap: 4,
+    backgroundColor: '#F2F2F7', borderWidth: 1, borderColor: '#D1D5DB',
+    paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6,
+  },
+  imagePillText: { fontSize: 10.5, fontWeight: '700', color: '#111216' },
+  attachBtn: {
+    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
+    paddingVertical: 11, borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F5F5F7',
+  },
+  attachBtnTxt: { fontSize: 13.5, fontWeight: '700', color: '#111216' },
+  proofPreviewRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10,
+    backgroundColor: '#F5F5F7', borderRadius: 12, padding: 8, borderWidth: 1, borderColor: '#E5E7EB',
+  },
+  proofThumb: { width: 42, height: 42, borderRadius: 8 },
+  proofReadyText: { flex: 1, fontSize: 12.5, fontWeight: '700', color: '#16A34A' },
+  proofRemoveBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 3,
+    paddingHorizontal: 8, paddingVertical: 6, borderRadius: 8, backgroundColor: 'rgba(220,38,38,0.1)',
+  },
+  proofRemoveTxt: { fontSize: 11.5, fontWeight: '700', color: '#DC2626' },
+  previewOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.94)', justifyContent: 'center' },
+  previewHeader: {
+    position: 'absolute', top: 44, left: 16, right: 16, zIndex: 10,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+  },
+  previewHeaderTitle: { flex: 1, color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  previewCloseBtn: {
+    width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.18)',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  previewBody: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
+  previewFullImg: { width: '100%', height: '80%' },
   entryActions: { gap: 4 },
   miniBtn: { padding: 6 },
 

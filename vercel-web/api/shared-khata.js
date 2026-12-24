@@ -227,7 +227,12 @@ module.exports = async function handler(req, res) {
     // ── DECLINE / CANCEL invite ─────────────────────────────────────────────
     if (action === 'decline') {
       const entriesSnap = await khataRef.collection('entries').get();
-      await Promise.all(entriesSnap.docs.map((d) => d.ref.delete()));
+      await Promise.all(
+        entriesSnap.docs.map(async (d) => {
+          try { await db.collection('shared_khata_proofs').doc(`${khataId}_${d.id}`).delete(); } catch {}
+          await d.ref.delete();
+        })
+      );
       await khataRef.delete();
       return res.status(200).json({ success: true });
     }
@@ -240,6 +245,18 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ success: true, entries });
     }
 
+    // ── GET entry proof image (strict 2-member access) ──────────────────────
+    if (action === 'get_entry_image') {
+      const entryId = String(body.entryId || '').trim();
+      if (!entryId) return res.status(400).json({ success: false, message: 'entryId is required.' });
+      const proofSnap = await db.collection('shared_khata_proofs').doc(`${khataId}_${entryId}`).get();
+      if (!proofSnap.exists) {
+        return res.status(404).json({ success: false, message: 'No image attached to this entry.' });
+      }
+      const proofData = proofSnap.data() || {};
+      return res.status(200).json({ success: true, imageData: proofData.imageData || null });
+    }
+
     // ── ADD entry ───────────────────────────────────────────────────────────
     if (action === 'add_entry') {
       const amount = parseFloat(body.amount);
@@ -250,17 +267,29 @@ module.exports = async function handler(req, res) {
       if (!members.includes(paidBy)) {
         return res.status(400).json({ success: false, message: 'Invalid payer email.' });
       }
+      const rawImg = typeof body.imageData === 'string' ? body.imageData.trim() : '';
+      const hasValidImg = rawImg.startsWith('data:image/') && rawImg.length <= 450000;
       const entry = {
         paidBy,
         amount: Math.round(amount * 100) / 100,
         splitType: body.splitType || '50-50',
         note: String(body.note || '').trim(),
         date: body.date || new Date().toISOString().slice(0, 10),
+        hasImage: hasValidImg,
         createdBy: myEmail,
         createdAt: Date.now(),
         updatedAt: Date.now(),
       };
       const added = await khataRef.collection('entries').add(entry);
+      if (hasValidImg) {
+        await db.collection('shared_khata_proofs').doc(`${khataId}_${added.id}`).set({
+          khataId,
+          entryId: added.id,
+          imageData: rawImg,
+          uploadedBy: myEmail,
+          createdAt: Date.now(),
+        });
+      }
       await syncParentSummary(db, khataId);
       return res.status(200).json({ success: true, entry: { id: added.id, ...entry } });
     }
@@ -270,16 +299,33 @@ module.exports = async function handler(req, res) {
       const entryId = String(body.entryId || '').trim();
       if (!entryId) return res.status(400).json({ success: false, message: 'entryId is required.' });
       const patch = body.patch || {};
+      const proofRef = db.collection('shared_khata_proofs').doc(`${khataId}_${entryId}`);
+      const rawImg = typeof patch.imageData === 'string' ? patch.imageData.trim() : '';
+      const hasNewImg = rawImg.startsWith('data:image/') && rawImg.length <= 450000;
+
       const clean = {
         ...(patch.amount !== undefined ? { amount: Math.round((parseFloat(patch.amount) || 0) * 100) / 100 } : {}),
         ...(patch.paidBy && members.includes(norm(patch.paidBy)) ? { paidBy: norm(patch.paidBy) } : {}),
         ...(patch.splitType ? { splitType: patch.splitType } : {}),
         ...(patch.note !== undefined ? { note: String(patch.note || '').trim() } : {}),
         ...(patch.date ? { date: patch.date } : {}),
+        ...(patch.removeImage === true ? { hasImage: false } : {}),
+        ...(hasNewImg ? { hasImage: true } : {}),
         updatedBy: myEmail,
         updatedAt: Date.now(),
       };
       await khataRef.collection('entries').doc(entryId).update(clean);
+      if (patch.removeImage === true) {
+        try { await proofRef.delete(); } catch {}
+      } else if (hasNewImg) {
+        await proofRef.set({
+          khataId,
+          entryId,
+          imageData: rawImg,
+          uploadedBy: myEmail,
+          updatedAt: Date.now(),
+        });
+      }
       await syncParentSummary(db, khataId);
       return res.status(200).json({ success: true });
     }
@@ -288,6 +334,7 @@ module.exports = async function handler(req, res) {
     if (action === 'delete_entry') {
       const entryId = String(body.entryId || '').trim();
       if (!entryId) return res.status(400).json({ success: false, message: 'entryId is required.' });
+      try { await db.collection('shared_khata_proofs').doc(`${khataId}_${entryId}`).delete(); } catch {}
       await khataRef.collection('entries').doc(entryId).delete();
       await syncParentSummary(db, khataId);
       return res.status(200).json({ success: true });

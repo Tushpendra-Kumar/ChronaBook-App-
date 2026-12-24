@@ -167,7 +167,7 @@ export const listenSharedEntries = (khataId, myEmailRaw, onData, onError) => {
   };
 };
 
-export const addSharedEntry = async (khataId, { paidBy, amount, splitType, note, date }, myUser) => {
+export const addSharedEntry = async (khataId, { paidBy, amount, splitType, note, date, imageData }, myUser) => {
   const numAmt = parseFloat(amount);
   if (!numAmt || numAmt <= 0) throw new Error('Please enter a valid amount.');
   const myEmail = normalizeEmail(myUser?.email);
@@ -180,7 +180,18 @@ export const addSharedEntry = async (khataId, { paidBy, amount, splitType, note,
     splitType: splitType || '50-50',
     note: String(note || '').trim(),
     date: date || new Date().toISOString().slice(0, 10),
+    ...(imageData ? { imageData } : {}),
   });
+};
+
+export const getSharedEntryImage = async (khataId, entryId, myEmailRaw) => {
+  const res = await callApi({
+    action: 'get_entry_image',
+    email: normalizeEmail(myEmailRaw),
+    khataId,
+    entryId,
+  });
+  return res.imageData || null;
 };
 
 export const updateSharedEntry = async (khataId, entryId, patch, myUser) => {
