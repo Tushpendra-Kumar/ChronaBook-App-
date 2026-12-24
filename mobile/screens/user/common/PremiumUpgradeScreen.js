@@ -145,8 +145,20 @@ export default function PremiumUpgradeScreen({ navigation }) {
         return;
       }
       setCouponCode('');
-      await refreshEntitlement();
-      Alert.alert('🎉 Lifetime VIP Unlocked!', json.message || 'All Premium features & Pro Logo are now unlocked forever.');
+      // Immediately activate Pro state, Rainbow Crown DP, PRO badge, and Android Pro launcher icon
+      await activateLifetimePremium({
+        couponCode: cleanCode,
+        source: 'coupon',
+        tier: 'LIFETIME',
+        planKey: 'lifetime',
+        activatedAt: new Date().toISOString(),
+      });
+      await refreshEntitlement().catch(() => {});
+      Alert.alert(
+        '🎉 Lifetime VIP Unlocked!',
+        (json.message || 'All Premium features & Pro Logo are now unlocked forever.') +
+          '\n\nNote: Android refreshes the home-screen app icon in a few seconds (or after closing/minimizing the app).'
+      );
     } catch {
       Alert.alert('Network Error', 'Unable to verify coupon right now. Please check your internet connection.');
     } finally {

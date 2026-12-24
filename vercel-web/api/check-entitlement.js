@@ -50,7 +50,7 @@ module.exports = async function handler(req, res) {
 
     const nowMs = Date.now();
     const isRevoked = entData?.status === 'REVOKED_REFUNDED';
-    const isCouponLifetime = entData?.tier === 'LIFETIME' && entData?.expiresAt === null && entData?.source === 'coupon';
+    const isCouponLifetime = entData?.tier === 'LIFETIME' && (entData?.expiresAt === null || !entData?.expiresAt) && entData?.source === 'coupon';
     const rawExpiresAt = entData?.expiresAt || null;
     const expiresMs = rawExpiresAt ? new Date(rawExpiresAt).getTime() : null;
     const isExpired = Boolean(!isCouponLifetime && expiresMs && !Number.isNaN(expiresMs) && nowMs >= expiresMs);

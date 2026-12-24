@@ -37,11 +37,20 @@ class AppIconModule(reactContext: ReactApplicationContext) :
       val currentProState = pm.getComponentEnabledSetting(proAlias)
       val currentDefaultState = pm.getComponentEnabledSetting(defaultAlias)
 
-      if (currentProState != desiredProState) {
-        pm.setComponentEnabledSetting(proAlias, desiredProState, PackageManager.DONT_KILL_APP)
-      }
-      if (currentDefaultState != desiredDefaultState) {
-        pm.setComponentEnabledSetting(defaultAlias, desiredDefaultState, PackageManager.DONT_KILL_APP)
+      if (enablePro) {
+        if (currentProState != desiredProState) {
+          pm.setComponentEnabledSetting(proAlias, desiredProState, PackageManager.DONT_KILL_APP)
+        }
+        if (currentDefaultState != desiredDefaultState) {
+          pm.setComponentEnabledSetting(defaultAlias, desiredDefaultState, PackageManager.DONT_KILL_APP)
+        }
+      } else {
+        if (currentDefaultState != desiredDefaultState) {
+          pm.setComponentEnabledSetting(defaultAlias, desiredDefaultState, PackageManager.DONT_KILL_APP)
+        }
+        if (currentProState != desiredProState) {
+          pm.setComponentEnabledSetting(proAlias, desiredProState, PackageManager.DONT_KILL_APP)
+        }
       }
 
       promise.resolve(if (enablePro) "pro" else "default")

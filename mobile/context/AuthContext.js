@@ -63,6 +63,12 @@ export const AuthProvider = ({ children }) => {
     } catch {}
   }, []);
 
+  // Automatically keep the Android home-screen app logo in sync for BOTH Paid Pro & Coupon Lifetime VIP
+  useEffect(() => {
+    if (isLoading || !user) return;
+    syncLauncherIcon(Boolean(user.is_premium));
+  }, [isLoading, user?.is_premium, user?.email, syncLauncherIcon]);
+
   const syncEntitlementInBackground = useCallback(async (activeUser) => {
     if (!activeUser) return null;
     syncUserToCloud(activeUser);
@@ -136,6 +142,7 @@ export const AuthProvider = ({ children }) => {
             AsyncStorage.setItem('userData', JSON.stringify(parsedUser)).catch(() => {});
             setToken(storedToken);
             setUser(parsedUser);
+            syncLauncherIcon(Boolean(parsedUser.is_premium));
 
             // Async background sync: Firestore entitlement + Cashfree refund status
             syncEntitlementInBackground(parsedUser);
