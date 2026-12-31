@@ -10,7 +10,16 @@ import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
 import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as DocumentPicker from 'expo-document-picker';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystemRoot from 'expo-file-system';
+
+// Expo SDK 57 moves documentDirectory/copyAsync/getInfoAsync to expo-file-system/legacy
+let FileSystem = FileSystemRoot;
+try {
+  const LegacyFS = require('expo-file-system/legacy');
+  if (LegacyFS && (LegacyFS.documentDirectory || LegacyFS.copyAsync)) {
+    FileSystem = LegacyFS;
+  }
+} catch {}
 import {
   ChevronLeft, Plus, Search, X, Music, Star, ExternalLink,
   Edit3, Trash2, ChevronDown, Filter, ArrowUpDown, CheckCircle,
@@ -26,7 +35,8 @@ const { AudioPlayerModule } = NativeModules;
 // ── Storage Helpers ───────────────────────────────────────────────────────────
 const PLAYLISTS_KEY = (uid) => `tushu_music_playlists_${uid}`;
 const uuid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const MUSIC_DIR = FileSystem.documentDirectory ? `${FileSystem.documentDirectory}chronabook_music/` : null;
+const BASE_FS_DIR = FileSystem?.documentDirectory || FileSystem?.cacheDirectory || null;
+const MUSIC_DIR = BASE_FS_DIR ? `${BASE_FS_DIR}chronabook_music/` : null;
 
 const getPlaylists = async (uid) => {
   try { const d = await AsyncStorage.getItem(PLAYLISTS_KEY(uid)); return d ? JSON.parse(d) : []; }
@@ -93,9 +103,9 @@ const ensureMusicDir = async () => {
 };
 
 const SORT_OPTIONS = [
-  { key: 'newest', label: 'Recently Added' },
   { key: 'az', label: 'Name A–Z' },
   { key: 'za', label: 'Name Z–A' },
+  { key: 'newest', label: 'Recently Added' },
   { key: 'artist', label: 'Artist A–Z' },
 ];
 
@@ -207,6 +217,7 @@ const SongMetaModal = ({ visible, editing, onClose, onSave }) => {
 // ── Playlist Modal ────────────────────────────────────────────────────────────
 const PlaylistModal = ({ visible, onClose, playlists, songs, userId, onPlaylistsChange, onPlayPlaylist }) => {
   const pl = useThemedStyles(basePl);
+  const dc = useDarkColors();
   const [newName, setNewName] = useState('');
   const [activePl, setActivePl] = useState(null);
 
@@ -253,10 +264,10 @@ const PlaylistModal = ({ visible, onClose, playlists, songs, userId, onPlaylists
         <View style={pl.sheet}>
           <View style={pl.header}>
             <TouchableOpacity onPress={() => setActivePl(null)} style={{ opacity: activePl ? 1 : 0 }} disabled={!activePl}>
-              <ChevronLeft color="#111216" size={22} />
+              <ChevronLeft color={dc.icon('#111216')} size={22} />
             </TouchableOpacity>
             <Text style={pl.headerTitle}>{activePl ? activePl.name : 'My Playlists'}</Text>
-            <TouchableOpacity onPress={onClose}><X color="#111216" size={22} /></TouchableOpacity>
+            <TouchableOpacity onPress={onClose}><X color={dc.icon('#111216')} size={22} /></TouchableOpacity>
           </View>
 
           {!activePl ? (
@@ -279,7 +290,7 @@ const PlaylistModal = ({ visible, onClose, playlists, songs, userId, onPlaylists
                 <Text style={pl.emptyText}>No playlists yet. Create one above.</Text>
               ) : playlists.map(p => (
                 <TouchableOpacity key={p.id} style={pl.plCard} onPress={() => setActivePl(p)}>
-                  <View style={pl.plIconWrap}><List color="#111216" size={18} /></View>
+                  <View style={pl.plIconWrap}><List color={dc.icon('#111216')} size={18} /></View>
                   <View style={{ flex: 1 }}>
                     <Text style={pl.plName}>{p.name}</Text>
                     <Text style={pl.plCount}>{p.songIds.length} song{p.songIds.length !== 1 ? 's' : ''}</Text>
@@ -328,9 +339,10 @@ const PlaylistModal = ({ visible, onClose, playlists, songs, userId, onPlaylists
 };
 
 // ── Song Row ──────────────────────────────────────────────────────────────────
-const SongRow = ({ item, isActive, isPlaying, onPlay, onEdit, onDelete, onFavorite }) => {
+const SongRow = ({ item, isActive, isPlaying, onPlay, onEdit, onDelete, onFavorite, s, dc }) => {
   const isOffline = !!item.localUri;
   const canPlayInApp = isOffline || isDirectAudioURL(item.url);
+  const iconMain = isActive ? '#FFFFFF' : dc.icon('#111216');
 
   return (
     <TouchableOpacity
@@ -342,9 +354,9 @@ const SongRow = ({ item, isActive, isPlaying, onPlay, onEdit, onDelete, onFavori
         {isActive && isPlaying ? (
           <Pause color="#FFFFFF" size={17} fill="#FFFFFF" />
         ) : canPlayInApp ? (
-          <Play color={isActive ? '#FFFFFF' : '#111216'} size={17} fill={isActive ? '#FFFFFF' : '#111216'} style={{ marginLeft: 2 }} />
+          <Play color={iconMain} size={17} fill={iconMain} style={{ marginLeft: 2 }} />
         ) : (
-          <ExternalLink color={isActive ? '#FFFFFF' : '#111216'} size={16} />
+          <ExternalLink color={iconMain} size={16} />
         )}
       </View>
 
@@ -352,7 +364,7 @@ const SongRow = ({ item, isActive, isPlaying, onPlay, onEdit, onDelete, onFavori
         <Text style={[s.cardTitle, isActive && s.cardTitleActive]} numberOfLines={1}>{item.title}</Text>
         <View style={s.metaLine}>
           <View style={s.sourceBadge}>
-            {isOffline ? <HardDrive color="#16A34A" size={11} /> : <Globe color="#6B7280" size={11} />}
+            {isOffline ? <HardDrive color="#16A34A" size={11} /> : <Globe color={dc.muted} size={11} />}
             <Text style={[s.sourceBadgeText, isOffline && { color: '#16A34A' }]}>
               {isOffline ? 'Offline' : 'Online'}
             </Text>
@@ -364,10 +376,14 @@ const SongRow = ({ item, isActive, isPlaying, onPlay, onEdit, onDelete, onFavori
 
       <View style={s.rowActions}>
         <TouchableOpacity onPress={() => onFavorite(item)} style={s.miniAction}>
-          <Star color={item.favorite ? '#111216' : '#9CA3AF'} size={17} fill={item.favorite ? '#111216' : 'none'} />
+          <Star
+            color={item.favorite ? dc.icon('#111216') : dc.muted}
+            size={17}
+            fill={item.favorite ? dc.icon('#111216') : 'none'}
+          />
         </TouchableOpacity>
         <TouchableOpacity onPress={() => onEdit(item)} style={s.miniAction}>
-          <Edit3 color="#6B7280" size={16} />
+          <Edit3 color={dc.muted} size={16} />
         </TouchableOpacity>
         <TouchableOpacity onPress={() => onDelete(item)} style={s.miniAction}>
           <Trash2 color="#DC2626" size={16} />
@@ -393,7 +409,7 @@ export default function MyMusicAdvancedScreen({ navigation }) {
 
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('All');
-  const [sort, setSort] = useState('newest');
+  const [sort, setSort] = useState('az');
   const [showSort, setShowSort] = useState(false);
   const [showFilter, setShowFilter] = useState(false);
 
@@ -414,11 +430,13 @@ export default function MyMusicAdvancedScreen({ navigation }) {
   const webAudioRef = useRef(null);
   const currentSongRef = useRef(null);
   const queueRef = useRef([]);
+  const songsRef = useRef([]);
   const repeatRef = useRef(false);
   const shuffleRef = useRef(false);
 
   useEffect(() => { currentSongRef.current = currentSong; }, [currentSong]);
   useEffect(() => { queueRef.current = queue; }, [queue]);
+  useEffect(() => { songsRef.current = songs; }, [songs]);
   useEffect(() => { repeatRef.current = isRepeat; }, [isRepeat]);
   useEffect(() => { shuffleRef.current = isShuffle; }, [isShuffle]);
 
@@ -551,7 +569,7 @@ export default function MyMusicAdvancedScreen({ navigation }) {
   };
 
   const getPlayableList = () => {
-    const src = queueRef.current.length > 0 ? queueRef.current : songs;
+    const src = queueRef.current.length > 0 ? queueRef.current : songsRef.current;
     return src.filter(item => !!item.localUri || isDirectAudioURL(item.url));
   };
 
@@ -680,9 +698,9 @@ export default function MyMusicAdvancedScreen({ navigation }) {
     }
 
     switch (sort) {
-      case 'az': list.sort((a, b) => (a.title || '').localeCompare(b.title || '')); break;
-      case 'za': list.sort((a, b) => (b.title || '').localeCompare(a.title || '')); break;
-      case 'artist': list.sort((a, b) => (a.artist || '').localeCompare(b.artist || '')); break;
+      case 'az': list.sort((a, b) => (a.title || '').localeCompare(b.title || '', undefined, { numeric: true, sensitivity: 'base' })); break;
+      case 'za': list.sort((a, b) => (b.title || '').localeCompare(a.title || '', undefined, { numeric: true, sensitivity: 'base' })); break;
+      case 'artist': list.sort((a, b) => (a.artist || '').localeCompare(b.artist || '', undefined, { numeric: true, sensitivity: 'base' })); break;
       default: list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')); break;
     }
     return list;
@@ -750,10 +768,10 @@ export default function MyMusicAdvancedScreen({ navigation }) {
         <Text style={s.headerTitle}>My Music</Text>
         <View style={{ flexDirection: 'row', gap: 6 }}>
           <TouchableOpacity style={s.headerIconBtn} onPress={() => setPlaylistModal(true)}>
-            <List color="#111216" size={21} />
+            <List color={dc.icon('#111216')} size={21} />
           </TouchableOpacity>
           <TouchableOpacity style={s.headerIconBtn} onPress={handleImportOfflineSongs} disabled={importing}>
-            <FolderPlus color="#111216" size={22} />
+            <FolderPlus color={dc.icon('#111216')} size={22} />
           </TouchableOpacity>
         </View>
       </View>
@@ -775,7 +793,7 @@ export default function MyMusicAdvancedScreen({ navigation }) {
           onPress={() => { setEditing(null); setMetaModal(true); }}
           activeOpacity={0.8}
         >
-          <Globe color="#111216" size={16} />
+          <Globe color={dc.icon('#111216')} size={16} />
           <Text style={s.onlineBtnText}>Add Link</Text>
         </TouchableOpacity>
       </View>
@@ -800,14 +818,14 @@ export default function MyMusicAdvancedScreen({ navigation }) {
 
         <View style={s.controlRow}>
           <TouchableOpacity style={s.ctrlBtn} onPress={() => { setShowFilter(p => !p); setShowSort(false); }}>
-            <Filter color="#111216" size={13} />
+            <Filter color={dc.icon('#111216')} size={13} />
             <Text style={s.ctrlText}>{filter}</Text>
-            <ChevronDown color="#6B7280" size={11} />
+            <ChevronDown color={dc.muted} size={11} />
           </TouchableOpacity>
           <TouchableOpacity style={s.ctrlBtn} onPress={() => { setShowSort(p => !p); setShowFilter(false); }}>
-            <ArrowUpDown color="#111216" size={13} />
+            <ArrowUpDown color={dc.icon('#111216')} size={13} />
             <Text style={s.ctrlText}>{SORT_OPTIONS.find(o => o.key === sort)?.label}</Text>
-            <ChevronDown color="#6B7280" size={11} />
+            <ChevronDown color={dc.muted} size={11} />
           </TouchableOpacity>
           <Text style={s.countText}>{offlineCount} offline · {songs.length} total</Text>
         </View>
@@ -816,8 +834,8 @@ export default function MyMusicAdvancedScreen({ navigation }) {
           <View style={s.dropdown}>
             {FILTER_OPTIONS.map(opt => (
               <TouchableOpacity key={opt} style={s.dropOpt} onPress={() => { setFilter(opt); setShowFilter(false); }}>
-                <Text style={[s.dropText, filter === opt && { color: '#111216', fontWeight: '700' }]}>{opt}</Text>
-                {filter === opt && <CheckCircle color="#111216" size={14} />}
+                <Text style={[s.dropText, filter === opt && { color: dc.text, fontWeight: '700' }]}>{opt}</Text>
+                {filter === opt && <CheckCircle color={dc.icon('#111216')} size={14} />}
               </TouchableOpacity>
             ))}
           </View>
@@ -826,8 +844,8 @@ export default function MyMusicAdvancedScreen({ navigation }) {
           <View style={s.dropdown}>
             {SORT_OPTIONS.map(o => (
               <TouchableOpacity key={o.key} style={s.dropOpt} onPress={() => { setSort(o.key); setShowSort(false); }}>
-                <Text style={[s.dropText, sort === o.key && { color: '#111216', fontWeight: '700' }]}>{o.label}</Text>
-                {sort === o.key && <CheckCircle color="#111216" size={14} />}
+                <Text style={[s.dropText, sort === o.key && { color: dc.text, fontWeight: '700' }]}>{o.label}</Text>
+                {sort === o.key && <CheckCircle color={dc.icon('#111216')} size={14} />}
               </TouchableOpacity>
             ))}
           </View>
@@ -836,7 +854,7 @@ export default function MyMusicAdvancedScreen({ navigation }) {
 
       {/* SONG LIST */}
       {loading ? (
-        <View style={s.center}><ActivityIndicator color="#111216" size="large" /></View>
+        <View style={s.center}><ActivityIndicator color={dc.icon('#111216')} size="large" /></View>
       ) : songs.length === 0 ? (
         <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
           <View style={s.emptyWrap}>
@@ -875,6 +893,8 @@ export default function MyMusicAdvancedScreen({ navigation }) {
               onEdit={(song) => { setEditing(song); setMetaModal(true); }}
               onDelete={handleDelete}
               onFavorite={handleFavorite}
+              s={s}
+              dc={dc}
             />
           )}
           contentContainerStyle={[s.list, currentSong && { paddingBottom: 150 }]}
