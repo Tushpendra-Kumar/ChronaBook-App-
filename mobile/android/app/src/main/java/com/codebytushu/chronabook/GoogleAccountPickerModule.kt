@@ -8,12 +8,15 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
+import com.google.android.gms.auth.GoogleAuthUtil
+import com.google.android.gms.auth.UserRecoverableAuthException
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.CommonStatusCodes
+import android.accounts.Account
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -28,6 +31,8 @@ class GoogleAccountPickerModule(reactContext: ReactApplicationContext) :
 
     companion object {
         private const val REQUEST_CODE_SIGN_IN = 9001
+        private const val REQUEST_CODE_DRIVE_CONSENT = 9002
+        private const val DRIVE_SCOPE = "oauth2:https://www.googleapis.com/auth/drive.file"
         private const val FALLBACK_WEB_CLIENT_ID =
             "471101528252-b6ehgsr2asqsodb347mu1dsf9r4f2tnj.apps.googleusercontent.com"
         private const val FIREBASE_API_KEY =
@@ -37,6 +42,8 @@ class GoogleAccountPickerModule(reactContext: ReactApplicationContext) :
     }
 
     private var pendingPromise: Promise? = null
+    private var pendingDrivePromise: Promise? = null
+    private var pendingDriveEmail: String? = null
     private val networkExecutor = Executors.newSingleThreadExecutor()
 
     private val activityEventListener = object : BaseActivityEventListener() {
@@ -46,6 +53,18 @@ class GoogleAccountPickerModule(reactContext: ReactApplicationContext) :
             resultCode: Int,
             data: Intent?
         ) {
+            if (requestCode == REQUEST_CODE_DRIVE_CONSENT) {
+                val promise = pendingDrivePromise ?: return
+                val email = pendingDriveEmail
+                pendingDrivePromise = null
+                pendingDriveEmail = null
+                if (resultCode != Activity.RESULT_OK || email.isNullOrBlank()) {
+                    promise.reject("DRIVE_CANCELLED", "Google Drive permission was cancelled.")
+                    return
+                }
+                fetchDriveTokenAsync(email, promise, allowPrompt = false)
+                return
+            }
             if (requestCode != REQUEST_CODE_SIGN_IN) return
             val promise = pendingPromise ?: return
             pendingPromise = null
@@ -170,6 +189,46 @@ class GoogleAccountPickerModule(reactContext: ReactApplicationContext) :
             }
         } catch (e: Exception) {
             promise.reject("SIGN_OUT_FAILED", e.localizedMessage ?: "Unable to sign out of Google.")
+        }
+    }
+
+    @ReactMethod
+    fun getDriveAccessToken(email: String, promise: Promise) {
+        val cleanEmail = email.trim().lowercase()
+        if (cleanEmail.isBlank() || !cleanEmail.contains("@")) {
+            promise.reject("INVALID_EMAIL", "A valid signed-in Google email is required for Drive backup.")
+            return
+        }
+        fetchDriveTokenAsync(cleanEmail, promise, allowPrompt = true)
+    }
+
+    private fun fetchDriveTokenAsync(email: String, promise: Promise, allowPrompt: Boolean) {
+        networkExecutor.execute {
+            try {
+                val account = Account(email, "com.google")
+                val token = GoogleAuthUtil.getToken(reactApplicationContext, account, DRIVE_SCOPE)
+                promise.resolve(token)
+            } catch (e: UserRecoverableAuthException) {
+                val activity = reactApplicationContext.currentActivity
+                val consentIntent = e.intent
+                if (allowPrompt && activity != null && consentIntent != null) {
+                    pendingDrivePromise = promise
+                    pendingDriveEmail = email
+                    activity.runOnUiThread {
+                        try {
+                            activity.startActivityForResult(consentIntent, REQUEST_CODE_DRIVE_CONSENT)
+                        } catch (launchErr: Exception) {
+                            pendingDrivePromise = null
+                            pendingDriveEmail = null
+                            promise.reject("DRIVE_CONSENT_FAILED", launchErr.localizedMessage ?: "Could not open Google Drive permission dialog.")
+                        }
+                    }
+                } else {
+                    promise.reject("DRIVE_AUTH_REQUIRED", "Google Drive permission is required. Please allow access when prompted.")
+                }
+            } catch (e: Exception) {
+                promise.reject("DRIVE_TOKEN_ERROR", e.localizedMessage ?: "Could not get Google Drive access token.")
+            }
         }
     }
 

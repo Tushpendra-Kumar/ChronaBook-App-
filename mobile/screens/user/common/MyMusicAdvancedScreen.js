@@ -26,11 +26,12 @@ import {
   Edit3, Trash2, ChevronDown, Filter, ArrowUpDown, CheckCircle,
   List, ChevronRight, Play, Pause, SkipBack, SkipForward,
   Repeat, Shuffle, FolderPlus, Globe, HardDrive, Upload,
-  CheckSquare, Square
+  CheckSquare, Square, Cloud
 } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
 import SecurityFooter from '../../../components/SecurityFooter';
 import { getMusic, addMusic, updateMusic, deleteMusic } from '../../../services/personalDataService';
+import { backupMusicToDrive, restoreMusicFromDrive } from '../../../services/googleDriveMusicService';
 
 const { AudioPlayerModule } = NativeModules;
 
@@ -600,6 +601,9 @@ export default function MyMusicAdvancedScreen({ navigation }) {
   const [editing, setEditing] = useState(null);
   const [playlistModal, setPlaylistModal] = useState(false);
   const [fullPlayerVisible, setFullPlayerVisible] = useState(false);
+  const [driveModalVisible, setDriveModalVisible] = useState(false);
+  const [driveBusy, setDriveBusy] = useState(false);
+  const [driveStatus, setDriveStatus] = useState('');
 
   // Audio player state
   const [queue, setQueue] = useState([]);
@@ -1011,6 +1015,46 @@ export default function MyMusicAdvancedScreen({ navigation }) {
     if (plSongs.length > 0) playSong(plSongs[0], plSongs);
   };
 
+  const handleDriveBackup = async () => {
+    if (driveBusy) return;
+    setDriveBusy(true);
+    setDriveStatus('Starting backup...');
+    try {
+      const res = await backupMusicToDrive(user, songs, (msg) => setDriveStatus(msg));
+      await load();
+      setDriveStatus('');
+      setDriveBusy(false);
+      Alert.alert(
+        'Backup Complete',
+        `Uploaded ${res.uploadedCount} new song(s) to your Google Drive (ChronaBook_Music folder).\nAlready synced: ${res.skippedCount}.`
+      );
+    } catch (e) {
+      setDriveStatus('');
+      setDriveBusy(false);
+      Alert.alert('Google Drive Backup', e?.message || 'Backup could not be completed.');
+    }
+  };
+
+  const handleDriveRestore = async () => {
+    if (driveBusy) return;
+    setDriveBusy(true);
+    setDriveStatus('Checking Google Drive...');
+    try {
+      const res = await restoreMusicFromDrive(user, songs, (msg) => setDriveStatus(msg));
+      await load();
+      setDriveStatus('');
+      setDriveBusy(false);
+      Alert.alert(
+        'Restore Complete',
+        res.message || `Restored ${res.restoredCount} song(s) from your Google Drive to this phone!`
+      );
+    } catch (e) {
+      setDriveStatus('');
+      setDriveBusy(false);
+      Alert.alert('Google Drive Restore', e?.message || 'Restore could not be completed.');
+    }
+  };
+
   const progressPct = durationMs > 0 ? Math.min(100, (positionMs / durationMs) * 100) : 0;
   const currentQueueIdx = Math.max(0, queue.findIndex(x => x.id === currentSong?.id));
 
@@ -1030,9 +1074,15 @@ export default function MyMusicAdvancedScreen({ navigation }) {
           </>
         ) : (
           <>
-            <View style={{ width: 64 }} />
+            <View style={{ width: 92 }} />
             <Text style={s.headerTitle}>My Music</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <TouchableOpacity
+                style={s.headerIconBtn}
+                onPress={() => { closeMenus(); setDriveModalVisible(true); }}
+              >
+                <Cloud color={dc.icon('#111216')} size={21} />
+              </TouchableOpacity>
               {songs.length > 0 && (
                 <TouchableOpacity
                   style={s.headerIconBtn}
@@ -1303,6 +1353,51 @@ export default function MyMusicAdvancedScreen({ navigation }) {
         onPlaylistsChange={setPlaylists}
         onPlayPlaylist={handlePlayPlaylist}
       />
+
+      {/* Google Drive Cloud Sync Modal */}
+      <Modal
+        visible={driveModalVisible}
+        animationType="fade"
+        transparent
+        statusBarTranslucent
+        onRequestClose={() => !driveBusy && setDriveModalVisible(false)}
+      >
+        <View style={s.driveOverlay}>
+          <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={() => !driveBusy && setDriveModalVisible(false)} />
+          <View style={s.driveCard}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Cloud color={dc.icon('#111216')} size={22} />
+                <Text style={s.driveTitle}>Google Drive Sync</Text>
+              </View>
+              <TouchableOpacity onPress={() => !driveBusy && setDriveModalVisible(false)}>
+                <X color={dc.icon('#111216')} size={20} />
+              </TouchableOpacity>
+            </View>
+            <Text style={s.driveSub}>
+              Save your offline MP3 songs privately in your own 15 GB Google Drive ({user?.email || 'signed-in Gmail'}) — folder: ChronaBook_Music. Restore them on any phone anytime!
+            </Text>
+
+            {driveBusy ? (
+              <View style={{ alignItems: 'center', paddingVertical: 18, gap: 10 }}>
+                <ActivityIndicator color={dc.icon('#111216')} size="large" />
+                <Text style={s.driveStatus}>{driveStatus || 'Syncing with Google Drive...'}</Text>
+              </View>
+            ) : (
+              <View style={{ gap: 10, marginTop: 14 }}>
+                <TouchableOpacity style={s.drivePrimaryBtn} onPress={handleDriveBackup} activeOpacity={0.85}>
+                  <Upload color="#FFFFFF" size={17} />
+                  <Text style={s.drivePrimaryBtnText}>Backup to Google Drive ({offlineCount} MP3)</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={s.driveSecondaryBtn} onPress={handleDriveRestore} activeOpacity={0.85}>
+                  <HardDrive color={dc.icon('#111216')} size={17} />
+                  <Text style={s.driveSecondaryBtnText}>Restore / Download from Drive</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -1457,6 +1552,22 @@ const baseStyles = StyleSheet.create({
   playerControls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' },
   ctrlIconBtn: { padding: 8 },
   mainPlayBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#FFFFFF', justifyContent: 'center', alignItems: 'center' },
+
+  driveOverlay: { flex: 1, backgroundColor: 'rgba(17,18,22,0.58)', justifyContent: 'center', padding: 22 },
+  driveCard: { backgroundColor: '#FFFFFF', borderRadius: 20, padding: 20, borderWidth: 1, borderColor: '#E5E7EB' },
+  driveTitle: { fontSize: 17.5, fontWeight: '800', color: '#111216' },
+  driveSub: { fontSize: 13, color: '#6B7280', lineHeight: 19 },
+  driveStatus: { fontSize: 13, fontWeight: '600', color: '#111216', textAlign: 'center' },
+  drivePrimaryBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    backgroundColor: '#111216', borderRadius: 13, paddingVertical: 14,
+  },
+  drivePrimaryBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+  driveSecondaryBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    backgroundColor: '#F2F2F7', borderRadius: 13, borderWidth: 1, borderColor: '#E5E7EB', paddingVertical: 14,
+  },
+  driveSecondaryBtnText: { color: '#111216', fontSize: 14, fontWeight: '700' },
 });
 
 const baseFm = StyleSheet.create({
