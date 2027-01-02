@@ -1,7 +1,7 @@
 import { Alert, Linking, Platform, NativeModules, NativeEventEmitter } from 'react-native';
 
-export const CURRENT_VERSION = '0.0.88';
-export const BUILD_NUMBER = 101;
+export const CURRENT_VERSION = '0.0.89';
+export const BUILD_NUMBER = 102;
 
 const MANIFEST_URL = 'https://raw.githubusercontent.com/Tushpendra-Kumar/ChronaBook-App-/main/app-manifest.json';
 const RELEASE_MANIFEST_URL = 'https://github.com/Tushpendra-Kumar/ChronaBook-App-/releases/latest/download/app-manifest.json';

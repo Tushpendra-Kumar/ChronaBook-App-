@@ -3,7 +3,7 @@ import {
   View, Text, StyleSheet, TouchableOpacity, SafeAreaView,
   TextInput, Modal, ActivityIndicator, Alert, Platform,
   Linking, FlatList, KeyboardAvoidingView, ScrollView,
-  StatusBar, NativeModules, DeviceEventEmitter
+  StatusBar, NativeModules, DeviceEventEmitter, PanResponder
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemedStyles, useDarkColors } from '../../../utils/useThemedStyles';
@@ -433,6 +433,93 @@ const SongRow = ({
   );
 };
 
+// ── Draggable Scrubbing SeekBar (Tap + Hold & Drag like Apple Music) ─────────
+const SeekBar = ({
+  progressPct,
+  onSeekRatio,
+  onScrubRatio,
+  trackColor = 'rgba(255,255,255,0.22)',
+  fillColor = '#FFFFFF',
+  thumbColor = '#FFFFFF',
+  height = 5,
+  thumbSize = 13,
+  containerStyle,
+}) => {
+  const widthRef = useRef(0);
+  const [dragging, setDragging] = useState(false);
+  const [dragPct, setDragPct] = useState(0);
+  const onSeekRef = useRef(onSeekRatio);
+  const onScrubRef = useRef(onScrubRatio);
+  onSeekRef.current = onSeekRatio;
+  onScrubRef.current = onScrubRatio;
+
+  const getRatio = (x) => {
+    if (!widthRef.current || widthRef.current <= 0) return 0;
+    return Math.max(0, Math.min(1, x / widthRef.current));
+  };
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: (evt) => {
+        const r = getRatio(evt.nativeEvent.locationX);
+        setDragging(true);
+        setDragPct(r * 100);
+        onScrubRef.current?.(r);
+      },
+      onPanResponderMove: (evt) => {
+        const r = getRatio(evt.nativeEvent.locationX);
+        setDragPct(r * 100);
+        onScrubRef.current?.(r);
+      },
+      onPanResponderRelease: (evt) => {
+        const r = getRatio(evt.nativeEvent.locationX);
+        setDragging(false);
+        onSeekRef.current?.(r);
+      },
+      onPanResponderTerminate: (evt) => {
+        const r = getRatio(evt.nativeEvent.locationX);
+        setDragging(false);
+        onSeekRef.current?.(r);
+      },
+    })
+  ).current;
+
+  const shownPct = dragging ? dragPct : Math.max(0, Math.min(100, progressPct || 0));
+  const activeThumb = dragging ? thumbSize + 4 : thumbSize;
+
+  return (
+    <View
+      style={[{ paddingVertical: 10, justifyContent: 'center' }, containerStyle]}
+      onLayout={(e) => { widthRef.current = e.nativeEvent.layout.width; }}
+      {...panResponder.panHandlers}
+    >
+      <View style={{ height, borderRadius: height / 2, backgroundColor: trackColor, justifyContent: 'center' }}>
+        <View style={{ height, width: `${shownPct}%`, borderRadius: height / 2, backgroundColor: fillColor }} />
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            left: `${shownPct}%`,
+            marginLeft: -(activeThumb / 2),
+            width: activeThumb,
+            height: activeThumb,
+            borderRadius: activeThumb / 2,
+            backgroundColor: thumbColor,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 1 },
+            shadowOpacity: 0.35,
+            shadowRadius: 3,
+            elevation: 3,
+          }}
+        />
+      </View>
+    </View>
+  );
+};
+
 // ── Apple Music–Style Full-Screen Now Playing Modal ───────────────────────────
 const FullPlayerModal = ({
   visible,
@@ -459,8 +546,11 @@ const FullPlayerModal = ({
   const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
   const [fullBarWidth, setFullBarWidth] = useState(280);
 
+  const [scrubMs, setScrubMs] = useState(null);
+
   if (!song) return null;
-  const pct = durationMs > 0 ? Math.min(100, (positionMs / durationMs) * 100) : 0;
+  const shownMs = scrubMs !== null ? scrubMs : positionMs;
+  const pct = durationMs > 0 ? Math.min(100, (shownMs / durationMs) * 100) : 0;
   const bg = dc.isDark ? '#0B0B0F' : '#FFFFFF';
   const artBg = dc.isDark ? '#191922' : '#111216';
   const textMain = dc.isDark ? '#FFFFFF' : '#111216';
@@ -521,25 +611,23 @@ const FullPlayerModal = ({
           </TouchableOpacity>
         </View>
 
-        {/* Seek Bar */}
+        {/* Seek Bar (Tap + Hold & Drag) */}
         <View style={fp.progressSection}>
-          <TouchableOpacity
-            activeOpacity={0.95}
-            style={fp.seekTouch}
-            onLayout={e => setFullBarWidth(e.nativeEvent.layout.width)}
-            onPress={evt => {
-              if (!fullBarWidth) return;
-              const ratio = Math.max(0, Math.min(1, evt.nativeEvent.locationX / fullBarWidth));
+          <SeekBar
+            progressPct={pct}
+            trackColor={trackBg}
+            fillColor={fillBg}
+            thumbColor={fillBg}
+            height={5}
+            thumbSize={14}
+            onScrubRatio={(ratio) => setScrubMs(durationMs > 0 ? ratio * durationMs : null)}
+            onSeekRatio={(ratio) => {
+              setScrubMs(null);
               onSeekToRatio(ratio);
             }}
-          >
-            <View style={[fp.track, { backgroundColor: trackBg }]}>
-              <View style={[fp.fill, { width: `${pct}%`, backgroundColor: fillBg }]} />
-              <View style={[fp.thumb, { left: `${pct}%`, backgroundColor: fillBg }]} />
-            </View>
-          </TouchableOpacity>
+          />
           <View style={fp.timeRow}>
-            <Text style={[fp.timeTxt, { color: textMuted }]}>{formatTime(positionMs)}</Text>
+            <Text style={[fp.timeTxt, { color: textMuted }]}>{formatTime(shownMs)}</Text>
             <Text style={[fp.timeTxt, { color: textMuted }]}>{formatTime(durationMs)}</Text>
           </View>
         </View>
@@ -1265,40 +1353,46 @@ export default function MyMusicAdvancedScreen({ navigation }) {
 
       {/* NOW PLAYING MINI-PLAYER BAR (Tap title to open Apple Music Full-Screen!) */}
       {currentSong && !selectMode && (
-        <View style={s.playerBar}>
+        <View style={[s.playerBar, { backgroundColor: '#111216', borderColor: '#27272A', borderWidth: dc.isDark ? 1 : 0 }]}>
           <TouchableOpacity
             style={s.playerTop}
             activeOpacity={0.85}
             onPress={() => { closeMenus(); setFullPlayerVisible(true); }}
           >
             <View style={{ flex: 1, marginRight: 10 }}>
-              <Text style={s.playerTitle} numberOfLines={1}>{displayTitle(currentSong.title)}</Text>
-              <Text style={s.playerSub} numberOfLines={1}>
+              <Text style={[s.playerTitle, { color: '#FFFFFF' }]} numberOfLines={1}>{displayTitle(currentSong.title)}</Text>
+              <Text style={[s.playerSub, { color: '#A1A1AA' }]} numberOfLines={1}>
                 {currentSong.localUri ? 'Offline MP3' : 'Online Stream'} · {formatTime(positionMs)} / {formatTime(durationMs)} · Tap for full screen
               </Text>
             </View>
             <TouchableOpacity onPress={async () => { await stopPlayback(); setCurrentSong(null); }} style={{ padding: 4 }}>
-              <X color="#9CA3AF" size={18} />
+              <X color="#A1A1AA" size={18} />
             </TouchableOpacity>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            activeOpacity={0.9}
-            style={s.progressTrack}
-            onLayout={e => setBarWidth(e.nativeEvent.layout.width)}
-            onPress={handleSeek}
-          >
-            <View style={[s.progressFill, { width: `${progressPct}%` }]} />
-          </TouchableOpacity>
+          <SeekBar
+            progressPct={progressPct}
+            trackColor="rgba(255,255,255,0.22)"
+            fillColor="#FFFFFF"
+            thumbColor="#FFFFFF"
+            height={4}
+            thumbSize={12}
+            containerStyle={{ paddingVertical: 8, marginBottom: 6 }}
+            onSeekRatio={seekToRatio}
+          />
 
           <View style={s.playerControls}>
             <TouchableOpacity onPress={() => setIsShuffle(v => !v)} style={s.ctrlIconBtn}>
-              <Shuffle color={isShuffle ? '#F59E0B' : '#6B7280'} size={18} />
+              <Shuffle color={isShuffle ? '#F59E0B' : '#9CA3AF'} size={18} />
             </TouchableOpacity>
             <TouchableOpacity onPress={playPrev} style={s.ctrlIconBtn}>
               <SkipBack color="#FFFFFF" size={22} fill="#FFFFFF" />
             </TouchableOpacity>
-            <TouchableOpacity onPress={togglePlayPause} style={s.mainPlayBtn}>
+            <TouchableOpacity
+              onPress={togglePlayPause}
+              activeOpacity={0.85}
+              style={[s.mainPlayBtn, { backgroundColor: '#FFFFFF', borderWidth: 0 }]}
+            >
               {isPlaying ? (
                 <Pause color="#111216" size={22} fill="#111216" />
               ) : (
@@ -1309,7 +1403,7 @@ export default function MyMusicAdvancedScreen({ navigation }) {
               <SkipForward color="#FFFFFF" size={22} fill="#FFFFFF" />
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setIsRepeat(v => !v)} style={s.ctrlIconBtn}>
-              <Repeat color={isRepeat ? '#F59E0B' : '#6B7280'} size={18} />
+              <Repeat color={isRepeat ? '#F59E0B' : '#9CA3AF'} size={18} />
             </TouchableOpacity>
           </View>
         </View>
