@@ -20,11 +20,13 @@ try {
     FileSystem = LegacyFS;
   }
 } catch {}
+
 import {
   ChevronLeft, Plus, Search, X, Music, Star, ExternalLink,
   Edit3, Trash2, ChevronDown, Filter, ArrowUpDown, CheckCircle,
   List, ChevronRight, Play, Pause, SkipBack, SkipForward,
-  Repeat, Shuffle, FolderPlus, Globe, HardDrive, Upload
+  Repeat, Shuffle, FolderPlus, Globe, HardDrive, Upload,
+  CheckSquare, Square
 } from 'lucide-react-native';
 import { AuthContext } from '../../../context/AuthContext';
 import SecurityFooter from '../../../components/SecurityFooter';
@@ -32,7 +34,7 @@ import { getMusic, addMusic, updateMusic, deleteMusic } from '../../../services/
 
 const { AudioPlayerModule } = NativeModules;
 
-// ── Storage Helpers ───────────────────────────────────────────────────────────
+// ── Storage & Display Helpers ─────────────────────────────────────────────────
 const PLAYLISTS_KEY = (uid) => `tushu_music_playlists_${uid}`;
 const uuid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const BASE_FS_DIR = FileSystem?.documentDirectory || FileSystem?.cacheDirectory || null;
@@ -44,14 +46,31 @@ const getPlaylists = async (uid) => {
 };
 const savePlaylists = async (uid, pl) => AsyncStorage.setItem(PLAYLISTS_KEY(uid), JSON.stringify(pl));
 
+const safeDecode = (str) => {
+  if (!str) return '';
+  let out = String(str);
+  try {
+    // Handle single or double URL-encoded filenames (e.g. %20, %23, %F0%9F%92%91)
+    if (/%[0-9A-Fa-f]{2}/.test(out)) {
+      out = decodeURIComponent(out);
+      if (/%[0-9A-Fa-f]{2}/.test(out)) {
+        try { out = decodeURIComponent(out); } catch {}
+      }
+    }
+  } catch {}
+  return out;
+};
+
 const cleanTitleFromFilename = (name) => {
   if (!name) return 'Untitled Track';
-  return name
+  return safeDecode(name)
     .replace(/\.(mp3|m4a|wav|aac|ogg|flac|opus|wma|webm)$/i, '')
     .replace(/[_]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim() || 'Untitled Track';
 };
+
+const displayTitle = (title) => cleanTitleFromFilename(title);
 
 const formatSize = (bytes) => {
   if (!bytes || isNaN(bytes)) return '';
@@ -124,7 +143,7 @@ const SongMetaModal = ({ visible, editing, onClose, onSave }) => {
 
   useEffect(() => {
     if (visible) {
-      setTitle(editing?.title || '');
+      setTitle(editing?.title ? displayTitle(editing.title) : '');
       setArtist(editing?.artist || '');
       setUrl(editing?.url || '');
       setNotes(editing?.notes || '');
@@ -151,6 +170,7 @@ const SongMetaModal = ({ visible, editing, onClose, onSave }) => {
     <Modal visible={visible} animationType="slide" transparent statusBarTranslucent onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <View style={fm.overlay}>
+          <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} />
           <View style={fm.sheet}>
             <View style={fm.header}>
               <Text style={fm.headerTitle}>{editing ? 'Edit Song Info' : 'Add Online Song Link'}</Text>
@@ -163,7 +183,7 @@ const SongMetaModal = ({ visible, editing, onClose, onSave }) => {
               <TextInput
                 style={fm.input}
                 placeholder="e.g. Tum Hi Ho"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={dc.placeholder}
                 value={title}
                 onChangeText={v => { setTitle(v); setError(''); }}
               />
@@ -172,7 +192,7 @@ const SongMetaModal = ({ visible, editing, onClose, onSave }) => {
               <TextInput
                 style={fm.input}
                 placeholder="e.g. Arijit Singh"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={dc.placeholder}
                 value={artist}
                 onChangeText={setArtist}
               />
@@ -183,7 +203,7 @@ const SongMetaModal = ({ visible, editing, onClose, onSave }) => {
                   <TextInput
                     style={fm.input}
                     placeholder="https://example.com/song.mp3 or YouTube link"
-                    placeholderTextColor="#9CA3AF"
+                    placeholderTextColor={dc.placeholder}
                     value={url}
                     onChangeText={v => { setUrl(v); setError(''); }}
                     autoCapitalize="none"
@@ -196,7 +216,7 @@ const SongMetaModal = ({ visible, editing, onClose, onSave }) => {
               <TextInput
                 style={[fm.input, { height: 74, textAlignVertical: 'top' }]}
                 placeholder="e.g. Travel / Workout"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={dc.placeholder}
                 value={notes}
                 onChangeText={setNotes}
                 multiline
@@ -261,6 +281,7 @@ const PlaylistModal = ({ visible, onClose, playlists, songs, userId, onPlaylists
   return (
     <Modal visible={visible} animationType="slide" transparent statusBarTranslucent onRequestClose={onClose}>
       <View style={pl.overlay}>
+        <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} />
         <View style={pl.sheet}>
           <View style={pl.header}>
             <TouchableOpacity onPress={() => setActivePl(null)} style={{ opacity: activePl ? 1 : 0 }} disabled={!activePl}>
@@ -276,7 +297,7 @@ const PlaylistModal = ({ visible, onClose, playlists, songs, userId, onPlaylists
                 <TextInput
                   style={pl.createInput}
                   placeholder="New playlist name..."
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={dc.placeholder}
                   value={newName}
                   onChangeText={setNewName}
                   maxLength={60}
@@ -298,7 +319,7 @@ const PlaylistModal = ({ visible, onClose, playlists, songs, userId, onPlaylists
                   <TouchableOpacity onPress={() => handleDeletePl(p)} style={{ padding: 6 }}>
                     <Trash2 color="#DC2626" size={16} />
                   </TouchableOpacity>
-                  <ChevronRight color="#9CA3AF" size={16} />
+                  <ChevronRight color={dc.muted} size={16} />
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -324,7 +345,7 @@ const PlaylistModal = ({ visible, onClose, playlists, songs, userId, onPlaylists
                       {inPl && <CheckCircle color="#FFFFFF" size={14} />}
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={pl.songTitle} numberOfLines={1}>{song.title}</Text>
+                      <Text style={pl.songTitle} numberOfLines={1}>{displayTitle(song.title)}</Text>
                       <Text style={pl.songArtist} numberOfLines={1}>{song.artist || (song.localUri ? 'Offline MP3' : 'Online Link')}</Text>
                     </View>
                   </TouchableOpacity>
@@ -338,30 +359,58 @@ const PlaylistModal = ({ visible, onClose, playlists, songs, userId, onPlaylists
   );
 };
 
-// ── Song Row ──────────────────────────────────────────────────────────────────
-const SongRow = ({ item, isActive, isPlaying, onPlay, onEdit, onDelete, onFavorite, s, dc }) => {
+// ── Clean Apple Music–Style Song Row (No star/pencil/trash clutter!) ──────────
+const SongRow = ({
+  item,
+  isActive,
+  isPlaying,
+  selectMode,
+  isSelected,
+  onPress,
+  onLongPress,
+  s,
+  dc,
+}) => {
   const isOffline = !!item.localUri;
   const canPlayInApp = isOffline || isDirectAudioURL(item.url);
   const iconMain = isActive ? '#FFFFFF' : dc.icon('#111216');
 
   return (
     <TouchableOpacity
-      style={[s.card, isActive && s.cardActive]}
-      onPress={() => onPlay(item)}
+      style={[
+        s.card,
+        isActive && !selectMode && s.cardActive,
+        isSelected && selectMode && s.cardSelected,
+      ]}
+      onPress={() => onPress(item)}
+      onLongPress={() => onLongPress(item)}
+      delayLongPress={260}
       activeOpacity={0.78}
     >
-      <View style={[s.playCircle, isActive && s.playCircleActive]}>
-        {isActive && isPlaying ? (
-          <Pause color="#FFFFFF" size={17} fill="#FFFFFF" />
-        ) : canPlayInApp ? (
-          <Play color={iconMain} size={17} fill={iconMain} style={{ marginLeft: 2 }} />
-        ) : (
-          <ExternalLink color={iconMain} size={16} />
-        )}
-      </View>
+      {selectMode ? (
+        <View style={[s.checkBoxWrap, isSelected && s.checkBoxWrapOn]}>
+          {isSelected ? (
+            <CheckSquare color="#FFFFFF" size={20} />
+          ) : (
+            <Square color={dc.muted} size={20} />
+          )}
+        </View>
+      ) : (
+        <View style={[s.playCircle, isActive && s.playCircleActive]}>
+          {isActive && isPlaying ? (
+            <Pause color="#FFFFFF" size={17} fill="#FFFFFF" />
+          ) : canPlayInApp ? (
+            <Play color={iconMain} size={17} fill={iconMain} style={{ marginLeft: 2 }} />
+          ) : (
+            <ExternalLink color={iconMain} size={16} />
+          )}
+        </View>
+      )}
 
       <View style={s.cardInfo}>
-        <Text style={[s.cardTitle, isActive && s.cardTitleActive]} numberOfLines={1}>{item.title}</Text>
+        <Text style={[s.cardTitle, isActive && !selectMode && s.cardTitleActive]} numberOfLines={1}>
+          {displayTitle(item.title)}
+        </Text>
         <View style={s.metaLine}>
           <View style={s.sourceBadge}>
             {isOffline ? <HardDrive color="#16A34A" size={11} /> : <Globe color={dc.muted} size={11} />}
@@ -374,22 +423,152 @@ const SongRow = ({ item, isActive, isPlaying, onPlay, onEdit, onDelete, onFavori
         </View>
       </View>
 
-      <View style={s.rowActions}>
-        <TouchableOpacity onPress={() => onFavorite(item)} style={s.miniAction}>
-          <Star
-            color={item.favorite ? dc.icon('#111216') : dc.muted}
-            size={17}
-            fill={item.favorite ? dc.icon('#111216') : 'none'}
-          />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => onEdit(item)} style={s.miniAction}>
-          <Edit3 color={dc.muted} size={16} />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => onDelete(item)} style={s.miniAction}>
-          <Trash2 color="#DC2626" size={16} />
-        </TouchableOpacity>
-      </View>
+      {isActive && !selectMode && (
+        <View style={s.nowPlayingPill}>
+          <Text style={s.nowPlayingPillText}>{isPlaying ? 'PLAYING' : 'PAUSED'}</Text>
+        </View>
+      )}
     </TouchableOpacity>
+  );
+};
+
+// ── Apple Music–Style Full-Screen Now Playing Modal ───────────────────────────
+const FullPlayerModal = ({
+  visible,
+  song,
+  isPlaying,
+  positionMs,
+  durationMs,
+  isRepeat,
+  isShuffle,
+  queueIndex,
+  queueLength,
+  onClose,
+  onTogglePlay,
+  onNext,
+  onPrev,
+  onToggleRepeat,
+  onToggleShuffle,
+  onSeekToRatio,
+  onFavorite,
+  onEdit,
+}) => {
+  const dc = useDarkColors();
+  const insets = useSafeAreaInsets();
+  const topInset = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0);
+  const [fullBarWidth, setFullBarWidth] = useState(280);
+
+  if (!song) return null;
+  const pct = durationMs > 0 ? Math.min(100, (positionMs / durationMs) * 100) : 0;
+  const bg = dc.isDark ? '#0B0B0F' : '#FFFFFF';
+  const artBg = dc.isDark ? '#191922' : '#111216';
+  const textMain = dc.isDark ? '#FFFFFF' : '#111216';
+  const textMuted = dc.isDark ? '#A1A1AA' : '#6B7280';
+  const trackBg = dc.isDark ? 'rgba(255,255,255,0.16)' : 'rgba(17,18,22,0.12)';
+  const fillBg = dc.isDark ? '#FFFFFF' : '#111216';
+  const btnBg = dc.isDark ? '#FFFFFF' : '#111216';
+  const btnIcon = dc.isDark ? '#111216' : '#FFFFFF';
+
+  return (
+    <Modal visible={visible} animationType="slide" statusBarTranslucent onRequestClose={onClose}>
+      <SafeAreaView style={[fp.safe, { backgroundColor: bg, paddingTop: topInset + 8 }]}>
+        {/* Top Bar */}
+        <View style={fp.topBar}>
+          <TouchableOpacity onPress={onClose} style={fp.iconBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+            <ChevronDown color={textMain} size={28} />
+          </TouchableOpacity>
+          <View style={{ alignItems: 'center', flex: 1 }}>
+            <Text style={[fp.topLabel, { color: textMuted }]}>NOW PLAYING</Text>
+            {queueLength > 0 && (
+              <Text style={[fp.topSub, { color: textMuted }]}>
+                {queueIndex + 1} of {queueLength} · {song.localUri ? 'Offline MP3' : 'Online Stream'}
+              </Text>
+            )}
+          </View>
+          <TouchableOpacity onPress={() => onEdit(song)} style={fp.iconBtn}>
+            <Edit3 color={textMain} size={20} />
+          </TouchableOpacity>
+        </View>
+
+        {/* Big Artwork Card */}
+        <View style={fp.artSection}>
+          <View style={[fp.artCard, { backgroundColor: artBg }]}>
+            <Music color="#FFFFFF" size={86} strokeWidth={1.6} />
+            <Text style={fp.artTag}>{song.localUri ? 'OFFLINE AUDIO' : 'ONLINE STREAM'}</Text>
+          </View>
+        </View>
+
+        {/* Title & Favorite */}
+        <View style={fp.infoRow}>
+          <View style={{ flex: 1, marginRight: 14 }}>
+            <Text style={[fp.title, { color: textMain }]} numberOfLines={2}>
+              {displayTitle(song.title)}
+            </Text>
+            <Text style={[fp.artist, { color: textMuted }]} numberOfLines={1}>
+              {song.artist || (song.localUri ? 'ChronaBook Offline Library' : 'Online Link')}
+            </Text>
+          </View>
+          <TouchableOpacity
+            onPress={() => onFavorite(song)}
+            style={[fp.favBtn, { backgroundColor: dc.isDark ? '#1F1F26' : '#F2F2F7' }]}
+          >
+            <Star
+              color={song.favorite ? '#F59E0B' : textMain}
+              size={22}
+              fill={song.favorite ? '#F59E0B' : 'none'}
+            />
+          </TouchableOpacity>
+        </View>
+
+        {/* Seek Bar */}
+        <View style={fp.progressSection}>
+          <TouchableOpacity
+            activeOpacity={0.95}
+            style={fp.seekTouch}
+            onLayout={e => setFullBarWidth(e.nativeEvent.layout.width)}
+            onPress={evt => {
+              if (!fullBarWidth) return;
+              const ratio = Math.max(0, Math.min(1, evt.nativeEvent.locationX / fullBarWidth));
+              onSeekToRatio(ratio);
+            }}
+          >
+            <View style={[fp.track, { backgroundColor: trackBg }]}>
+              <View style={[fp.fill, { width: `${pct}%`, backgroundColor: fillBg }]} />
+              <View style={[fp.thumb, { left: `${pct}%`, backgroundColor: fillBg }]} />
+            </View>
+          </TouchableOpacity>
+          <View style={fp.timeRow}>
+            <Text style={[fp.timeTxt, { color: textMuted }]}>{formatTime(positionMs)}</Text>
+            <Text style={[fp.timeTxt, { color: textMuted }]}>{formatTime(durationMs)}</Text>
+          </View>
+        </View>
+
+        {/* Big Apple Music Controls */}
+        <View style={fp.controlsRow}>
+          <TouchableOpacity onPress={onToggleShuffle} style={fp.ctrlBtn}>
+            <Shuffle color={isShuffle ? '#F59E0B' : textMuted} size={23} />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={onPrev} style={fp.ctrlBtn}>
+            <SkipBack color={textMain} size={32} fill={textMain} />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={onTogglePlay} style={[fp.bigPlayBtn, { backgroundColor: btnBg }]} activeOpacity={0.85}>
+            {isPlaying ? (
+              <Pause color={btnIcon} size={34} fill={btnIcon} />
+            ) : (
+              <Play color={btnIcon} size={34} fill={btnIcon} style={{ marginLeft: 4 }} />
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity onPress={onNext} style={fp.ctrlBtn}>
+            <SkipForward color={textMain} size={32} fill={textMain} />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={onToggleRepeat} style={fp.ctrlBtn}>
+            <Repeat color={isRepeat ? '#F59E0B' : textMuted} size={23} />
+          </TouchableOpacity>
+        </View>
+
+        <View style={{ height: Math.max(24, insets.bottom + 12) }} />
+      </SafeAreaView>
+    </Modal>
   );
 };
 
@@ -413,9 +592,14 @@ export default function MyMusicAdvancedScreen({ navigation }) {
   const [showSort, setShowSort] = useState(false);
   const [showFilter, setShowFilter] = useState(false);
 
+  // Multi-select / Select All state
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState(new Set());
+
   const [metaModal, setMetaModal] = useState(false);
   const [editing, setEditing] = useState(null);
   const [playlistModal, setPlaylistModal] = useState(false);
+  const [fullPlayerVisible, setFullPlayerVisible] = useState(false);
 
   // Audio player state
   const [queue, setQueue] = useState([]);
@@ -439,6 +623,11 @@ export default function MyMusicAdvancedScreen({ navigation }) {
   useEffect(() => { songsRef.current = songs; }, [songs]);
   useEffect(() => { repeatRef.current = isRepeat; }, [isRepeat]);
   useEffect(() => { shuffleRef.current = isShuffle; }, [isShuffle]);
+
+  const closeMenus = () => {
+    if (showFilter) setShowFilter(false);
+    if (showSort) setShowSort(false);
+  };
 
   const load = useCallback(async () => {
     if (!user?.user_id) return;
@@ -518,9 +707,9 @@ export default function MyMusicAdvancedScreen({ navigation }) {
       return;
     }
 
-    // If tapping same active song, toggle play/pause
+    // Tapping the currently active song opens the Apple Music Full-Screen Player!
     if (currentSongRef.current?.id === song.id && durationMs > 0) {
-      togglePlayPause();
+      setFullPlayerVisible(true);
       return;
     }
 
@@ -547,7 +736,7 @@ export default function MyMusicAdvancedScreen({ navigation }) {
       } else {
         Alert.alert('Update Required', 'Please install the latest APK update to use the built-in offline MP3 player.');
       }
-    } catch (e) {
+    } catch {
       setIsPlaying(false);
       Alert.alert('Playback Error', 'Could not play this audio file. Make sure the file is a valid MP3/M4A/WAV.');
     }
@@ -605,10 +794,9 @@ export default function MyMusicAdvancedScreen({ navigation }) {
     playSong(prev);
   };
 
-  const handleSeek = async (evt) => {
-    if (!durationMs || !barWidth) return;
-    const x = Math.max(0, Math.min(evt.nativeEvent.locationX, barWidth));
-    const targetMs = (x / barWidth) * durationMs;
+  const seekToRatio = async (ratio) => {
+    if (!durationMs) return;
+    const targetMs = Math.max(0, Math.min(1, ratio)) * durationMs;
     setPositionMs(targetMs);
     try {
       if (Platform.OS === 'web' && webAudioRef.current) {
@@ -619,8 +807,14 @@ export default function MyMusicAdvancedScreen({ navigation }) {
     } catch {}
   };
 
+  const handleSeek = (evt) => {
+    if (!barWidth) return;
+    seekToRatio(evt.nativeEvent.locationX / barWidth);
+  };
+
   // ── Bulk Offline MP3 Import ─────────────────────────────────────────────────
   const handleImportOfflineSongs = async () => {
+    closeMenus();
     try {
       const result = await DocumentPicker.getDocumentAsync({
         type: 'audio/*',
@@ -637,7 +831,7 @@ export default function MyMusicAdvancedScreen({ navigation }) {
       for (let i = 0; i < assets.length; i++) {
         const asset = assets[i];
         setImportProgress(`Importing ${i + 1} of ${assets.length}...`);
-        const rawName = asset.name || `Song_${Date.now()}_${i}.mp3`;
+        const rawName = safeDecode(asset.name || `Song_${Date.now()}_${i}.mp3`);
         const extMatch = rawName.match(/\.(mp3|m4a|wav|aac|ogg|flac|opus|webm)$/i);
         const ext = extMatch ? extMatch[0].toLowerCase() : '.mp3';
         let savedUri = asset.uri;
@@ -648,7 +842,6 @@ export default function MyMusicAdvancedScreen({ navigation }) {
             await FileSystem.copyAsync({ from: asset.uri, to: dest });
             savedUri = dest;
           } catch {
-            // Fallback to picker URI if copy fails
             savedUri = asset.uri;
           }
         }
@@ -673,7 +866,7 @@ export default function MyMusicAdvancedScreen({ navigation }) {
         'Songs Imported',
         `${addedCount} song${addedCount !== 1 ? 's' : ''} saved offline! You can play them anytime without internet.`
       );
-    } catch (e) {
+    } catch {
       setImportProgress('');
       setImporting(false);
       Alert.alert('Import Failed', 'Could not import audio files. Please try again.');
@@ -690,16 +883,16 @@ export default function MyMusicAdvancedScreen({ navigation }) {
     if (search.trim()) {
       const q = search.toLowerCase();
       list = list.filter(item =>
-        (item.title || '').toLowerCase().includes(q) ||
+        displayTitle(item.title).toLowerCase().includes(q) ||
         (item.artist || '').toLowerCase().includes(q) ||
-        (item.fileName || '').toLowerCase().includes(q) ||
+        safeDecode(item.fileName || '').toLowerCase().includes(q) ||
         (item.notes || '').toLowerCase().includes(q)
       );
     }
 
     switch (sort) {
-      case 'az': list.sort((a, b) => (a.title || '').localeCompare(b.title || '', undefined, { numeric: true, sensitivity: 'base' })); break;
-      case 'za': list.sort((a, b) => (b.title || '').localeCompare(a.title || '', undefined, { numeric: true, sensitivity: 'base' })); break;
+      case 'az': list.sort((a, b) => displayTitle(a.title).localeCompare(displayTitle(b.title), undefined, { numeric: true, sensitivity: 'base' })); break;
+      case 'za': list.sort((a, b) => displayTitle(b.title).localeCompare(displayTitle(a.title), undefined, { numeric: true, sensitivity: 'base' })); break;
       case 'artist': list.sort((a, b) => (a.artist || '').localeCompare(b.artist || '', undefined, { numeric: true, sensitivity: 'base' })); break;
       default: list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')); break;
     }
@@ -707,6 +900,88 @@ export default function MyMusicAdvancedScreen({ navigation }) {
   }, [songs, filter, search, sort]);
 
   const offlineCount = useMemo(() => songs.filter(item => !!item.localUri).length, [songs]);
+  const allSelected = displayed.length > 0 && displayed.every(item => selectedIds.has(item.id));
+
+  // ── Multi-Select Helpers ────────────────────────────────────────────────────
+  const exitSelectMode = () => {
+    setSelectMode(false);
+    setSelectedIds(new Set());
+  };
+
+  const toggleSelectId = (id) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleToggleSelectAll = () => {
+    if (allSelected) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(displayed.map(item => item.id)));
+    }
+  };
+
+  const handleRowPress = (item) => {
+    closeMenus();
+    if (selectMode) {
+      toggleSelectId(item.id);
+      return;
+    }
+    playSong(item, displayed);
+  };
+
+  const handleRowLongPress = (item) => {
+    closeMenus();
+    if (!selectMode) {
+      setSelectMode(true);
+      setSelectedIds(new Set([item.id]));
+    } else {
+      toggleSelectId(item.id);
+    }
+  };
+
+  const handleBulkDelete = () => {
+    const count = selectedIds.size;
+    if (count === 0) return;
+
+    const doDelete = async () => {
+      try {
+        const toDelete = songs.filter(item => selectedIds.has(item.id));
+        if (currentSongRef.current && selectedIds.has(currentSongRef.current.id)) {
+          await stopPlayback();
+          setCurrentSong(null);
+          setFullPlayerVisible(false);
+        }
+        for (const item of toDelete) {
+          if (item.localUri && MUSIC_DIR && item.localUri.startsWith(MUSIC_DIR)) {
+            await FileSystem.deleteAsync(item.localUri, { idempotent: true }).catch(() => {});
+          }
+          await deleteMusic(user.user_id, item.id);
+        }
+        exitSelectMode();
+        await load();
+      } catch {
+        Alert.alert('Delete Error', 'Could not delete some songs. Please try again.');
+      }
+    };
+
+    if (Platform.OS === 'web') {
+      if (window.confirm(`Delete ${count} selected song${count !== 1 ? 's' : ''}?`)) doDelete();
+    } else {
+      Alert.alert(
+        `Delete ${count} Song${count !== 1 ? 's' : ''}?`,
+        'Selected songs will be permanently removed from your offline library.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: `Delete (${count})`, style: 'destructive', onPress: doDelete },
+        ]
+      );
+    }
+  };
 
   const handleSaveMeta = async (payload) => {
     try {
@@ -724,33 +999,11 @@ export default function MyMusicAdvancedScreen({ navigation }) {
 
   const handleFavorite = async (item) => {
     try {
-      await updateMusic(user.user_id, item.id, { favorite: !item.favorite, updatedAt: new Date().toISOString() });
+      const nextFav = !item.favorite;
+      await updateMusic(user.user_id, item.id, { favorite: nextFav, updatedAt: new Date().toISOString() });
+      if (currentSong?.id === item.id) setCurrentSong(prev => ({ ...prev, favorite: nextFav }));
       await load();
     } catch {}
-  };
-
-  const handleDelete = (item) => {
-    const doIt = async () => {
-      try {
-        if (currentSongRef.current?.id === item.id) {
-          await stopPlayback();
-          setCurrentSong(null);
-        }
-        if (item.localUri && MUSIC_DIR && item.localUri.startsWith(MUSIC_DIR)) {
-          await FileSystem.deleteAsync(item.localUri, { idempotent: true }).catch(() => {});
-        }
-        await deleteMusic(user.user_id, item.id);
-        await load();
-      } catch {}
-    };
-    if (Platform.OS === 'web') {
-      if (window.confirm(`Delete "${item.title}"?`)) doIt();
-    } else {
-      Alert.alert('Delete Song', `Remove "${item.title}" from your library?`, [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: doIt }
-      ]);
-    }
   };
 
   const handlePlayPlaylist = (pItem) => {
@@ -759,60 +1012,108 @@ export default function MyMusicAdvancedScreen({ navigation }) {
   };
 
   const progressPct = durationMs > 0 ? Math.min(100, (positionMs / durationMs) * 100) : 0;
+  const currentQueueIdx = Math.max(0, queue.findIndex(x => x.id === currentSong?.id));
 
   return (
     <SafeAreaView style={s.safe}>
       {/* HEADER */}
       <View style={[s.header, { paddingTop: topInset + 10 }]}>
-        <View style={{ width: 52 }} />
-        <Text style={s.headerTitle}>My Music</Text>
-        <View style={{ flexDirection: 'row', gap: 6 }}>
-          <TouchableOpacity style={s.headerIconBtn} onPress={() => setPlaylistModal(true)}>
-            <List color={dc.icon('#111216')} size={21} />
-          </TouchableOpacity>
-          <TouchableOpacity style={s.headerIconBtn} onPress={handleImportOfflineSongs} disabled={importing}>
-            <FolderPlus color={dc.icon('#111216')} size={22} />
-          </TouchableOpacity>
-        </View>
+        {selectMode ? (
+          <>
+            <TouchableOpacity style={s.selectTopBtn} onPress={handleToggleSelectAll}>
+              <Text style={s.selectTopBtnText}>{allSelected ? 'None' : 'Select All'}</Text>
+            </TouchableOpacity>
+            <Text style={s.headerTitle}>{selectedIds.size} Selected</Text>
+            <TouchableOpacity style={s.selectTopBtn} onPress={exitSelectMode}>
+              <Text style={s.selectTopBtnText}>Done</Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          <>
+            <View style={{ width: 64 }} />
+            <Text style={s.headerTitle}>My Music</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              {songs.length > 0 && (
+                <TouchableOpacity
+                  style={s.headerIconBtn}
+                  onPress={() => { closeMenus(); setSelectMode(true); }}
+                >
+                  <CheckSquare color={dc.icon('#111216')} size={20} />
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity style={s.headerIconBtn} onPress={() => { closeMenus(); setPlaylistModal(true); }}>
+                <List color={dc.icon('#111216')} size={21} />
+              </TouchableOpacity>
+              <TouchableOpacity style={s.headerIconBtn} onPress={handleImportOfflineSongs} disabled={importing}>
+                <FolderPlus color={dc.icon('#111216')} size={22} />
+              </TouchableOpacity>
+            </View>
+          </>
+        )}
       </View>
 
-      {/* IMPORT ACTION STRIP */}
-      <View style={s.actionStrip}>
-        <TouchableOpacity style={s.importBtn} onPress={handleImportOfflineSongs} disabled={importing} activeOpacity={0.85}>
-          {importing ? (
-            <ActivityIndicator color="#FFFFFF" size="small" />
-          ) : (
-            <Upload color="#FFFFFF" size={17} />
-          )}
-          <Text style={s.importBtnText}>
-            {importing ? (importProgress || 'Importing...') : 'Import Offline MP3'}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={s.onlineBtn}
-          onPress={() => { setEditing(null); setMetaModal(true); }}
-          activeOpacity={0.8}
-        >
-          <Globe color={dc.icon('#111216')} size={16} />
-          <Text style={s.onlineBtnText}>Add Link</Text>
-        </TouchableOpacity>
-      </View>
+      {/* SELECT MODE ACTION BAR */}
+      {selectMode ? (
+        <View style={s.selectBar}>
+          <TouchableOpacity style={s.selectAllBtn} onPress={handleToggleSelectAll} activeOpacity={0.8}>
+            {allSelected ? (
+              <CheckSquare color={dc.icon('#111216')} size={17} />
+            ) : (
+              <Square color={dc.icon('#111216')} size={17} />
+            )}
+            <Text style={s.selectAllText}>
+              {allSelected ? 'Deselect All' : `Select All (${displayed.length})`}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[s.bulkDeleteBtn, selectedIds.size === 0 && { opacity: 0.45 }]}
+            onPress={handleBulkDelete}
+            disabled={selectedIds.size === 0}
+            activeOpacity={0.85}
+          >
+            <Trash2 color="#FFFFFF" size={16} />
+            <Text style={s.bulkDeleteText}>Delete ({selectedIds.size})</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        /* IMPORT ACTION STRIP */
+        <View style={s.actionStrip}>
+          <TouchableOpacity style={s.importBtn} onPress={handleImportOfflineSongs} disabled={importing} activeOpacity={0.85}>
+            {importing ? (
+              <ActivityIndicator color="#FFFFFF" size="small" />
+            ) : (
+              <Upload color="#FFFFFF" size={17} />
+            )}
+            <Text style={s.importBtnText}>
+              {importing ? (importProgress || 'Importing...') : 'Import Offline MP3'}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={s.onlineBtn}
+            onPress={() => { closeMenus(); setEditing(null); setMetaModal(true); }}
+            activeOpacity={0.8}
+          >
+            <Globe color={dc.icon('#111216')} size={16} />
+            <Text style={s.onlineBtnText}>Add Link</Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       {/* SEARCH + FILTER */}
       <View style={s.searchWrap}>
         <View style={s.searchBar}>
-          <Search color="#6B7280" size={17} />
+          <Search color={dc.muted} size={17} />
           <TextInput
             style={s.searchInput}
             placeholder="Search songs or artists..."
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={dc.placeholder}
             value={search}
             onChangeText={setSearch}
             autoCapitalize="none"
             autoCorrect={false}
           />
           {search ? (
-            <TouchableOpacity onPress={() => setSearch('')}><X color="#6B7280" size={16} /></TouchableOpacity>
+            <TouchableOpacity onPress={() => setSearch('')}><X color={dc.muted} size={16} /></TouchableOpacity>
           ) : null}
         </View>
 
@@ -852,6 +1153,15 @@ export default function MyMusicAdvancedScreen({ navigation }) {
         )}
       </View>
 
+      {/* Transparent outside-tap overlay: closes All / Sort dropdown when tapping ANYWHERE else */}
+      {(showFilter || showSort) && (
+        <TouchableOpacity
+          activeOpacity={1}
+          onPress={closeMenus}
+          style={s.menuBackdrop}
+        />
+      )}
+
       {/* SONG LIST */}
       {loading ? (
         <View style={s.center}><ActivityIndicator color={dc.icon('#111216')} size="large" /></View>
@@ -874,7 +1184,7 @@ export default function MyMusicAdvancedScreen({ navigation }) {
         </ScrollView>
       ) : displayed.length === 0 ? (
         <View style={s.emptyWrap}>
-          <Search color="#9CA3AF" size={40} />
+          <Search color={dc.muted} size={40} />
           <Text style={s.emptyTitle}>No matching songs</Text>
           <TouchableOpacity style={s.emptyBtn} onPress={() => { setSearch(''); setFilter('All'); }}>
             <Text style={s.emptyBtnText}>Reset Filters</Text>
@@ -889,36 +1199,39 @@ export default function MyMusicAdvancedScreen({ navigation }) {
               item={item}
               isActive={currentSong?.id === item.id}
               isPlaying={isPlaying}
-              onPlay={(song) => playSong(song, displayed)}
-              onEdit={(song) => { setEditing(song); setMetaModal(true); }}
-              onDelete={handleDelete}
-              onFavorite={handleFavorite}
+              selectMode={selectMode}
+              isSelected={selectedIds.has(item.id)}
+              onPress={handleRowPress}
+              onLongPress={handleRowLongPress}
               s={s}
               dc={dc}
             />
           )}
-          contentContainerStyle={[s.list, currentSong && { paddingBottom: 150 }]}
+          contentContainerStyle={[s.list, currentSong && !selectMode && { paddingBottom: 150 }]}
           showsVerticalScrollIndicator={false}
           ListFooterComponent={<><SecurityFooter /><View style={{ height: 24 }} /></>}
         />
       )}
 
-      {/* NOW PLAYING MINI-PLAYER BAR */}
-      {currentSong && (
+      {/* NOW PLAYING MINI-PLAYER BAR (Tap title to open Apple Music Full-Screen!) */}
+      {currentSong && !selectMode && (
         <View style={s.playerBar}>
-          <View style={s.playerTop}>
+          <TouchableOpacity
+            style={s.playerTop}
+            activeOpacity={0.85}
+            onPress={() => { closeMenus(); setFullPlayerVisible(true); }}
+          >
             <View style={{ flex: 1, marginRight: 10 }}>
-              <Text style={s.playerTitle} numberOfLines={1}>{currentSong.title}</Text>
+              <Text style={s.playerTitle} numberOfLines={1}>{displayTitle(currentSong.title)}</Text>
               <Text style={s.playerSub} numberOfLines={1}>
-                {currentSong.localUri ? 'Offline MP3' : 'Online Stream'} · {formatTime(positionMs)} / {formatTime(durationMs)}
+                {currentSong.localUri ? 'Offline MP3' : 'Online Stream'} · {formatTime(positionMs)} / {formatTime(durationMs)} · Tap for full screen
               </Text>
             </View>
             <TouchableOpacity onPress={async () => { await stopPlayback(); setCurrentSong(null); }} style={{ padding: 4 }}>
               <X color="#9CA3AF" size={18} />
             </TouchableOpacity>
-          </View>
+          </TouchableOpacity>
 
-          {/* Interactive Progress Bar */}
           <TouchableOpacity
             activeOpacity={0.9}
             style={s.progressTrack}
@@ -930,7 +1243,7 @@ export default function MyMusicAdvancedScreen({ navigation }) {
 
           <View style={s.playerControls}>
             <TouchableOpacity onPress={() => setIsShuffle(v => !v)} style={s.ctrlIconBtn}>
-              <Shuffle color={isShuffle ? '#FFFFFF' : '#6B7280'} size={18} />
+              <Shuffle color={isShuffle ? '#F59E0B' : '#6B7280'} size={18} />
             </TouchableOpacity>
             <TouchableOpacity onPress={playPrev} style={s.ctrlIconBtn}>
               <SkipBack color="#FFFFFF" size={22} fill="#FFFFFF" />
@@ -946,11 +1259,33 @@ export default function MyMusicAdvancedScreen({ navigation }) {
               <SkipForward color="#FFFFFF" size={22} fill="#FFFFFF" />
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setIsRepeat(v => !v)} style={s.ctrlIconBtn}>
-              <Repeat color={isRepeat ? '#FFFFFF' : '#6B7280'} size={18} />
+              <Repeat color={isRepeat ? '#F59E0B' : '#6B7280'} size={18} />
             </TouchableOpacity>
           </View>
         </View>
       )}
+
+      {/* Apple Music Full-Screen Player */}
+      <FullPlayerModal
+        visible={fullPlayerVisible}
+        song={currentSong}
+        isPlaying={isPlaying}
+        positionMs={positionMs}
+        durationMs={durationMs}
+        isRepeat={isRepeat}
+        isShuffle={isShuffle}
+        queueIndex={currentQueueIdx}
+        queueLength={queue.length || songs.length}
+        onClose={() => setFullPlayerVisible(false)}
+        onTogglePlay={togglePlayPause}
+        onNext={playNext}
+        onPrev={playPrev}
+        onToggleRepeat={() => setIsRepeat(v => !v)}
+        onToggleShuffle={() => setIsShuffle(v => !v)}
+        onSeekToRatio={seekToRatio}
+        onFavorite={handleFavorite}
+        onEdit={(song) => { setFullPlayerVisible(false); setEditing(song); setMetaModal(true); }}
+      />
 
       <SongMetaModal
         visible={metaModal}
@@ -972,6 +1307,35 @@ export default function MyMusicAdvancedScreen({ navigation }) {
   );
 }
 
+const fp = StyleSheet.create({
+  safe: { flex: 1, justifyContent: 'space-between', paddingHorizontal: 24 },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 8 },
+  iconBtn: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
+  topLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 1.4 },
+  topSub: { fontSize: 11.5, fontWeight: '600', marginTop: 2 },
+  artSection: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 18 },
+  artCard: {
+    width: '86%', aspectRatio: 1, maxWidth: 320, borderRadius: 28,
+    alignItems: 'center', justifyContent: 'center', gap: 18,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 18 }, shadowOpacity: 0.28, shadowRadius: 28, elevation: 14,
+  },
+  artTag: { color: 'rgba(255,255,255,0.65)', fontSize: 11, fontWeight: '800', letterSpacing: 2 },
+  infoRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
+  title: { fontSize: 22, fontWeight: '800', letterSpacing: -0.3 },
+  artist: { fontSize: 15, fontWeight: '500', marginTop: 4 },
+  favBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  progressSection: { marginBottom: 20 },
+  seekTouch: { paddingVertical: 12 },
+  track: { height: 5, borderRadius: 3, position: 'relative', justifyContent: 'center' },
+  fill: { height: 5, borderRadius: 3 },
+  thumb: { width: 13, height: 13, borderRadius: 7, position: 'absolute', marginLeft: -6.5 },
+  timeRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 2 },
+  timeTxt: { fontSize: 12, fontWeight: '600' },
+  controlsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, marginBottom: 14 },
+  ctrlBtn: { padding: 10 },
+  bigPlayBtn: { width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center', elevation: 6 },
+});
+
 const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F5F5F7' },
   header: {
@@ -980,7 +1344,25 @@ const baseStyles = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: '#E5E7EB', backgroundColor: '#FFFFFF'
   },
   headerTitle: { fontSize: 18, fontWeight: '800', color: '#111216', flex: 1, textAlign: 'center' },
-  headerIconBtn: { padding: 4 },
+  headerIconBtn: { padding: 5 },
+  selectTopBtn: { paddingHorizontal: 6, paddingVertical: 4 },
+  selectTopBtnText: { fontSize: 14, fontWeight: '700', color: '#111216' },
+
+  selectBar: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 16, paddingTop: 12, gap: 10,
+  },
+  selectAllBtn: {
+    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    backgroundColor: '#FFFFFF', borderRadius: 13, borderWidth: 1, borderColor: '#E5E7EB',
+    paddingVertical: 11,
+  },
+  selectAllText: { fontSize: 13.5, fontWeight: '700', color: '#111216' },
+  bulkDeleteBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+    backgroundColor: '#DC2626', borderRadius: 13, paddingHorizontal: 18, paddingVertical: 11,
+  },
+  bulkDeleteText: { fontSize: 13.5, fontWeight: '700', color: '#FFFFFF' },
 
   actionStrip: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 12 },
   importBtn: {
@@ -995,7 +1377,7 @@ const baseStyles = StyleSheet.create({
   },
   onlineBtnText: { color: '#111216', fontSize: 13.5, fontWeight: '700' },
 
-  searchWrap: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6, zIndex: 20 },
+  searchWrap: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6, zIndex: 30 },
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB',
@@ -1012,10 +1394,14 @@ const baseStyles = StyleSheet.create({
   ctrlText: { fontSize: 12, color: '#111216', fontWeight: '600' },
   countText: { marginLeft: 'auto', fontSize: 11.5, color: '#6B7280', fontWeight: '600' },
 
+  menuBackdrop: {
+    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 25,
+    backgroundColor: 'transparent',
+  },
   dropdown: {
     position: 'absolute', top: 96, left: 16, right: 16, zIndex: 100,
     backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB',
-    overflow: 'hidden', shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 6
+    overflow: 'hidden', shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.12, shadowRadius: 14, elevation: 8
   },
   dropOpt: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
   dropText: { fontSize: 14, color: '#111216' },
@@ -1027,6 +1413,12 @@ const baseStyles = StyleSheet.create({
     padding: 12, marginBottom: 8
   },
   cardActive: { borderColor: '#111216', borderWidth: 1.5, backgroundColor: '#F9FAFB' },
+  cardSelected: { borderColor: '#DC2626', borderWidth: 1.5, backgroundColor: '#FEF2F2' },
+  checkBoxWrap: {
+    width: 38, height: 38, borderRadius: 12,
+    backgroundColor: '#F2F2F7', justifyContent: 'center', alignItems: 'center'
+  },
+  checkBoxWrapOn: { backgroundColor: '#DC2626' },
   playCircle: {
     width: 42, height: 42, borderRadius: 21,
     backgroundColor: '#F2F2F7', justifyContent: 'center', alignItems: 'center'
@@ -1038,9 +1430,11 @@ const baseStyles = StyleSheet.create({
   metaLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   sourceBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#F2F2F7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5 },
   sourceBadgeText: { fontSize: 10.5, fontWeight: '700', color: '#6B7280' },
-  metaText: { fontSize: 11.5, color: '#6B7280', maxWidth: 120 },
-  rowActions: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  miniAction: { padding: 6 },
+  metaText: { fontSize: 11.5, color: '#6B7280', maxWidth: 130 },
+  nowPlayingPill: {
+    backgroundColor: '#111216', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6,
+  },
+  nowPlayingPillText: { color: '#FFFFFF', fontSize: 9.5, fontWeight: '800', letterSpacing: 0.6 },
 
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, paddingVertical: 50 },
